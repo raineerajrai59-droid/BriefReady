@@ -1,0 +1,921 @@
+{
+  "version": "1.1.0",
+  "project_types": {
+    "website": {
+      "label": "Website",
+      "description": "Marketing, informational, restaurant, portfolio, or service websites.",
+      "checklist": [
+        {
+          "slot_id": "website_purpose",
+          "label": "Website purpose",
+          "priority": "HIGH",
+          "brief_section": "Project Overview",
+          "brief_category": "objective",
+          "why_needed": "Defines the primary business goal so page layout and calls-to-action support the right outcome.",
+          "question": "What is the main goal of this website?",
+          "selection_mode": "multiple",
+          "options": [
+            "Showcase business & services",
+            "Generate customer enquiries / leads",
+            "Take online bookings or reservations",
+            "Sell products or accept online orders",
+            "Portfolio or informational showcase"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["restaurant", "portfolio", "business", "company", "agency", "clinic", "blog", "landing page", "website for", "showcase", "book", "menu", "purpose"]
+        },
+        {
+          "slot_id": "target_users",
+          "label": "Target users",
+          "priority": "HIGH",
+          "brief_section": "Project Overview",
+          "brief_category": "target_users",
+          "why_needed": "Helps tailor messaging, accessibility, and user journeys to the people visiting the site.",
+          "question": "Who will use this application?",
+          "selection_mode": "multiple",
+          "options": [
+            "General Public",
+            "Registered Customers",
+            "Business Owners",
+            "Employees",
+            "Administrators"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["diners", "visitors", "customers", "patients", "clients", "general public", "students", "businesses"]
+        },
+        {
+          "slot_id": "number_of_pages",
+          "label": "Number of pages",
+          "priority": "HIGH",
+          "brief_section": "Confirmed Scope",
+          "brief_category": "functional_requirements",
+          "why_needed": "Directly determines design effort, navigation structure, and build timeline.",
+          "question": "How many pages or core sections does the website need?",
+          "selection_mode": "single",
+          "options": [
+            "Single Landing Page (1 page)",
+            "Small Website (3–5 pages)",
+            "Standard Business Site (6–10 pages)",
+            "Large Multi-Section Site (10+ pages)"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["pages", "page", "home page", "landing page", "single page", "one-page", "multi-page", "about page", "contact page"]
+        },
+        {
+          "slot_id": "required_features",
+          "label": "Required features",
+          "priority": "HIGH",
+          "brief_section": "Features",
+          "brief_category": "functional_requirements",
+          "why_needed": "Identifies interactive functionality beyond static text so scope and integrations are accurate.",
+          "question": "Which interactive features should the website include?",
+          "selection_mode": "multiple",
+          "options": [
+            "Contact / Enquiry Form",
+            "Online Booking / Reservations",
+            "Photo Gallery / Showcase",
+            "Blog / News Updates",
+            "Google Maps & Directions",
+            "WhatsApp / Live Chat Button"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["contact form", "booking", "reservation", "menu", "gallery", "blog", "newsletter", "search", "map", "testimonials", "chat", "form", "online ordering"]
+        },
+        {
+          "slot_id": "design_references",
+          "label": "Design preferences",
+          "priority": "MEDIUM",
+          "brief_section": "Design Direction",
+          "brief_category": "design_preferences",
+          "why_needed": "Avoids rework caused by subjective aesthetic expectations.",
+          "question": "What design style does the client prefer?",
+          "selection_mode": "single",
+          "options": [
+            "Modern and Minimal",
+            "Professional",
+            "Colorful and Creative",
+            "Simple and Clean",
+            "Client will provide a reference design"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["figma", "wireframe", "mockup", "brand guidelines", "colour palette", "color palette", "reference site", "http://", "https://", "style guide"]
+        },
+        {
+          "slot_id": "content_provider",
+          "label": "Content provider",
+          "priority": "MEDIUM",
+          "brief_section": "Responsibilities",
+          "brief_category": "deliverables",
+          "why_needed": "Clarifies who supplies page copy so launch is not blocked waiting on text.",
+          "question": "Who will provide the written text and page content?",
+          "selection_mode": "single",
+          "options": [
+            "Client will provide all text copy",
+            "Developer / team will write basic copy",
+            "Client provides draft, developer refines",
+            "Content is already ready"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["copywriting", "content provided", "we will provide text", "client provides copy", "copywriter", "text provided"]
+        },
+        {
+          "slot_id": "images_and_assets",
+          "label": "Images and assets",
+          "priority": "MEDIUM",
+          "brief_section": "Responsibilities",
+          "brief_category": "deliverables",
+          "why_needed": "Establishes whether logos, brand colours, and photographs exist or must be sourced.",
+          "question": "Who will provide the logo, photos, and visual assets?",
+          "selection_mode": "single",
+          "options": [
+            "Client will provide logo & real photos",
+            "Use licensed stock photos",
+            "Logo design also needed",
+            "Mix of client photos and stock imagery"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["logo", "photos", "photographs", "images", "brand assets", "icons", "stock photos", "media assets"]
+        },
+        {
+          "slot_id": "domain",
+          "label": "Domain",
+          "priority": "MEDIUM",
+          "brief_section": "Open Decisions",
+          "brief_category": "technical_requirements",
+          "why_needed": "Determines whether domain purchase and DNS setup must be part of delivery.",
+          "question": "What is the status of the website domain name?",
+          "selection_mode": "single",
+          "options": [
+            "Client already owns a domain",
+            "Need help purchasing & configuring domain",
+            "Use free/platform subdomain for now"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["domain", ".com", ".in", ".org", ".io", "dns", "godaddy", "namecheap", "cloudflare"]
+        },
+        {
+          "slot_id": "hosting",
+          "label": "Hosting",
+          "priority": "MEDIUM",
+          "brief_section": "Open Decisions",
+          "brief_category": "technical_requirements",
+          "why_needed": "Affects deployment workflow, ongoing monthly cost, and maintenance access.",
+          "question": "Where should the website be hosted?",
+          "selection_mode": "single",
+          "options": [
+            "Client already has hosting",
+            "Developer recommends & sets up cloud hosting (Vercel/Netlify)",
+            "Managed WordPress / Shared Hosting",
+            "No preference — recommend lowest cost"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["hosting", "vercel", "netlify", "aws", "hostinger", "wordpress", "webflow", "wix", "squarespace", "server", "deploy"]
+        },
+        {
+          "slot_id": "deadline",
+          "label": "Deadline",
+          "priority": "HIGH",
+          "brief_section": "Timeline",
+          "brief_category": "timeline",
+          "why_needed": "Establishes realistic sprint milestones and launch expectations.",
+          "question": "What is the expected delivery timeline?",
+          "selection_mode": "single",
+          "options": [
+            "1 Week",
+            "2 Weeks",
+            "1 Month",
+            "2–3 Months",
+            "Flexible Timeline"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["deadline", "launch date", "deliver by", "due date", "weeks", "months", "days", "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december", "2025", "2026", "2027"]
+        },
+        {
+          "slot_id": "acceptance_criteria",
+          "label": "Acceptance criteria",
+          "priority": "HIGH",
+          "brief_section": "Acceptance Criteria",
+          "brief_category": "deliverables",
+          "why_needed": "Defines objective sign-off checks so both sides agree when the project is complete.",
+          "question": "How will final completion and sign-off be confirmed?",
+          "selection_mode": "multiple",
+          "options": [
+            "Mobile & desktop responsive check",
+            "Working contact / booking forms verified",
+            "Fast page load & basic SEO metadata",
+            "Live deployment on client domain",
+            "Client review & approval walkthrough"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["acceptance criteria", "sign-off", "sign off", "lighthouse", "wcag", "seo score", "test cases", "approval criteria"]
+        },
+        {
+          "slot_id": "maintenance",
+          "label": "Maintenance",
+          "priority": "LOW",
+          "brief_section": "Open Decisions",
+          "brief_category": "deliverables",
+          "why_needed": "Clarifies whether post-launch updates and backups are in scope or separate.",
+          "question": "Does the client need ongoing maintenance after launch?",
+          "selection_mode": "single",
+          "options": [
+            "One-time handover only (no ongoing plan)",
+            "Monthly maintenance & content updates",
+            "Occasional updates billed as needed",
+            "Self-editable CMS handover training"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["maintenance", "support", "retainer", "post-launch", "ongoing updates", "care plan"]
+        }
+      ]
+    },
+    "ecommerce": {
+      "label": "E-Commerce",
+      "description": "Online stores with products, carts, checkout, and payments.",
+      "checklist": [
+        {
+          "slot_id": "product_categories",
+          "label": "Product categories & catalogue size",
+          "priority": "HIGH",
+          "brief_section": "Confirmed Scope",
+          "brief_category": "functional_requirements",
+          "why_needed": "Determines navigation filters, database structure, and product import effort.",
+          "question": "How many products and categories will the store launch with?",
+          "selection_mode": "single",
+          "options": [
+            "Small catalogue (1–25 products, single category)",
+            "Medium catalogue (25–150 products, multiple categories)",
+            "Large catalogue (150+ products with variants)",
+            "Digital / downloadable products only"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["skus", "products count", "catalogue size", "catalog size", "items to sell", "categories"]
+        },
+        {
+          "slot_id": "product_pages",
+          "label": "Product pages",
+          "priority": "HIGH",
+          "brief_section": "Features",
+          "brief_category": "functional_requirements",
+          "why_needed": "Clarifies what product attributes, variants, and buyer interactions belong on each item page.",
+          "question": "What features should each product page support?",
+          "selection_mode": "multiple",
+          "options": [
+            "Multiple product photos & zoom",
+            "Size / colour / weight variants",
+            "Customer ratings & reviews",
+            "Related products & search filters",
+            "Wishlist / save for later"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["product page", "product pages", "product listing", "catalogue", "catalog", "variants", "product detail"]
+        },
+        {
+          "slot_id": "shopping_cart",
+          "label": "Shopping cart & checkout",
+          "priority": "HIGH",
+          "brief_section": "Features",
+          "brief_category": "functional_requirements",
+          "why_needed": "Confirms cart behavior, promo codes, and guest vs account checkout flow.",
+          "question": "Which cart and checkout capabilities are required?",
+          "selection_mode": "multiple",
+          "options": [
+            "Standard shopping cart with quantity controls",
+            "Guest checkout without mandatory signup",
+            "Discount / coupon code support",
+            "Saved cart for logged-in customers"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["shopping cart", "cart", "add to cart", "checkout", "guest checkout"]
+        },
+        {
+          "slot_id": "payment_gateway",
+          "label": "Payment gateway",
+          "priority": "HIGH",
+          "brief_section": "Open Decisions",
+          "brief_category": "payment_requirements",
+          "why_needed": "Determines merchant account setup, transaction fees, and supported currencies.",
+          "question": "Which payment gateway should be integrated?",
+          "selection_mode": "single",
+          "options": [
+            "Razorpay (India / UPI + Cards)",
+            "Stripe (International Cards & Wallets)",
+            "PayPal",
+            "Shopify Payments / WooCommerce Payments",
+            "Need recommendation based on region"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["stripe", "razorpay", "paypal", "square", "paytm", "cashfree", "shopify payments", "adyen", "braintree"]
+        },
+        {
+          "slot_id": "supported_payment_methods",
+          "label": "Payment methods",
+          "priority": "HIGH",
+          "brief_section": "Features",
+          "brief_category": "payment_requirements",
+          "why_needed": "Ensures checkout supports every way customers expect to pay.",
+          "question": "How should payments work?",
+          "selection_mode": "multiple",
+          "options": [
+            "UPI",
+            "Credit/Debit Card",
+            "Net Banking",
+            "Cash on Delivery",
+            "Cash Payment",
+            "No Payment Required"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["credit card", "debit card", "upi", "apple pay", "google pay", "cod", "cash on delivery", "net banking", "wallet", "klarna"]
+        },
+        {
+          "slot_id": "delivery_options",
+          "label": "Delivery & shipping options",
+          "priority": "HIGH",
+          "brief_section": "Features",
+          "brief_category": "functional_requirements",
+          "why_needed": "Shipping rules directly impact checkout calculation and third-party logistics integrations.",
+          "question": "How should shipping and delivery options work?",
+          "selection_mode": "multiple",
+          "options": [
+            "Flat-rate shipping fee",
+            "Free shipping above minimum order value",
+            "Courier partner integration (Shiprocket/FedEx/DHL)",
+            "Local store pickup",
+            "Digital delivery (no physical shipping)"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["shipping", "delivery", "courier", "shiprocket", "fedex", "dhl", "ups", "pickup", "fulfillment"]
+        },
+        {
+          "slot_id": "order_tracking",
+          "label": "Order tracking",
+          "priority": "MEDIUM",
+          "brief_section": "Features",
+          "brief_category": "functional_requirements",
+          "why_needed": "Sets expectations for post-purchase order status pages and notifications.",
+          "question": "How should customers track their orders?",
+          "selection_mode": "multiple",
+          "options": [
+            "Order status timeline (Placed / Packed / Shipped / Delivered)",
+            "Email / SMS / WhatsApp status notifications",
+            "External courier tracking link",
+            "Basic order confirmation email only"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["order tracking", "tracking", "shipment status", "order status"]
+        },
+        {
+          "slot_id": "inventory_management",
+          "label": "Inventory management",
+          "priority": "MEDIUM",
+          "brief_section": "Features",
+          "brief_category": "functional_requirements",
+          "why_needed": "Prevents overselling out-of-stock items and defines admin stock controls.",
+          "question": "How should product stock and inventory be tracked?",
+          "selection_mode": "single",
+          "options": [
+            "Automatic stock count reduction on purchase",
+            "Simple In-Stock / Out-of-Stock toggle",
+            "Low-stock alerts for admin",
+            "Sync with existing POS / spreadsheet"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["inventory management", "stock management", "stock alerts", "inventory"]
+        },
+        {
+          "slot_id": "customer_accounts",
+          "label": "Customer accounts & login",
+          "priority": "MEDIUM",
+          "brief_section": "Features",
+          "brief_category": "authentication",
+          "why_needed": "Determines whether user accounts, saved addresses, and login methods are needed.",
+          "question": "How should customers log in or check out?",
+          "selection_mode": "multiple",
+          "options": [
+            "Email and Password",
+            "Mobile Number and OTP",
+            "Google Login",
+            "Guest Checkout (No Login Required)"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["customer account", "customer accounts", "guest checkout", "order history", "wishlist", "login", "signup"]
+        },
+        {
+          "slot_id": "admin_dashboard",
+          "label": "Admin dashboard",
+          "priority": "MEDIUM",
+          "brief_section": "Features",
+          "brief_category": "user_roles",
+          "why_needed": "Clarifies what store owners must manage independently after launch.",
+          "question": "What should store administrators manage in the admin panel?",
+          "selection_mode": "multiple",
+          "options": [
+            "Add / edit products & prices",
+            "View & update order statuses",
+            "Manage discount coupons & taxes",
+            "View sales summary reports"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["admin dashboard", "admin panel", "manage orders", "order management", "cms", "back office"]
+        },
+        {
+          "slot_id": "design_references",
+          "label": "Design preferences",
+          "priority": "MEDIUM",
+          "brief_section": "Design Direction",
+          "brief_category": "design_preferences",
+          "why_needed": "Establishes visual expectations for the storefront and product grid.",
+          "question": "What design style does the client prefer?",
+          "selection_mode": "single",
+          "options": [
+            "Modern and Minimal",
+            "Professional",
+            "Colorful and Creative",
+            "Simple and Clean",
+            "Client will provide a reference design"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["figma", "wireframe", "mockup", "brand guidelines", "reference site", "style guide"]
+        },
+        {
+          "slot_id": "hosting",
+          "label": "Platform & hosting",
+          "priority": "MEDIUM",
+          "brief_section": "Open Decisions",
+          "brief_category": "technical_requirements",
+          "why_needed": "Determines whether to build on Shopify/WooCommerce or a custom web stack.",
+          "question": "Which e-commerce platform or hosting approach is preferred?",
+          "selection_mode": "single",
+          "options": [
+            "Custom Web Store (React + Backend)",
+            "Shopify",
+            "WordPress + WooCommerce",
+            "No preference — recommend best fit"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["shopify", "woocommerce", "magento", "hosting", "vercel", "aws", "server", "domain"]
+        },
+        {
+          "slot_id": "deadline",
+          "label": "Deadline",
+          "priority": "HIGH",
+          "brief_section": "Timeline",
+          "brief_category": "timeline",
+          "why_needed": "Sets milestone dates for catalogue import, payment sandbox testing, and store launch.",
+          "question": "What is the expected delivery timeline?",
+          "selection_mode": "single",
+          "options": [
+            "1 Week",
+            "2 Weeks",
+            "1 Month",
+            "2–3 Months",
+            "Flexible Timeline"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["deadline", "launch date", "deliver by", "due date", "weeks", "months", "2025", "2026", "2027"]
+        },
+        {
+          "slot_id": "acceptance_criteria",
+          "label": "Acceptance criteria",
+          "priority": "HIGH",
+          "brief_section": "Acceptance Criteria",
+          "brief_category": "deliverables",
+          "why_needed": "Defines launch readiness tests such as sandbox checkout and mobile responsiveness.",
+          "question": "Which checks confirm the online store is ready to launch?",
+          "selection_mode": "multiple",
+          "options": [
+            "End-to-end test order & sandbox payment passed",
+            "Mobile & desktop checkout verified",
+            "Admin order & inventory flow verified",
+            "Live deployment with SSL certificate"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["acceptance criteria", "sign-off", "test order", "sandbox payment", "uat"]
+        }
+      ]
+    },
+    "mobile_app": {
+      "label": "Mobile Application",
+      "description": "iOS, Android, or cross-platform mobile apps.",
+      "checklist": [
+        {
+          "slot_id": "platforms",
+          "label": "Supported platforms",
+          "priority": "HIGH",
+          "brief_section": "Confirmed Scope",
+          "brief_category": "platforms",
+          "why_needed": "Determines framework selection, store developer accounts, and build/release scope.",
+          "question": "Which platform should the application support?",
+          "selection_mode": "multiple",
+          "options": [
+            "Android App",
+            "iOS App",
+            "Both Android and iOS",
+            "Web Application",
+            "Progressive Web App (PWA)"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["android", "ios", "iphone", "ipad", "both platforms", "cross-platform", "react native", "flutter", "play store", "app store"]
+        },
+        {
+          "slot_id": "target_users",
+          "label": "Target users",
+          "priority": "HIGH",
+          "brief_section": "Project Overview",
+          "brief_category": "target_users",
+          "why_needed": "Identifies who uses the app daily so flows match their technical comfort and needs.",
+          "question": "Who will use this application?",
+          "selection_mode": "multiple",
+          "options": [
+            "General Public",
+            "Registered Customers",
+            "Business Owners",
+            "Employees",
+            "Administrators"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["target users", "customers", "students", "tutors", "home tutors", "drivers", "patients", "teachers", "audience", "parents"]
+        },
+        {
+          "slot_id": "user_roles",
+          "label": "User roles",
+          "priority": "HIGH",
+          "brief_section": "Confirmed Scope",
+          "brief_category": "user_roles",
+          "why_needed": "Multi-role apps often require separate interfaces, onboarding checks, and permissions.",
+          "question": "Which user roles are required?",
+          "selection_mode": "multiple",
+          "options": [
+            "Customer/User",
+            "Service Provider",
+            "Admin",
+            "Super Admin",
+            "Manager"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["roles", "admin", "tutor", "student", "vendor", "buyer", "seller", "two-sided"]
+        },
+        {
+          "slot_id": "login_and_authentication",
+          "label": "Login and authentication",
+          "priority": "HIGH",
+          "brief_section": "Features",
+          "brief_category": "authentication",
+          "why_needed": "Defines sign-in security, SMS/email provider dependencies, and user onboarding speed.",
+          "question": "How should users log in?",
+          "selection_mode": "multiple",
+          "options": [
+            "Email and Password",
+            "Mobile Number and OTP",
+            "Google Login",
+            "Apple Login",
+            "No Login Required"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["email and password", "otp", "google sign-in", "apple sign-in", "oauth", "biometric", "magic link"]
+        },
+        {
+          "slot_id": "core_features",
+          "label": "Core features",
+          "priority": "HIGH",
+          "brief_section": "Features",
+          "brief_category": "functional_requirements",
+          "why_needed": "Separates essential v1 screens from optional ideas so estimates stay realistic.",
+          "question": "Which core features are required in the first version?",
+          "selection_mode": "multiple",
+          "options": [
+            "Search & browse listings/profiles",
+            "Booking & scheduling workflow",
+            "In-app chat / messaging",
+            "Ratings & reviews",
+            "User profile & history management"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["booking", "matching", "chat", "messaging", "tracking", "map", "profile", "reviews", "ratings"]
+        },
+        {
+          "slot_id": "payment_integration",
+          "label": "Payment integration",
+          "priority": "HIGH",
+          "brief_section": "Features",
+          "brief_category": "payment_requirements",
+          "why_needed": "Clarifies whether in-app payments, payouts, or offline settlement must be built.",
+          "question": "How should payments work?",
+          "selection_mode": "multiple",
+          "options": [
+            "UPI",
+            "Credit/Debit Card",
+            "Net Banking",
+            "Cash on Delivery",
+            "Cash Payment",
+            "No Payment Required"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["upi", "credit card", "debit card", "stripe", "razorpay", "paypal", "cash payment", "no payment"]
+        },
+        {
+          "slot_id": "design_references",
+          "label": "Design preferences",
+          "priority": "MEDIUM",
+          "brief_section": "Design Direction",
+          "brief_category": "design_preferences",
+          "why_needed": "Aligns UI look-and-feel before wireframing screens.",
+          "question": "What design style does the client prefer?",
+          "selection_mode": "single",
+          "options": [
+            "Modern and Minimal",
+            "Professional",
+            "Colorful and Creative",
+            "Simple and Clean",
+            "Client will provide a reference design"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["figma", "wireframe", "mockup", "brand guidelines", "style guide"]
+        },
+        {
+          "slot_id": "backend_requirements",
+          "label": "Backend & database requirements",
+          "priority": "HIGH",
+          "brief_section": "Confirmed Scope",
+          "brief_category": "technical_requirements",
+          "why_needed": "Clarifies whether a new server API and database must be built alongside the mobile app.",
+          "question": "What backend and data storage setup is needed?",
+          "selection_mode": "single",
+          "options": [
+            "Build new backend API & cloud database",
+            "Use managed backend (Firebase / Supabase)",
+            "Connect to existing backend API",
+            "Offline-first local device storage + sync"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["backend", "api", "rest", "graphql", "firebase", "supabase", "node", "python", "fastapi", "django", "server", "database", "postgres", "mongodb"]
+        },
+        {
+          "slot_id": "notifications",
+          "label": "Notifications",
+          "priority": "MEDIUM",
+          "brief_section": "Features",
+          "brief_category": "functional_requirements",
+          "why_needed": "Determines push/SMS/email alert channels for bookings, approvals, and reminders.",
+          "question": "How should users receive important updates and alerts?",
+          "selection_mode": "multiple",
+          "options": [
+            "Mobile Push Notifications",
+            "SMS Alerts",
+            "Email Notifications",
+            "WhatsApp Notifications",
+            "No external notifications needed"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["notifications", "push notification", "push notifications", "sms", "alerts", "fcm", "apns", "reminders"]
+        },
+        {
+          "slot_id": "deadline",
+          "label": "Deadline",
+          "priority": "HIGH",
+          "brief_section": "Timeline",
+          "brief_category": "timeline",
+          "why_needed": "Accounts for development, beta testing, and app store review timelines.",
+          "question": "What is the expected delivery timeline?",
+          "selection_mode": "single",
+          "options": [
+            "1 Week",
+            "2 Weeks",
+            "1 Month",
+            "2–3 Months",
+            "Flexible Timeline"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["deadline", "launch date", "deliver by", "due date", "weeks", "months", "2025", "2026", "2027"]
+        },
+        {
+          "slot_id": "acceptance_criteria",
+          "label": "Acceptance criteria",
+          "priority": "HIGH",
+          "brief_section": "Acceptance Criteria",
+          "brief_category": "deliverables",
+          "why_needed": "Defines final handover milestones such as APK/TestFlight builds or Play Store submission.",
+          "question": "How will final app completion be verified?",
+          "selection_mode": "multiple",
+          "options": [
+            "Installable beta build (APK / TestFlight)",
+            "End-to-end testing on real devices",
+            "App Store / Play Store submission ready",
+            "Source code & API documentation handover"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["acceptance criteria", "testflight", "apk", "sign-off", "beta testing", "uat"]
+        }
+      ]
+    },
+    "general_software": {
+      "label": "General Software",
+      "description": "Internal tools, web apps, business systems, dashboards, or desktop software.",
+      "checklist": [
+        {
+          "slot_id": "main_purpose",
+          "label": "Main purpose",
+          "priority": "HIGH",
+          "brief_section": "Project Overview",
+          "brief_category": "objective",
+          "why_needed": "Aligns system architecture around the core operational problem being solved.",
+          "question": "What is the primary operational goal of this software?",
+          "selection_mode": "multiple",
+          "options": [
+            "Manage records, profiles & daily operations",
+            "Automate manual spreadsheets & paperwork",
+            "Track inventory, assets, or transactions",
+            "Generate analytics & management reports"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["inventory", "crm", "erp", "management system", "billing", "scheduling", "analytics", "tracking", "workflow", "automation", "tool", "dashboard"]
+        },
+        {
+          "slot_id": "platforms",
+          "label": "Supported platforms",
+          "priority": "HIGH",
+          "brief_section": "Confirmed Scope",
+          "brief_category": "platforms",
+          "why_needed": "Clarifies whether staff access the software in a browser, desktop app, or mobile device.",
+          "question": "Which platform should the application support?",
+          "selection_mode": "multiple",
+          "options": [
+            "Web Application",
+            "Android App",
+            "iOS App",
+            "Progressive Web App (PWA)",
+            "Desktop Software (Windows/Mac)"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["web app", "browser", "desktop", "android", "ios", "windows", "mac", "pwa"]
+        },
+        {
+          "slot_id": "target_users",
+          "label": "Target users",
+          "priority": "HIGH",
+          "brief_section": "Project Overview",
+          "brief_category": "target_users",
+          "why_needed": "Identifies daily operators so workflows match their environment and permissions.",
+          "question": "Who will use this application?",
+          "selection_mode": "multiple",
+          "options": [
+            "Business Owners",
+            "Employees",
+            "Administrators",
+            "Registered Customers",
+            "General Public"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["small business", "staff", "employees", "teachers", "students", "managers", "operators"]
+        },
+        {
+          "slot_id": "user_roles",
+          "label": "User roles",
+          "priority": "HIGH",
+          "brief_section": "Confirmed Scope",
+          "brief_category": "user_roles",
+          "why_needed": "Separates permissions so sensitive records and approvals stay restricted to authorized roles.",
+          "question": "Which user roles are required?",
+          "selection_mode": "multiple",
+          "options": [
+            "Admin",
+            "Manager",
+            "Employees / Staff",
+            "Customer/User",
+            "Super Admin"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["user roles", "roles", "admin", "staff", "manager", "employee", "permissions", "multi-user", "single user"]
+        },
+        {
+          "slot_id": "login_and_authentication",
+          "label": "Login and authentication",
+          "priority": "HIGH",
+          "brief_section": "Features",
+          "brief_category": "authentication",
+          "why_needed": "Defines how users sign in and whether enterprise SSO or OTP is required.",
+          "question": "How should users log in?",
+          "selection_mode": "multiple",
+          "options": [
+            "Email and Password",
+            "Mobile Number and OTP",
+            "Google Login",
+            "No Login Required"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["email and password", "otp", "google sign-in", "sso", "oauth", "2fa"]
+        },
+        {
+          "slot_id": "core_functionality",
+          "label": "Core functionality",
+          "priority": "HIGH",
+          "brief_section": "Features",
+          "brief_category": "functional_requirements",
+          "why_needed": "Establishes the exact create/read/update/report workflows required in version one.",
+          "question": "Which core capabilities must the software perform?",
+          "selection_mode": "multiple",
+          "options": [
+            "Add, search & filter records",
+            "Dashboard summary & KPIs",
+            "Role-based access permissions",
+            "Automated alerts & notifications",
+            "Audit history & activity logs"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["crud", "reports", "export", "import", "search", "filter", "alerts", "stock", "invoice", "barcode", "dashboard", "tracking"]
+        },
+        {
+          "slot_id": "input_and_output",
+          "label": "Input and output",
+          "priority": "MEDIUM",
+          "brief_section": "Confirmed Scope",
+          "brief_category": "functional_requirements",
+          "why_needed": "Clarifies whether existing spreadsheets must be imported and what reports must be exported.",
+          "question": "What data inputs and exported reports are needed?",
+          "selection_mode": "multiple",
+          "options": [
+            "Manual web forms",
+            "Excel / CSV bulk import & export",
+            "Printable PDF reports / receipts",
+            "Barcode / QR scanner input"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["csv", "excel", "pdf", "import", "export", "report", "reports", "barcode", "form", "api", "input", "output"]
+        },
+        {
+          "slot_id": "deployment_environment",
+          "label": "Hosting & technical requirements",
+          "priority": "MEDIUM",
+          "brief_section": "Open Decisions",
+          "brief_category": "technical_requirements",
+          "why_needed": "Determines server hosting, database backups, and network access requirements.",
+          "question": "Where should the software run and store data?",
+          "selection_mode": "single",
+          "options": [
+            "Cloud web hosting (accessible anywhere)",
+            "Local office / campus server (on-premise)",
+            "Desktop installation on local PC",
+            "No preference — recommend reliable low-cost setup"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["cloud", "local", "on-premise", "aws", "docker", "postgres", "mysql", "sqlite", "python", "react"]
+        },
+        {
+          "slot_id": "design_references",
+          "label": "Design preferences",
+          "priority": "LOW",
+          "brief_section": "Design Direction",
+          "brief_category": "design_preferences",
+          "why_needed": "Aligns interface layout complexity and visual clarity for operators.",
+          "question": "What design style does the client prefer?",
+          "selection_mode": "single",
+          "options": [
+            "Simple and Clean",
+            "Professional",
+            "Modern and Minimal",
+            "Client will provide a reference design"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["figma", "wireframe", "mockup", "style guide"]
+        },
+        {
+          "slot_id": "deadline",
+          "label": "Deadline",
+          "priority": "HIGH",
+          "brief_section": "Timeline",
+          "brief_category": "timeline",
+          "why_needed": "Sets expected testing, data migration, and rollout dates.",
+          "question": "What is the expected delivery timeline?",
+          "selection_mode": "single",
+          "options": [
+            "1 Week",
+            "2 Weeks",
+            "1 Month",
+            "2–3 Months",
+            "Flexible Timeline"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["deadline", "launch date", "deliver by", "due date", "weeks", "months", "2025", "2026", "2027"]
+        },
+        {
+          "slot_id": "acceptance_criteria",
+          "label": "Acceptance criteria",
+          "priority": "HIGH",
+          "brief_section": "Acceptance Criteria",
+          "brief_category": "deliverables",
+          "why_needed": "Defines testing and handover criteria for final approval.",
+          "question": "How will final acceptance be confirmed?",
+          "selection_mode": "multiple",
+          "options": [
+            "All core workflows tested with sample data",
+            "Role permissions verified",
+            "CSV/PDF export accuracy verified",
+            "Staff walkthrough & documentation handover"
+          ],
+          "allow_not_decided": true,
+          "keywords": ["acceptance criteria", "uat", "sign-off", "test cases", "validation", "approval"]
+        }
+      ]
+    }
+  }
+}

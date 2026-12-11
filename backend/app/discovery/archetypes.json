@@ -1,0 +1,557 @@
+{
+  "version": "1.0.0",
+  "archetypes": [
+    {
+      "id": "fashion_ecommerce",
+      "label": "Fashion E-Commerce Application",
+      "core_project_type": "ecommerce",
+      "domain_context": "ecommerce",
+      "description": "Online apparel & clothing shopping platform with variants (size/color), size guides, cart, checkout, and returns.",
+      "signals": ["clothes", "clothing", "fashion", "apparel", "garment", "dress", "shirt", "shoes", "outfit", "wear", "boutique"],
+      "core_feature_ids": [
+        "ecommerce_website",
+        "product_listings",
+        "product_categories",
+        "product_variations",
+        "shopping_cart",
+        "checkout",
+        "customer_application"
+      ],
+      "missing_essential_ids": [
+        "email_registration",
+        "payment_gateway_integration",
+        "multiple_payment_methods",
+        "order_management",
+        "order_tracking",
+        "inventory_management",
+        "size_guide",
+        "return_refund_management",
+        "admin_dashboard",
+        "ssl_integration"
+      ],
+      "suggested_advanced_ids": [
+        "wishlist",
+        "advanced_filters",
+        "coupon_management",
+        "product_reviews",
+        "product_recommendations",
+        "ai_recommendations",
+        "ai_search",
+        "delivery_partner_integration"
+      ],
+      "target_audience": "Online clothing shoppers across mobile and desktop browsers",
+      "default_user_roles": ["Shopper / Customer", "Store Admin", "Inventory / Order Manager"],
+      "requires_payment": true,
+      "requires_notifications": true
+    },
+    {
+      "id": "ecommerce_website",
+      "label": "E-Commerce Website",
+      "core_project_type": "ecommerce",
+      "domain_context": "ecommerce",
+      "description": "Online store supporting product discovery, cart, digital payments, order fulfillment, and stock management.",
+      "signals": ["e-commerce", "ecommerce", "online store", "online shop", "online shopping", "storefront", "sell products"],
+      "core_feature_ids": [
+        "ecommerce_website",
+        "product_listings",
+        "product_categories",
+        "shopping_cart",
+        "checkout"
+      ],
+      "missing_essential_ids": [
+        "email_registration",
+        "payment_gateway_integration",
+        "multiple_payment_methods",
+        "order_management",
+        "order_tracking",
+        "inventory_management",
+        "admin_dashboard",
+        "email_notifications",
+        "ssl_integration"
+      ],
+      "suggested_advanced_ids": [
+        "coupon_management",
+        "discount_system",
+        "product_reviews",
+        "wishlist",
+        "product_recommendations",
+        "analytics_dashboard",
+        "ai_recommendations",
+        "delivery_partner_integration"
+      ],
+      "target_audience": "Online retail customers and store administrators",
+      "default_user_roles": ["Customer", "Store Admin"],
+      "requires_payment": true,
+      "requires_notifications": true
+    },
+    {
+      "id": "food_delivery",
+      "label": "Food Delivery Application",
+      "core_project_type": "mobile_app",
+      "domain_context": "restaurant",
+      "description": "Multi-party food ordering and courier delivery platform connecting diners, restaurants, and delivery riders.",
+      "signals": ["food delivery", "deliver food", "zomato", "swiggy", "ubereats", "meal delivery", "food ordering app"],
+      "core_feature_ids": [
+        "food_ordering",
+        "customer_application",
+        "cross_platform_app"
+      ],
+      "missing_essential_ids": [
+        "mobile_number_registration",
+        "otp_verification",
+        "vendor_application",
+        "menu_management",
+        "shopping_cart",
+        "payment_gateway_integration",
+        "order_management",
+        "order_tracking",
+        "delivery_application",
+        "delivery_partner_integration",
+        "admin_dashboard",
+        "push_notifications",
+        "ssl_integration"
+      ],
+      "suggested_advanced_ids": [
+        "real_time_delivery_tracking",
+        "ratings_and_reviews",
+        "ai_recommendations",
+        "coupon_management",
+        "loyalty_points",
+        "scheduled_orders",
+        "whatsapp_integration"
+      ],
+      "target_audience": "Hungry diners, partner restaurants, and delivery riders",
+      "default_user_roles": ["Customer", "Restaurant Partner", "Delivery Partner", "Admin"],
+      "requires_payment": true,
+      "requires_notifications": true
+    },
+    {
+      "id": "cab_booking",
+      "label": "Cab Booking & Ride-Hailing Application",
+      "core_project_type": "mobile_app",
+      "domain_context": "rental_marketplace",
+      "description": "On-demand mobility platform matching passengers with verified drivers using GPS tracking and transparent fares.",
+      "signals": ["cab", "taxi", "ride booking", "ride sharing", "like uber", "uber", "ola", "lyft", "chauffeur"],
+      "core_feature_ids": [
+        "ondemand_service_app",
+        "customer_application",
+        "delivery_application",
+        "ride_booking",
+        "cross_platform_app"
+      ],
+      "missing_essential_ids": [
+        "mobile_number_registration",
+        "otp_verification",
+        "location_services",
+        "google_maps_integration",
+        "real_time_delivery_tracking",
+        "fare_calculation",
+        "payment_gateway_integration",
+        "ride_history",
+        "driver_verification",
+        "ratings_and_reviews",
+        "admin_dashboard",
+        "push_notifications",
+        "ssl_integration"
+      ],
+      "suggested_advanced_ids": [
+        "in_app_messaging",
+        "audio_calling",
+        "cancellation_management",
+        "real_time_statistics",
+        "analytics_dashboard"
+      ],
+      "target_audience": "Passengers, verified drivers, and fleet dispatch administrators",
+      "default_user_roles": ["Passenger", "Driver", "Admin"],
+      "requires_payment": true,
+      "requires_notifications": true
+    },
+    {
+      "id": "rental_marketplace",
+      "label": "On-Demand Rental & Driver Application",
+      "core_project_type": "mobile_app",
+      "domain_context": "rental_marketplace",
+      "description": "Two- or three-sided booking platform to rent drivers, vehicles, or equipment with availability and safety verification.",
+      "signals": ["rent a driver", "car owner", "rental", "rent", "hire a driver", "home tutors"],
+      "core_feature_ids": [
+        "ondemand_service_app",
+        "customer_application",
+        "cross_platform_app",
+        "online_booking"
+      ],
+      "missing_essential_ids": [
+        "multiple_user_roles",
+        "mobile_number_registration",
+        "otp_verification",
+        "available_time_slots",
+        "cancellation_management",
+        "location_services",
+        "payment_gateway_integration",
+        "driver_verification",
+        "ratings_and_reviews",
+        "admin_dashboard",
+        "push_notifications",
+        "ssl_integration"
+      ],
+      "suggested_advanced_ids": [
+        "real_time_delivery_tracking",
+        "in_app_messaging",
+        "fare_calculation",
+        "vendor_dashboard"
+      ],
+      "target_audience": "Renters/Owners, Service Providers/Drivers, and Platform Admins",
+      "default_user_roles": ["Customer / Owner", "Service Provider / Driver", "Admin"],
+      "requires_payment": true,
+      "requires_notifications": true
+    },
+    {
+      "id": "online_learning",
+      "label": "Online Learning Platform",
+      "core_project_type": "website",
+      "domain_context": "education_management",
+      "description": "EdTech course portal combining recorded video lectures, live classrooms, quizzes, progress, and certificates.",
+      "signals": ["learning platform", "e-learning", "elearning", "online course", "courses", "edtech", "lms", "teach online", "video lectures", "live classes"],
+      "core_feature_ids": [
+        "educational_website",
+        "course_management",
+        "student_registration",
+        "teacher_registration"
+      ],
+      "missing_essential_ids": [
+        "email_registration",
+        "video_lectures",
+        "live_classes",
+        "payment_gateway_integration",
+        "quizzes",
+        "assignments",
+        "certificates",
+        "progress_tracking",
+        "admin_dashboard",
+        "email_notifications",
+        "ssl_integration"
+      ],
+      "suggested_advanced_ids": [
+        "learning_application",
+        "drm_protection",
+        "ai_chatbot",
+        "student_notifications",
+        "analytics_dashboard"
+      ],
+      "target_audience": "Students, instructors/tutors, and academic administrators",
+      "default_user_roles": ["Student", "Teacher / Instructor", "Admin"],
+      "requires_payment": true,
+      "requires_notifications": true
+    },
+    {
+      "id": "portfolio_website",
+      "label": "Portfolio Website",
+      "core_project_type": "website",
+      "domain_context": "general",
+      "description": "Clean personal or agency portfolio showcasing bio, skills, projects, resume, testimonials, and contact form.",
+      "signals": ["portfolio", "personal website", "resume website", "cv website", "designer website", "developer site"],
+      "core_feature_ids": [
+        "portfolio_website",
+        "about_section",
+        "skills_section",
+        "projects_showcase"
+      ],
+      "missing_essential_ids": [
+        "resume_download",
+        "contact_forms",
+        "testimonials",
+        "seo_optimization",
+        "custom_domain",
+        "ssl_integration"
+      ],
+      "suggested_advanced_ids": [
+        "blog_website",
+        "admin_cms",
+        "dark_light_theme",
+        "captcha_protection"
+      ],
+      "target_audience": "Recruiters, hiring managers, and prospective freelance clients",
+      "default_user_roles": ["Public Visitor", "Portfolio Owner / Admin"],
+      "requires_payment": false,
+      "requires_notifications": false
+    },
+    {
+      "id": "hospital_management",
+      "label": "Hospital Management System",
+      "core_project_type": "general_software",
+      "domain_context": "general",
+      "description": "Clinical and operational hospital platform uniting patient intake, doctor appointments, EMR, pharmacy, lab, and billing.",
+      "signals": ["hospital", "clinic management", "patient", "medical records", "pharmacy", "doctor appointment", "healthcare system"],
+      "core_feature_ids": [
+        "custom_web_application",
+        "patient_registration",
+        "doctor_profiles",
+        "appointment_scheduling"
+      ],
+      "missing_essential_ids": [
+        "role_based_access",
+        "medical_records",
+        "hospital_billing",
+        "pharmacy_management",
+        "laboratory_management",
+        "doctor_dashboard",
+        "patient_dashboard",
+        "admin_dashboard",
+        "data_encryption",
+        "audit_logs",
+        "automated_reminders",
+        "ssl_integration"
+      ],
+      "suggested_advanced_ids": [
+        "video_calling",
+        "two_factor_auth",
+        "ai_document_processing",
+        "backup_recovery",
+        "export_reports"
+      ],
+      "target_audience": "Patients, doctors, lab/pharmacy staff, and hospital administrators",
+      "default_user_roles": ["Patient", "Doctor", "Staff / Reception", "Lab / Pharmacy", "Hospital Admin"],
+      "requires_payment": true,
+      "requires_notifications": true
+    },
+    {
+      "id": "social_media",
+      "label": "Social Media Application",
+      "core_project_type": "mobile_app",
+      "domain_context": "general",
+      "description": "Community & social networking platform with profiles, follows, media posts, comments, likes, DMs, and safety moderation.",
+      "signals": ["social media", "social network", "social app", "community app", "instagram", "twitter", "threads", "feed and followers"],
+      "core_feature_ids": [
+        "social_media_app",
+        "user_profiles",
+        "follow_system",
+        "posts_feed"
+      ],
+      "missing_essential_ids": [
+        "email_registration",
+        "comments_system",
+        "likes_reactions",
+        "direct_messaging",
+        "push_notifications",
+        "content_moderation",
+        "reporting_system",
+        "privacy_controls",
+        "account_deletion",
+        "admin_dashboard",
+        "ssl_integration"
+      ],
+      "suggested_advanced_ids": [
+        "stories",
+        "ai_recommendations",
+        "two_factor_auth",
+        "cloud_storage"
+      ],
+      "target_audience": "Community creators, active followers, and platform moderators",
+      "default_user_roles": ["Member / Creator", "Moderator", "Admin"],
+      "requires_payment": false,
+      "requires_notifications": true
+    },
+    {
+      "id": "restaurant_website",
+      "label": "Restaurant Website & Ordering",
+      "core_project_type": "website",
+      "domain_context": "restaurant",
+      "description": "Restaurant digital presence with live menu management, online ordering, table reservations, and pickup/delivery.",
+      "signals": ["restaurant", "cafe", "bakery", "bistro", "dining", "table booking", "food menu"],
+      "core_feature_ids": [
+        "menu_management",
+        "food_ordering"
+      ],
+      "missing_essential_ids": [
+        "online_booking",
+        "shopping_cart",
+        "payment_gateway_integration",
+        "multiple_payment_methods",
+        "delivery_charges_calculation",
+        "whatsapp_integration",
+        "google_maps_integration",
+        "admin_dashboard",
+        "ssl_integration"
+      ],
+      "suggested_advanced_ids": [
+        "scheduled_orders",
+        "coupon_management",
+        "testimonials",
+        "seo_optimization"
+      ],
+      "target_audience": "Local diners, takeaway customers, and restaurant kitchen/management staff",
+      "default_user_roles": ["Diner / Customer", "Kitchen / Staff", "Restaurant Owner"],
+      "requires_payment": true,
+      "requires_notifications": true
+    },
+    {
+      "id": "booking_system",
+      "label": "Booking & Appointment System",
+      "core_project_type": "website",
+      "domain_context": "general",
+      "description": "Service scheduling platform with real-time slot availability, confirmations, rescheduling, and reminders.",
+      "signals": ["booking", "appointment", "scheduling", "salon", "spa", "consultation", "slot booking", "table reservation"],
+      "core_feature_ids": [
+        "booking_website",
+        "available_time_slots",
+        "online_booking"
+      ],
+      "missing_essential_ids": [
+        "booking_confirmation",
+        "cancellation_management",
+        "automated_reminders",
+        "email_notifications",
+        "payment_gateway_integration",
+        "admin_dashboard",
+        "ssl_integration"
+      ],
+      "suggested_advanced_ids": [
+        "calendar_integration",
+        "rescheduling",
+        "staff_scheduling",
+        "whatsapp_integration",
+        "sms_notifications"
+      ],
+      "target_audience": "Service clients, staff providers, and operations managers",
+      "default_user_roles": ["Client", "Staff / Provider", "Admin"],
+      "requires_payment": true,
+      "requires_notifications": true
+    },
+    {
+      "id": "education_management",
+      "label": "Student & Education Management System",
+      "core_project_type": "general_software",
+      "domain_context": "education_management",
+      "description": "Academic operations portal for student enrollment, daily attendance, grading, timetables, and reports.",
+      "signals": ["student management", "school management", "college", "attendance", "gradebook", "report card"],
+      "core_feature_ids": [
+        "custom_web_application",
+        "student_registration",
+        "attendance_tracking"
+      ],
+      "missing_essential_ids": [
+        "multiple_user_roles",
+        "role_based_access",
+        "email_registration",
+        "teacher_registration",
+        "teacher_scheduling",
+        "assignments",
+        "export_reports",
+        "admin_dashboard",
+        "data_encryption",
+        "ssl_integration"
+      ],
+      "suggested_advanced_ids": [
+        "quizzes",
+        "student_notifications",
+        "pdf_generation",
+        "audit_logs",
+        "backup_recovery"
+      ],
+      "target_audience": "School administrators, faculty/teachers, students, and parents",
+      "default_user_roles": ["Admin", "Teacher / Faculty", "Student", "Parent / Guardian"],
+      "requires_payment": false,
+      "requires_notifications": true
+    },
+    {
+      "id": "business_website",
+      "label": "Business / Corporate Website",
+      "core_project_type": "website",
+      "domain_context": "general",
+      "description": "Professional company website presenting services, trust credentials, blog content, and lead capture.",
+      "signals": ["business website", "company website", "agency website", "corporate website", "landing page"],
+      "core_feature_ids": [
+        "business_website",
+        "about_section",
+        "contact_forms"
+      ],
+      "missing_essential_ids": [
+        "testimonials",
+        "admin_cms",
+        "seo_optimization",
+        "custom_domain",
+        "captcha_protection",
+        "ssl_integration"
+      ],
+      "suggested_advanced_ids": [
+        "blog_website",
+        "live_chat",
+        "whatsapp_integration",
+        "multi_language_support"
+      ],
+      "target_audience": "Prospective clients and business decision makers",
+      "default_user_roles": ["Visitor", "Content Editor / Admin"],
+      "requires_payment": false,
+      "requires_notifications": true
+    },
+    {
+      "id": "saas_crm",
+      "label": "SaaS / CRM Web Platform",
+      "core_project_type": "general_software",
+      "domain_context": "general",
+      "description": "Cloud B2B software with team workspaces, RBAC permissions, subscription plans, analytics, and API security.",
+      "signals": ["saas", "crm", "subscription software", "b2b platform", "lead pipeline"],
+      "core_feature_ids": [
+        "saas_platform",
+        "custom_web_application",
+        "admin_dashboard"
+      ],
+      "missing_essential_ids": [
+        "email_registration",
+        "multiple_user_roles",
+        "role_based_access",
+        "payment_gateway_integration",
+        "payment_subscriptions",
+        "analytics_dashboard",
+        "email_notifications",
+        "api_security",
+        "data_encryption",
+        "ssl_integration"
+      ],
+      "suggested_advanced_ids": [
+        "crm_platform",
+        "two_factor_auth",
+        "audit_logs",
+        "automated_workflows",
+        "export_reports"
+      ],
+      "target_audience": "B2B teams, account managers, and workspace administrators",
+      "default_user_roles": ["Workspace Member", "Team Manager", "Workspace Admin", "Platform Super Admin"],
+      "requires_payment": true,
+      "requires_notifications": true
+    },
+    {
+      "id": "custom_business_app",
+      "label": "Custom Business Application",
+      "core_project_type": "general_software",
+      "domain_context": "general",
+      "description": "Tailored operational software system covering user accounts, role permissions, core workflows, reporting, and security.",
+      "signals": ["inventory management", "management system", "erp", "internal tool", "custom software", "billing system"],
+      "core_feature_ids": [
+        "custom_web_application",
+        "admin_dashboard"
+      ],
+      "missing_essential_ids": [
+        "email_registration",
+        "multiple_user_roles",
+        "role_based_access",
+        "inventory_management",
+        "export_reports",
+        "email_notifications",
+        "data_encryption",
+        "backup_recovery",
+        "ssl_integration"
+      ],
+      "suggested_advanced_ids": [
+        "analytics_dashboard",
+        "audit_logs",
+        "automated_workflows",
+        "third_party_api_integration",
+        "pdf_generation"
+      ],
+      "target_audience": "Business owners, staff operators, and internal managers",
+      "default_user_roles": ["Staff / Operator", "Manager", "Admin"],
+      "requires_payment": false,
+      "requires_notifications": true
+    }
+  ]
+}

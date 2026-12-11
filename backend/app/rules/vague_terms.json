@@ -1,0 +1,362 @@
+{
+  "version": "1.0.0",
+  "terms": [
+    {
+      "term": "modern",
+      "category": "design",
+      "priority": "MEDIUM",
+      "reason": "The word 'modern' is subjective and means different visual styles to different people.",
+      "question": "Can you share two or three websites or apps whose design style matches what you have in mind?"
+    },
+    {
+      "term": "clean",
+      "category": "design",
+      "priority": "MEDIUM",
+      "reason": "The term 'clean' is subjective and does not specify layout density, colours, or visual references.",
+      "question": "Can you share a couple of examples that show the clean visual style and layout you prefer?"
+    },
+    {
+      "term": "sleek",
+      "category": "design",
+      "priority": "MEDIUM",
+      "reason": "The term 'sleek' is subjective without concrete visual examples or brand guidelines.",
+      "question": "What specific look, colour palette, or reference designs represent 'sleek' to you?"
+    },
+    {
+      "term": "minimal",
+      "category": "design",
+      "priority": "MEDIUM",
+      "reason": "The term 'minimal' does not define which content or features can be omitted.",
+      "question": "Which exact pages or features should stay on screen, and do you have any minimal design examples?"
+    },
+    {
+      "term": "minimalist",
+      "category": "design",
+      "priority": "MEDIUM",
+      "reason": "The term 'minimalist' is a subjective aesthetic preference without concrete layout criteria.",
+      "question": "Can you share two or three reference designs that match your preferred minimalist look?"
+    },
+    {
+      "term": "attractive",
+      "category": "design",
+      "priority": "MEDIUM",
+      "reason": "Visual attractiveness is subjective and cannot be verified without reference examples.",
+      "question": "What visual references or brand colours would make the design feel right for your business?"
+    },
+    {
+      "term": "nice",
+      "category": "design",
+      "priority": "MEDIUM",
+      "reason": "The adjective 'nice' gives no measurable acceptance or visual criteria.",
+      "question": "Could you share examples of designs or features you like so we know what you are aiming for?"
+    },
+    {
+      "term": "professional",
+      "category": "design",
+      "priority": "MEDIUM",
+      "reason": "The term 'professional' is subjective and varies widely by industry and brand tone.",
+      "question": "Do you have existing brand colours, a logo, or reference websites that reflect your brand tone?"
+    },
+    {
+      "term": "simple",
+      "category": "scope",
+      "priority": "HIGH",
+      "reason": "The word 'simple' leaves open which features, screens, and edge cases are included or excluded.",
+      "question": "Which core tasks must the first version handle, and what can be left out for later?"
+    },
+    {
+      "term": "basic",
+      "category": "scope",
+      "priority": "HIGH",
+      "reason": "The word 'basic' is vague and does not list the exact minimum features required at launch.",
+      "question": "What exact features are essential for the initial launch versus optional extras?"
+    },
+    {
+      "term": "standard",
+      "category": "scope",
+      "priority": "MEDIUM",
+      "reason": "What counts as 'standard' functionality differs across projects and clients.",
+      "question": "Which specific features do you expect to be included as standard?"
+    },
+    {
+      "term": "user-friendly",
+      "category": "quality",
+      "priority": "MEDIUM",
+      "reason": "The phrase 'user-friendly' is subjective and lacks specific usability or accessibility targets.",
+      "question": "Who are the main users, and are there any specific accessibility or ease-of-use needs to support?"
+    },
+    {
+      "term": "user friendly",
+      "category": "quality",
+      "priority": "MEDIUM",
+      "reason": "The phrase 'user friendly' is subjective and lacks measurable usability criteria.",
+      "question": "Who will use the product most often, and what key user flows must feel effortless?"
+    },
+    {
+      "term": "intuitive",
+      "category": "quality",
+      "priority": "MEDIUM",
+      "reason": "The term 'intuitive' is subjective and does not specify target user workflows.",
+      "question": "Which primary user tasks need to be completed in just one or two steps?"
+    },
+    {
+      "term": "easy to use",
+      "category": "quality",
+      "priority": "MEDIUM",
+      "reason": "'Easy to use' does not define specific user personas or usability criteria.",
+      "question": "Who are the primary users and what technical comfort level should we design for?"
+    },
+    {
+      "term": "smooth",
+      "category": "quality",
+      "priority": "LOW",
+      "reason": "The term 'smooth' is vague without specifying performance or workflow expectations.",
+      "question": "Are there particular interactions or performance expectations that matter most to you?"
+    },
+    {
+      "term": "seamless",
+      "category": "quality",
+      "priority": "MEDIUM",
+      "reason": "The word 'seamless' does not explain how systems or steps should connect.",
+      "question": "Which tools or steps need to connect automatically without manual data entry?"
+    },
+    {
+      "term": "quickly",
+      "category": "timeline",
+      "priority": "HIGH",
+      "reason": "The word 'quickly' expresses urgency without giving a calendar date or timeframe.",
+      "question": "What is your expected delivery date or target launch timeframe?"
+    },
+    {
+      "term": "quick",
+      "category": "timeline",
+      "priority": "HIGH",
+      "reason": "The word 'quick' does not specify an actual deadline or milestone schedule.",
+      "question": "When do you need the project completed and ready for launch?"
+    },
+    {
+      "term": "asap",
+      "category": "timeline",
+      "priority": "HIGH",
+      "reason": "'ASAP' communicates urgency but provides no verifiable target delivery date.",
+      "question": "What is the exact date by which you need the first version delivered?"
+    },
+    {
+      "term": "soon",
+      "category": "timeline",
+      "priority": "HIGH",
+      "reason": "The word 'soon' is ambiguous and can mean days to some clients or months to others.",
+      "question": "Could you share your preferred launch date or deadline?"
+    },
+    {
+      "term": "urgent",
+      "category": "timeline",
+      "priority": "HIGH",
+      "reason": "'Urgent' does not specify the required launch date or whether phased delivery is acceptable.",
+      "question": "What is your hard deadline, and would you prefer a smaller first release to hit it?"
+    },
+    {
+      "term": "urgently",
+      "category": "timeline",
+      "priority": "HIGH",
+      "reason": "'Urgently' gives no measurable completion date.",
+      "question": "What is your exact target completion date?"
+    },
+    {
+      "term": "fast",
+      "category": "timeline",
+      "priority": "HIGH",
+      "reason": "The word 'fast' may refer either to delivery speed or runtime performance without concrete metrics.",
+      "question": "Are you looking for a fast delivery deadline, fast page performance, or both—and what target should we meet?"
+    },
+    {
+      "term": "jaldi",
+      "category": "timeline",
+      "priority": "HIGH",
+      "reason": "The term 'jaldi' indicates urgency without specifying a concrete delivery date.",
+      "question": "What is your expected delivery date?"
+    },
+    {
+      "term": "high quality",
+      "category": "quality",
+      "priority": "MEDIUM",
+      "reason": "'High quality' is subjective without clear acceptance criteria or testing benchmarks.",
+      "question": "What specific results or checks will help you confirm the project is ready for sign-off?"
+    },
+    {
+      "term": "high-quality",
+      "category": "quality",
+      "priority": "MEDIUM",
+      "reason": "'High-quality' is subjective and requires defined acceptance criteria.",
+      "question": "What specific standards or checks will determine final acceptance?"
+    },
+    {
+      "term": "best",
+      "category": "quality",
+      "priority": "LOW",
+      "reason": "The word 'best' is subjective and does not specify objective criteria.",
+      "question": "What priorities matter most to you—cost, speed, design polish, or extra features?"
+    },
+    {
+      "term": "scalable",
+      "category": "quality",
+      "priority": "HIGH",
+      "reason": "'Scalable' requires expected user, traffic, or data volume numbers to design properly.",
+      "question": "Roughly how many users, orders, or records do you expect at launch and in the next year?"
+    },
+    {
+      "term": "robust",
+      "category": "quality",
+      "priority": "MEDIUM",
+      "reason": "'Robust' does not define specific reliability, error handling, or uptime expectations.",
+      "question": "Are there specific reliability, backup, or uptime requirements we should plan for?"
+    },
+    {
+      "term": "secure",
+      "category": "quality",
+      "priority": "HIGH",
+      "reason": "Saying 'secure' alone does not identify compliance rules, data sensitivity, or access controls.",
+      "question": "What sensitive data will be handled, and are there specific security or compliance requirements?"
+    },
+    {
+      "term": "affordable",
+      "category": "budget",
+      "priority": "HIGH",
+      "reason": "The word 'affordable' does not establish a budget range or cost constraint.",
+      "question": "Do you have a target budget range so we can align scope and third-party tool choices?"
+    },
+    {
+      "term": "cheap",
+      "category": "budget",
+      "priority": "HIGH",
+      "reason": "The word 'cheap' indicates cost sensitivity without stating a budget limit.",
+      "question": "What budget range are you working within, including ongoing hosting or service fees?"
+    },
+    {
+      "term": "budget-friendly",
+      "category": "budget",
+      "priority": "HIGH",
+      "reason": "'Budget-friendly' gives no specific budget ceiling.",
+      "question": "What is your preferred budget range for build and monthly hosting costs?"
+    },
+    {
+      "term": "like uber",
+      "category": "comparison",
+      "priority": "HIGH",
+      "reason": "Comparing to 'Uber' is shorthand and does not define which workflows (booking, live tracking, ratings, payouts) are actually needed.",
+      "question": "Which specific Uber-style features do you need in version one (for example, live GPS tracking, instant matching, or scheduled bookings)?"
+    },
+    {
+      "term": "like airbnb",
+      "category": "comparison",
+      "priority": "HIGH",
+      "reason": "Comparing to 'Airbnb' leaves many marketplace workflows, fees, and verification steps unspecified.",
+      "question": "Which exact booking, listing, messaging, or payout features from Airbnb do you need?"
+    },
+    {
+      "term": "like amazon",
+      "category": "comparison",
+      "priority": "HIGH",
+      "reason": "Comparing to 'Amazon' is far broader than a typical store and leaves scope undefined.",
+      "question": "Which specific storefront or marketplace features do you need compared to a standard online shop?"
+    },
+    {
+      "term": "similar to",
+      "category": "comparison",
+      "priority": "MEDIUM",
+      "reason": "'Similar to' references another product without saying which features to copy or exclude.",
+      "question": "Which exact features from that reference product should we include, and what should work differently?"
+    },
+    {
+      "term": "something like",
+      "category": "comparison",
+      "priority": "MEDIUM",
+      "reason": "'Something like' is exploratory and needs concrete scope boundaries.",
+      "question": "Could you clarify the must-have features versus things you are just using as inspiration?"
+    },
+    {
+      "term": "etc.",
+      "category": "scope",
+      "priority": "MEDIUM",
+      "reason": "Using 'etc.' leaves additional features or items unspecified and creates scope ambiguity.",
+      "question": "Could you list any remaining items covered by 'etc.' so nothing important is missed?"
+    },
+    {
+      "term": "etc",
+      "category": "scope",
+      "priority": "MEDIUM",
+      "reason": "Using 'etc' leaves additional items or requirements unstated.",
+      "question": "Could you spell out the remaining items you had in mind?"
+    },
+    {
+      "term": "and more",
+      "category": "scope",
+      "priority": "MEDIUM",
+      "reason": "'And more' indicates unstated requirements that could expand project scope.",
+      "question": "What other features are included under 'and more' that we should plan for?"
+    },
+    {
+      "term": "maybe",
+      "category": "scope",
+      "priority": "LOW",
+      "reason": "The word 'maybe' makes it unclear whether a feature is required now or optional later.",
+      "question": "Should this uncertain item be included in the initial launch or treated as optional for later?"
+    },
+    {
+      "term": "around",
+      "category": "quantity",
+      "priority": "MEDIUM",
+      "reason": "An approximate word like 'around' needs confirmation if pricing, timeline, or sizing depends on it.",
+      "question": "Can you confirm the exact number or target range so we can size the work accurately?"
+    },
+    {
+      "term": "roughly",
+      "category": "quantity",
+      "priority": "MEDIUM",
+      "reason": "The word 'roughly' indicates an estimate rather than a confirmed figure.",
+      "question": "Do you have a firmer number or acceptable range we should plan around?"
+    },
+    {
+      "term": "several",
+      "category": "quantity",
+      "priority": "MEDIUM",
+      "reason": "'Several' does not specify how many items, pages, or roles are needed.",
+      "question": "How many items or pages do you expect in total?"
+    },
+    {
+      "term": "various",
+      "category": "scope",
+      "priority": "MEDIUM",
+      "reason": "'Various' leaves the exact list of options or items unspecified.",
+      "question": "Can you list the exact options or categories you need supported?"
+    },
+    {
+      "term": "flexible",
+      "category": "scope",
+      "priority": "LOW",
+      "reason": "The word 'flexible' does not explain which aspects need to be configurable.",
+      "question": "Which settings or workflows should you be able to change yourself after launch?"
+    },
+    {
+      "term": "complete",
+      "category": "scope",
+      "priority": "MEDIUM",
+      "reason": "'Complete' is open-ended without a concrete list of deliverables.",
+      "question": "Which exact features and deliverables make up a complete release for you?"
+    },
+    {
+      "term": "full-featured",
+      "category": "scope",
+      "priority": "HIGH",
+      "reason": "'Full-featured' does not list which features are mandatory versus nice to have.",
+      "question": "Could you list the exact features required for launch?"
+    },
+    {
+      "term": "everything",
+      "category": "scope",
+      "priority": "HIGH",
+      "reason": "The word 'everything' creates unbounded scope without an agreed feature list.",
+      "question": "What exact tasks and deliverables should be included in this project?"
+    }
+  ]
+}
