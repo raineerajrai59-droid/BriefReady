@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ActivityLogEntry,
   AnalyzeResponse,
   AnswerStatus,
   AppPage,
@@ -7,16 +8,20 @@ import {
   CompletenessScore,
   CustomFeatureItem,
   DeliverableItem,
+  DocumentRecord,
   FeatureCatalogItem,
   FeatureCatalogResponse,
   FeatureDependencyAlert,
   FeatureIncompatibilityAlert,
   FeatureRecommendationItem,
   FindingItem,
+  FindingStatus,
   HealthResponse,
   PriorityLevel,
   ProjectBrief,
   ProjectTypeHint,
+  ProjectVersionRecord,
+  RequirementComment,
   SavedProjectRecord,
   ScopeEstimation,
   SelectionMode,
@@ -25,27 +30,73 @@ import {
 import {
   analyzeCustomFeature,
   analyzeRequest,
+  deleteCloudProject,
   exportBriefPdf,
   fetchFeatureCatalog,
   fetchFeatureRecommendations,
   fetchHealth,
+  fetchProjectVersions,
   generateFinalBrief,
   generateRequirementReport,
+  importGuestProjectsToCloud,
+  listCloudProjects,
+  saveCloudProject,
 } from '../services/api';
 import { computeCounts, getClarificationStats, syncDerivedOutputs } from '../utils/briefSync';
+import { computeReadinessInsights } from '../utils/readinessCalculator';
 import { AnalysisSubTab } from '../features/analysis/RequirementAnalysisView';
 import { SidebarCategory } from '../features/discovery/categoryMapping';
 
 export const MAX_CHARS = 10000;
 const SAVED_PROJECTS_KEY = 'briefready_saved_projects_v2';
+const ACTIVITY_LOG_KEY = 'briefready_activity_log_v1';
 
-export function useBriefReadyWorkspace() {
+interface WorkspaceHookOptions {
+  authToken: string | null;
+  isAuthenticated: boolean;
+  activeWorkspaceId: string | null;
+  userName?: string;
+}
+
+function readLocalProjects(): SavedProjectRecord[] {
+  try {
+    const raw = window.localStorage.getItem(SAVED_PROJECTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? (parsed as SavedProjectRecord[]).map((p) => ({ ...p, sourceMode: 'guest' as const }))
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function readLocalActivity(): ActivityLogEntry[] {
+  try {
+    const raw = window.localStorage.getItem(ACTIVITY_LOG_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as ActivityLogEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
+  const authToken = authOpts?.authToken ?? null;
+  const isAuthenticated = authOpts?.isAuthenticated ?? false;
+  const activeWorkspaceId = authOpts?.activeWorkspaceId ?? null;
+  const actorName = authOpts?.userName || 'Guest Reviewer';
+
   const [activePage, setActivePage] = useState<AppPage>('dashboard');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [dismissedNotificationIds, setDismissedNotificationIds] = useState<string[]>([]);
 
   // Core Project & Analysis State
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [projectName, setProjectName] = useState('');
   const [projectDescription, setProjectDescription] = useState('');
   const [requestText, setRequestText] = useState('');
@@ -61,6 +112,10 @@ export function useBriefReadyWorkspace() {
   const [generatingBrief, setGeneratingBrief] = useState(false);
   const [briefGenError, setBriefGenError] = useState<string | null>(null);
   const [finalBriefGenerated, setFinalBriefGenerated] = useState(false);
+  const [commentsByFinding, setCommentsByFinding] = useState<Record<string, RequirementComment[]>>(
+    {},
+  );
+  const [documents, setDocuments] = useState<DocumentRecord[]>([]);
 
   // Discovery & Feature Builder State
   const [catalog, setCatalog] = useState<FeatureCatalogResponse | null>(null);
@@ -77,25 +132,46 @@ export function useBriefReadyWorkspace() {
   const [scopeEstimation, setScopeEstimation] = useState<ScopeEstimation | null>(null);
   const [recommendLoading, setRecommendLoading] = useState(false);
 
-  // Scope Report, Estimation & Browser-Local Saved Projects
+  // Scope Report, Export & Saved Projects (Guest + Cloud)
   const [dayRateUsd, setDayRateUsd] = useState<number>(350);
   const [discoveryReport, setDiscoveryReport] = useState<ProjectBrief | null>(null);
   const [reportLoading, setReportLoading] = useState(false);
   const [reportError, setReportError] = useState<string | null>(null);
   const [pdfExporting, setPdfExporting] = useState(false);
 
-  const [savedProjects, setSavedProjects] = useState<SavedProjectRecord[]>(() => {
-    try {
-      const raw = window.localStorage.getItem(SAVED_PROJECTS_KEY);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? (parsed as SavedProjectRecord[]) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [guestProjects, setGuestProjects] = useState<SavedProjectRecord[]>(() =>
+    readLocalProjects(),
+  );
+  const [cloudProjects, setCloudProjects] = useState<SavedProjectRecord[]>([]);
+  const [cloudLoading, setCloudLoading] = useState(false);
+  const [activeProjectVersions, setActiveProjectVersions] = useState<ProjectVersionRecord[]>([]);
+  const [activityLog, setActivityLog] = useState<ActivityLogEntry[]>(() => readLocalActivity());
+
+  const savedProjects = useMemo(
+    () => (isAuthenticated ? cloudProjects : guestProjects),
+    [isAuthenticated, cloudProjects, guestProjects],
+  );
 
   const recommendSeqRef = useRef(0);
+
+  const recordActivity = useCallback((action: string, detail: string, targetPage: AppPage) => {
+    const entry: ActivityLogEntry = {
+      id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      action,
+      detail,
+      timestamp: new Date().toISOString(),
+      targetPage,
+    };
+    setActivityLog((prev) => {
+      const next = [entry, ...prev.slice(0, 29)];
+      try {
+        window.localStorage.setItem(ACTIVITY_LOG_KEY, JSON.stringify(next));
+      } catch {
+        // ignore quota issues
+      }
+      return next;
+    });
+  }, []);
 
   const pushToast = useCallback(
     (title: string, description?: string, tone: ToastMessage['tone'] = 'info') => {
@@ -111,6 +187,27 @@ export function useBriefReadyWorkspace() {
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
+
+  // Load cloud projects whenever authenticated user or workspace changes
+  const refreshCloudProjects = useCallback(async () => {
+    if (!isAuthenticated || !authToken) {
+      setCloudProjects([]);
+      return;
+    }
+    setCloudLoading(true);
+    try {
+      const list = await listCloudProjects(authToken, activeWorkspaceId ?? undefined);
+      setCloudProjects(list);
+    } catch {
+      // Keep UI usable even on temporary fetch failure
+    } finally {
+      setCloudLoading(false);
+    }
+  }, [isAuthenticated, authToken, activeWorkspaceId]);
+
+  useEffect(() => {
+    void refreshCloudProjects();
+  }, [refreshCloudProjects]);
 
   const syncRecommendations = useCallback(
     async (params: {
@@ -217,6 +314,42 @@ export function useBriefReadyWorkspace() {
     [analysis],
   );
 
+  const readinessInsights = useMemo(
+    () =>
+      computeReadinessInsights({
+        analysis,
+        completeness,
+        clarificationStats,
+        missingDependencies,
+        incompatibilities,
+      }),
+    [analysis, completeness, clarificationStats, missingDependencies, incompatibilities],
+  );
+
+  const registerDocumentSnapshot = useCallback(
+    (
+      title: string,
+      docType: DocumentRecord['docType'],
+      brief: ProjectBrief,
+      projLabel: string,
+    ) => {
+      setDocuments((prev) => {
+        const sameTypeCount = prev.filter((d) => d.docType === docType).length;
+        const doc: DocumentRecord = {
+          id: `doc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          title,
+          docType,
+          version: sameTypeCount + 1,
+          updatedAt: new Date().toISOString(),
+          brief,
+          projectName: projLabel,
+        };
+        return [doc, ...prev];
+      });
+    },
+    [],
+  );
+
   const applyDiscoveryFromResult = useCallback(
     (result: AnalyzeResponse) => {
       const disc = result.discovery;
@@ -269,13 +402,34 @@ export function useBriefReadyWorkspace() {
       try {
         const result = await analyzeRequest(textToAnalyse, hintToUse);
         setAnalysis(result);
+        setCommentsByFinding({});
         if (!projectDescription.trim()) {
           setProjectDescription(result.discovery?.client_objective || result.request_text);
         }
+        const effectiveTitle =
+          projectName.trim() ||
+          result.discovery?.archetype_label ||
+          result.brief.project_type_label;
+        setDocuments([
+          {
+            id: `doc-init-${Date.now()}`,
+            title: `${effectiveTitle} — Initial Brief`,
+            docType: 'project_brief',
+            version: 1,
+            updatedAt: new Date().toISOString(),
+            brief: result.brief,
+            projectName: effectiveTitle,
+          },
+        ]);
         setSelectedFindingId(result.findings[0]?.id ?? null);
         setAnalysisSubTab('overview');
         applyDiscoveryFromResult(result);
         setActivePage('requirement_analysis');
+        recordActivity(
+          'Analysed request',
+          `${effectiveTitle}: ${result.counts.confirmed} confirmed, ${result.counts.unclear} unclear, ${result.counts.missing} missing`,
+          'requirement_analysis',
+        );
         pushToast(
           'Analysis complete',
           `Detected ${result.counts.confirmed} confirmed, ${result.counts.unclear} unclear, and ${result.counts.missing} missing item(s).`,
@@ -295,12 +449,15 @@ export function useBriefReadyWorkspace() {
       requestText,
       projectTypeHint,
       projectDescription,
+      projectName,
       applyDiscoveryFromResult,
+      recordActivity,
       pushToast,
     ],
   );
 
   const startNewProject = useCallback(() => {
+    setActiveProjectId(null);
     setProjectName('');
     setProjectDescription('');
     setRequestText('');
@@ -308,6 +465,9 @@ export function useBriefReadyWorkspace() {
     setError(null);
     setAnalysis(null);
     setDiscoveryReport(null);
+    setDocuments([]);
+    setCommentsByFinding({});
+    setActiveProjectVersions([]);
     setSelectedFeatureIds([]);
     setSelectionHistory([]);
     setCustomFeatures([]);
@@ -326,6 +486,7 @@ export function useBriefReadyWorkspace() {
 
   const launchExample = useCallback(
     (text: string, hint: ProjectTypeHint) => {
+      setActiveProjectId(null);
       setProjectName('');
       setProjectDescription('');
       setRequestText(text);
@@ -352,10 +513,10 @@ export function useBriefReadyWorkspace() {
     [catalog, catalogLoading],
   );
 
-  // Finding & Clarification Handlers
+  // Finding, Requirement Graph & Clarification Handlers
   const handleUpdateFinding = (
     findingId: string,
-    updates: Partial<Pick<FindingItem, 'title' | 'explanation' | 'status'>>,
+    updates: Partial<Pick<FindingItem, 'title' | 'explanation' | 'status' | 'priority' | 'category'>>,
   ) => {
     if (!analysis) return;
     const updatedFindings = analysis.findings.map((f) =>
@@ -374,6 +535,76 @@ export function useBriefReadyWorkspace() {
       brief,
       deliverables,
     });
+    recordActivity('Updated requirement', `Edited finding ${findingId}`, 'requirement_analysis');
+  };
+
+  const handleAddRequirement = (params: {
+    title: string;
+    description: string;
+    category: string;
+    status: FindingStatus;
+    priority: PriorityLevel;
+    parentId?: string | null;
+    dependsOn?: string[];
+  }) => {
+    if (!analysis) return;
+    const nextNum = analysis.findings.length + 1;
+    const newId = `f-custom-${Date.now().toString(36)}-${nextNum}`;
+    const rootId = analysis.findings[0]?.id ?? null;
+    const newFinding: FindingItem = {
+      id: newId,
+      title: params.title,
+      category: params.category,
+      status: params.status,
+      priority: params.priority,
+      source_phrase: 'Added manually during requirement review.',
+      evidence: null,
+      explanation: params.description || 'User-defined project requirement.',
+      why_needed: 'Manually added by project lead / reviewer.',
+      vague_terms_detected: [],
+      checklist_slot_id: null,
+      brief_section: params.category === 'timeline' ? 'Timeline' : 'Confirmed Scope',
+      origin: 'user_edited',
+      question_id: null,
+      user_edited: true,
+      parent_id: params.parentId ?? rootId,
+      depends_on: params.dependsOn ?? [],
+      related_finding_ids: [],
+      source_type: 'user_added',
+      reasoning: `Added manually by ${actorName} during workspace review.`,
+    };
+    const updatedFindings = [...analysis.findings, newFinding];
+    const { brief, deliverables } = syncDerivedOutputs(
+      updatedFindings,
+      analysis.brief,
+      analysis.deliverables,
+      analysis.project_type_reason,
+    );
+    setAnalysis({
+      ...analysis,
+      findings: updatedFindings,
+      counts: computeCounts(updatedFindings),
+      brief,
+      deliverables,
+    });
+    setSelectedFindingId(newId);
+    recordActivity('Added requirement', params.title, 'requirement_analysis');
+    pushToast('Requirement added', `"${params.title}" added to graph & list.`, 'success');
+  };
+
+  const handleAddFindingComment = (findingId: string, text: string) => {
+    const clean = text.trim();
+    if (!clean) return;
+    const comment: RequirementComment = {
+      id: `cmt-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      author: actorName,
+      text: clean,
+      createdAt: new Date().toISOString(),
+    };
+    setCommentsByFinding((prev) => ({
+      ...prev,
+      [findingId]: [...(prev[findingId] ?? []), comment],
+    }));
   };
 
   const handleEditQuestion = (id: string, text: string) => {
@@ -462,6 +693,7 @@ export function useBriefReadyWorkspace() {
         : q,
     );
     setAnalysis({ ...analysis, questions: nextQuestions });
+    recordActivity('Answered clarification', `Updated clarification ${id}`, 'requirement_analysis');
     void syncRecommendations({
       archId: archetypeId,
       featureIds: selectedFeatureIds,
@@ -508,13 +740,17 @@ export function useBriefReadyWorkspace() {
       const mergedSections = response.brief.sections.map(
         (sec) => editedByKey.get(sec.key) || sec,
       );
+      const nextBrief = { ...response.brief, sections: mergedSections };
       setAnalysis({
         ...analysis,
-        brief: { ...response.brief, sections: mergedSections },
+        brief: nextBrief,
         deliverables: response.deliverables,
       });
       setFinalBriefGenerated(true);
       setAnalysisSubTab('brief');
+      const label = projectName.trim() || archetypeLabel;
+      registerDocumentSnapshot(`${label} — Clarified Brief`, 'project_brief', nextBrief, label);
+      recordActivity('Generated final brief', label, 'documents');
       pushToast('Final brief updated', 'User-clarified answers integrated cleanly.', 'success');
     } catch (err) {
       setBriefGenError(
@@ -752,7 +988,7 @@ export function useBriefReadyWorkspace() {
     });
   };
 
-  // Report, Export & Saved Projects
+  // Report, Export & Saved Projects (Guest + Authenticated Cloud)
   const handleGenerateReport = async () => {
     if (!analysis) return;
     setReportLoading(true);
@@ -772,6 +1008,9 @@ export function useBriefReadyWorkspace() {
       setDiscoveryReport(res.report);
       setCompleteness(res.completeness);
       setScopeEstimation(res.scope_estimation);
+      const label = projectName.trim() || archetypeLabel;
+      registerDocumentSnapshot(`${label} — 19-Section Report`, 'requirement_report', res.report, label);
+      recordActivity('Generated 19-section report', label, 'documents');
       pushToast('Report generated', '19-section requirement specification is ready.', 'success');
     } catch (err) {
       setReportError(
@@ -798,8 +1037,8 @@ export function useBriefReadyWorkspace() {
     });
   };
 
-  const handleExportSummaryPdf = async () => {
-    const targetBrief = discoveryReport || analysis?.brief;
+  const handleExportSummaryPdf = async (overrideBrief?: ProjectBrief) => {
+    const targetBrief = overrideBrief || discoveryReport || analysis?.brief;
     if (!targetBrief) return;
     setPdfExporting(true);
     try {
@@ -816,6 +1055,7 @@ export function useBriefReadyWorkspace() {
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
+      recordActivity('Exported PDF document', targetBrief.project_type_label, 'documents');
       pushToast('PDF exported', 'Downloaded briefready-requirement-report.pdf.', 'success');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to export report PDF.';
@@ -826,8 +1066,8 @@ export function useBriefReadyWorkspace() {
     }
   };
 
-  const persistSavedProjects = (records: SavedProjectRecord[]) => {
-    setSavedProjects(records);
+  const persistGuestProjects = (records: SavedProjectRecord[]) => {
+    setGuestProjects(records);
     try {
       window.localStorage.setItem(SAVED_PROJECTS_KEY, JSON.stringify(records));
     } catch {
@@ -835,13 +1075,15 @@ export function useBriefReadyWorkspace() {
     }
   };
 
-  const handleSaveCurrentProject = () => {
+  const handleSaveCurrentProject = async (versionLabel = 'Snapshot saved') => {
     const label = projectName.trim() || archetypeLabel;
-    const record: SavedProjectRecord = {
-      id: `proj-${Date.now()}`,
+    const baseRecord: SavedProjectRecord = {
+      id: activeProjectId || `guest-${Date.now()}`,
+      workspaceId: activeWorkspaceId ?? undefined,
       name: label,
       projectDescription: projectDescription || requestText,
       savedAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
       requestText,
       projectTypeHint,
       archetypeId,
@@ -850,18 +1092,76 @@ export function useBriefReadyWorkspace() {
       customFeatures,
       dayRateUsd,
       completenessPercent: completeness?.overall_percent ?? 0,
+      readinessScore: readinessInsights.overallScore,
       confirmedCount: analysis?.counts.confirmed ?? 0,
       unclearCount: analysis?.counts.unclear ?? 0,
       missingCount: analysis?.counts.missing ?? 0,
       analysis,
+      comments: commentsByFinding,
+      documents,
+      sourceMode: isAuthenticated ? 'cloud' : 'guest',
     };
-    persistSavedProjects([record, ...savedProjects.slice(0, 14)]);
+
+    if (isAuthenticated && authToken) {
+      try {
+        const saved = await saveCloudProject(authToken, baseRecord, versionLabel);
+        setActiveProjectId(saved.id);
+        setCloudProjects((prev) => {
+          const rest = prev.filter((p) => p.id !== saved.id);
+          return [saved, ...rest];
+        });
+        recordActivity('Saved cloud project', `${label} (v${saved.version ?? 1})`, 'project_history');
+        pushToast('Saved to cloud workspace', `"${label}" synced cleanly (v${saved.version ?? 1}).`, 'success');
+        return;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Cloud save failed.';
+        pushToast('Cloud save error', `${msg} Saving locally instead.`, 'warning');
+      }
+    }
+
+    const updatedGuest = [
+      baseRecord,
+      ...guestProjects.filter((p) => p.id !== baseRecord.id).slice(0, 14),
+    ];
+    setActiveProjectId(baseRecord.id);
+    persistGuestProjects(updatedGuest);
+    recordActivity('Saved guest snapshot', label, 'project_history');
     pushToast('Project saved locally', `"${label}" saved in browser storage.`, 'success');
   };
 
-  const handleLoadSavedProject = async (id: string) => {
-    const target = savedProjects.find((p) => p.id === id);
+  const handleMigrateGuestProjects = async () => {
+    if (!isAuthenticated || !authToken || guestProjects.length === 0) return;
+    try {
+      const migrated = await importGuestProjectsToCloud(
+        authToken,
+        activeWorkspaceId ?? undefined,
+        guestProjects,
+      );
+      setCloudProjects((prev) => [...migrated, ...prev]);
+      persistGuestProjects([]);
+      recordActivity(
+        'Migrated guest projects',
+        `${migrated.length} project(s) moved to cloud workspace`,
+        'workspaces',
+      );
+      pushToast(
+        'Guest projects migrated',
+        `${migrated.length} browser-local project(s) safely saved to your account.`,
+        'success',
+      );
+    } catch (err) {
+      pushToast(
+        'Migration failed',
+        err instanceof Error ? err.message : 'Unable to migrate guest projects.',
+        'error',
+      );
+    }
+  };
+
+  const handleLoadSavedProject = async (id: string, targetPage: AppPage = 'requirement_analysis') => {
+    const target = savedProjects.find((p) => p.id === id) || guestProjects.find((p) => p.id === id);
     if (!target) return;
+    setActiveProjectId(target.id);
     setProjectName(target.name);
     setProjectDescription(target.projectDescription);
     setRequestText(target.requestText);
@@ -870,12 +1170,22 @@ export function useBriefReadyWorkspace() {
     setSelectedFeatureIds(target.selectedFeatureIds);
     setCustomFeatures(target.customFeatures || []);
     setDayRateUsd(target.dayRateUsd);
+    setCommentsByFinding(target.comments || {});
+    setDocuments(target.documents || []);
     setDiscoveryReport(null);
+
+    if (isAuthenticated && authToken && target.sourceMode === 'cloud') {
+      fetchProjectVersions(authToken, target.id)
+        .then(setActiveProjectVersions)
+        .catch(() => setActiveProjectVersions([]));
+    } else {
+      setActiveProjectVersions([]);
+    }
 
     if (target.analysis) {
       setAnalysis(target.analysis);
       setSelectedFindingId(target.analysis.findings[0]?.id ?? null);
-      setActivePage('saved_requirements');
+      setActivePage(targetPage);
       void syncRecommendations({
         archId: target.archetypeId,
         featureIds: target.selectedFeatureIds,
@@ -890,7 +1200,7 @@ export function useBriefReadyWorkspace() {
         const res = await analyzeRequest(target.requestText, target.projectTypeHint);
         setAnalysis(res);
         setSelectedFindingId(res.findings[0]?.id ?? null);
-        setActivePage('saved_requirements');
+        setActivePage(targetPage);
         void syncRecommendations({
           archId: target.archetypeId,
           featureIds: target.selectedFeatureIds,
@@ -905,27 +1215,224 @@ export function useBriefReadyWorkspace() {
     } else {
       setActivePage('feature_library');
     }
-    pushToast('Project loaded', `Resumed "${target.name}".`, 'info');
+    pushToast('Project loaded', `Opened "${target.name}".`, 'info');
   };
 
-  const handleDeleteSavedProject = (id: string) => {
-    persistSavedProjects(savedProjects.filter((p) => p.id !== id));
+  const handleDeleteSavedProject = async (id: string) => {
+    const isCloud = cloudProjects.some((p) => p.id === id);
+    if (isAuthenticated && authToken && isCloud) {
+      try {
+        await deleteCloudProject(authToken, id);
+        setCloudProjects((prev) => prev.filter((p) => p.id !== id));
+        pushToast('Project deleted', 'Removed project from your cloud workspace.', 'info');
+        return;
+      } catch (err) {
+        pushToast(
+          'Delete failed',
+          err instanceof Error ? err.message : 'Unable to delete cloud project.',
+          'error',
+        );
+        return;
+      }
+    }
+    persistGuestProjects(guestProjects.filter((p) => p.id !== id));
     pushToast('Project removed', 'Removed snapshot from local browser storage.', 'info');
   };
 
   const handleClearAllSavedProjects = () => {
-    persistSavedProjects([]);
+    persistGuestProjects([]);
     pushToast('Local projects cleared', 'All browser snapshots deleted.', 'info');
   };
+
+  const handleSaveDocumentVersion = (docBrief: ProjectBrief, label: string) => {
+    const titleLabel = projectName.trim() || archetypeLabel;
+    registerDocumentSnapshot(`${titleLabel} — ${label}`, 'project_brief', docBrief, titleLabel);
+    void handleSaveCurrentProject(label);
+  };
+
+  // Live actionable notifications derived purely from real state
+  const notifications = useMemo(() => {
+    const items: Array<{
+      id: string;
+      title: string;
+      description: string;
+      severity: 'info' | 'warning' | 'error';
+      targetPage: AppPage;
+      read: boolean;
+    }> = [];
+
+    if (analysis && readinessInsights.highPriorityOpenCount > 0) {
+      const id = `notif-high-${readinessInsights.highPriorityOpenCount}`;
+      items.push({
+        id,
+        title: `${readinessInsights.highPriorityOpenCount} HIGH-priority decision(s) open`,
+        description: 'Answer critical client questions to stabilize project scope and timeline.',
+        severity: 'warning',
+        targetPage: 'requirement_analysis',
+        read: dismissedNotificationIds.includes(id),
+      });
+    }
+
+    if (missingDependencies.length > 0) {
+      const id = `notif-deps-${missingDependencies.length}`;
+      items.push({
+        id,
+        title: `${missingDependencies.length} missing feature dependency alert(s)`,
+        description: missingDependencies[0].reason,
+        severity: 'error',
+        targetPage: 'feature_library',
+        read: dismissedNotificationIds.includes(id),
+      });
+    }
+
+    if (isAuthenticated && guestProjects.length > 0) {
+      const id = `notif-migrate-${guestProjects.length}`;
+      items.push({
+        id,
+        title: `${guestProjects.length} local guest project(s) ready to migrate`,
+        description: 'Move browser-local drafts safely into your authenticated cloud workspace.',
+        severity: 'info',
+        targetPage: 'workspaces',
+        read: dismissedNotificationIds.includes(id),
+      });
+    }
+
+    return items;
+  }, [
+    analysis,
+    readinessInsights.highPriorityOpenCount,
+    missingDependencies,
+    isAuthenticated,
+    guestProjects.length,
+    dismissedNotificationIds,
+  ]);
+
+  const markAllNotificationsRead = () => {
+    setDismissedNotificationIds(notifications.map((n) => n.id));
+  };
+
+  // Global search across active findings, catalog features, and saved projects
+  const searchGlobalItems = useCallback(
+    (query: string) => {
+      const q = query.trim().toLowerCase();
+      if (!q) return [];
+      const results: Array<{
+        id: string;
+        kind: 'Requirement' | 'Project' | 'Feature';
+        title: string;
+        subtitle: string;
+        onSelect: () => void;
+      }> = [];
+
+      if (analysis) {
+        analysis.findings.forEach((f) => {
+          if (
+            f.title.toLowerCase().includes(q) ||
+            f.source_phrase.toLowerCase().includes(q) ||
+            f.category.toLowerCase().includes(q)
+          ) {
+            results.push({
+              id: `req-${f.id}`,
+              kind: 'Requirement',
+              title: f.title,
+              subtitle: `${f.status.toUpperCase()} · ${f.category}`,
+              onSelect: () => {
+                setSelectedFindingId(f.id);
+                setAnalysisSubTab('requirements');
+                setActivePage('requirement_analysis');
+              },
+            });
+          }
+        });
+      }
+
+      savedProjects.forEach((p) => {
+        if (p.name.toLowerCase().includes(q) || p.archetypeLabel.toLowerCase().includes(q)) {
+          results.push({
+            id: `proj-${p.id}`,
+            kind: 'Project',
+            title: p.name,
+            subtitle: `${p.archetypeLabel} · ${p.completenessPercent}% complete`,
+            onSelect: () => {
+              void handleLoadSavedProject(p.id, 'requirement_analysis');
+            },
+          });
+        }
+      });
+
+      (catalog?.features ?? []).forEach((feat) => {
+        if (feat.name.toLowerCase().includes(q) || feat.category.toLowerCase().includes(q)) {
+          results.push({
+            id: `feat-${feat.id}`,
+            kind: 'Feature',
+            title: feat.name,
+            subtitle: feat.category,
+            onSelect: () => setActivePage('feature_library'),
+          });
+        }
+      });
+
+      return results.slice(0, 10);
+    },
+    [analysis, savedProjects, catalog, handleLoadSavedProject],
+  );
+
+  // Aggregate metrics across projects + active workspace (zero fake numbers)
+  const dashboardStats = useMemo(() => {
+    const projectMap = new Map<string, SavedProjectRecord>();
+    savedProjects.forEach((p) => projectMap.set(p.id, p));
+    const storedList = Array.from(projectMap.values());
+    const hasUnsavedActive = Boolean(analysis && !activeProjectId);
+    const totalProjects = storedList.length + (hasUnsavedActive ? 1 : 0);
+
+    const completedBriefs =
+      storedList.filter((p) => (p.readinessScore ?? p.completenessPercent) >= 75 || (p.documents?.length ?? 0) > 1).length +
+      (finalBriefGenerated ? 1 : 0);
+
+    const pendingRequirements = analysis
+      ? analysis.counts.unclear + analysis.counts.missing
+      : storedList.reduce((acc, p) => acc + p.unclearCount + p.missingCount, 0);
+
+    const unresolvedQuestions = analysis
+      ? clarificationStats?.remainingQuestions ?? 0
+      : storedList.reduce((acc, p) => acc + p.missingCount + p.unclearCount, 0);
+
+    return {
+      totalProjects,
+      completedBriefs,
+      pendingRequirements,
+      unresolvedQuestions,
+      readinessScore: analysis
+        ? readinessInsights.overallScore
+        : storedList.length > 0
+          ? Math.round(
+              storedList.reduce(
+                (acc, p) => acc + (p.readinessScore ?? p.completenessPercent),
+                0,
+              ) / storedList.length,
+            )
+          : 0,
+    };
+  }, [
+    savedProjects,
+    analysis,
+    activeProjectId,
+    finalBriefGenerated,
+    clarificationStats,
+    readinessInsights.overallScore,
+  ]);
 
   return {
     activePage,
     navigateTo,
+    sidebarCollapsed,
+    setSidebarCollapsed,
     mobileMenuOpen,
     setMobileMenuOpen,
     health,
     toasts,
     dismissToast,
+    activeProjectId,
     projectName,
     setProjectName,
     projectDescription,
@@ -946,6 +1453,8 @@ export function useBriefReadyWorkspace() {
     generatingBrief,
     briefGenError,
     finalBriefGenerated,
+    commentsByFinding,
+    documents,
     catalog,
     catalogLoading,
     archetypeId,
@@ -968,11 +1477,23 @@ export function useBriefReadyWorkspace() {
     reportError,
     pdfExporting,
     savedProjects,
+    guestProjects,
+    cloudProjects,
+    cloudLoading,
+    activeProjectVersions,
+    activityLog,
     clarificationStats,
+    readinessInsights,
+    dashboardStats,
+    notifications,
+    markAllNotificationsRead,
+    searchGlobalItems,
     startNewProject,
     launchExample,
     runAnalysis,
     handleUpdateFinding,
+    handleAddRequirement,
+    handleAddFindingComment,
     handleEditQuestion,
     handleDeleteQuestion,
     handleMoveQuestion,
@@ -999,8 +1520,10 @@ export function useBriefReadyWorkspace() {
     handleUpdateReportSection,
     handleExportSummaryPdf,
     handleSaveCurrentProject,
+    handleMigrateGuestProjects,
     handleLoadSavedProject,
     handleDeleteSavedProject,
     handleClearAllSavedProjects,
+    handleSaveDocumentVersion,
   };
 }

@@ -46,6 +46,8 @@ async def health_check(settings: Settings = Depends(get_settings)) -> HealthResp
         ai_provider=settings.ai_provider if settings.is_ai_configured else "none",
         vague_dict_version=vague_cfg["version"],
         checklist_version=checklist_cfg["version"],
+        auth_enabled=True,
+        smtp_configured=settings.is_smtp_configured,
     )
 
 

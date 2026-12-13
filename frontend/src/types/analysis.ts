@@ -3,6 +3,12 @@ export type ProjectTypeHint = 'auto' | ProjectType;
 export type FindingStatus = 'confirmed' | 'unclear' | 'missing';
 export type PriorityLevel = 'HIGH' | 'MEDIUM' | 'LOW';
 export type OriginType = 'ai+verified' | 'rule_detected' | 'checklist_gap' | 'user_edited';
+export type SourceOriginType =
+  | 'explicit_evidence'
+  | 'rule_detected'
+  | 'ai_inference'
+  | 'checklist_inference'
+  | 'user_added';
 export type SelectionMode = 'single' | 'multiple';
 export type AnswerStatus = 'unanswered' | 'answered' | 'not_decided';
 
@@ -11,6 +17,13 @@ export interface EvidenceSpan {
   start_char: number;
   end_char: number;
   verified_by_code: boolean;
+}
+
+export interface RequirementComment {
+  id: string;
+  author: string;
+  text: string;
+  createdAt: string;
 }
 
 export interface FindingItem {
@@ -29,6 +42,11 @@ export interface FindingItem {
   origin: OriginType;
   question_id: string | null;
   user_edited: boolean;
+  parent_id?: string | null;
+  depends_on?: string[];
+  related_finding_ids?: string[];
+  source_type?: SourceOriginType;
+  reasoning?: string;
 }
 
 export interface ClarificationQuestion {
@@ -309,6 +327,8 @@ export interface HealthResponse {
   ai_provider: string;
   vague_dict_version: string;
   checklist_version: string;
+  auth_enabled?: boolean;
+  smtp_configured?: boolean;
 }
 
 export type ResultsTab =
@@ -323,12 +343,15 @@ export type ResultsTab =
 
 export type AppPage =
   | 'dashboard'
+  | 'workspaces'
   | 'new_project'
-  | 'my_projects'
   | 'requirement_analysis'
   | 'feature_library'
-  | 'saved_requirements'
-  | 'settings';
+  | 'traceability'
+  | 'documents'
+  | 'project_history'
+  | 'settings'
+  | 'help_support';
 
 export interface ToastMessage {
   id: string;
@@ -337,11 +360,23 @@ export interface ToastMessage {
   tone: 'info' | 'success' | 'warning' | 'error';
 }
 
+export interface DocumentRecord {
+  id: string;
+  title: string;
+  docType: 'project_brief' | 'requirement_report';
+  version: number;
+  updatedAt: string;
+  brief: ProjectBrief;
+  projectName: string;
+}
+
 export interface SavedProjectRecord {
   id: string;
+  workspaceId?: string;
   name: string;
   projectDescription: string;
   savedAt: string;
+  updatedAt?: string;
   requestText: string;
   projectTypeHint: ProjectTypeHint;
   archetypeId: string;
@@ -350,8 +385,75 @@ export interface SavedProjectRecord {
   customFeatures: CustomFeatureItem[];
   dayRateUsd: number;
   completenessPercent: number;
+  readinessScore?: number;
   confirmedCount: number;
   unclearCount: number;
   missingCount: number;
   analysis?: AnalyzeResponse | null;
+  comments?: Record<string, RequirementComment[]>;
+  documents?: DocumentRecord[];
+  version?: number;
+  sourceMode?: 'guest' | 'cloud';
+}
+
+export interface UserProfile {
+  id: string;
+  full_name: string;
+  email: string;
+  created_at: string;
+}
+
+export interface WorkspaceRecord {
+  id: string;
+  name: string;
+  description: string;
+  project_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AuthSessionResponse {
+  access_token: string;
+  token_type: string;
+  expires_at: string;
+  remember_me: boolean;
+  user: UserProfile;
+  workspaces: WorkspaceRecord[];
+}
+
+export interface ForgotPasswordResponse {
+  message: string;
+  smtp_configured: boolean;
+  email_sent: boolean;
+}
+
+export interface ProjectVersionRecord {
+  id: string;
+  project_id: string;
+  version_number: number;
+  label: string;
+  summary: string;
+  snapshot: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface ActivityLogEntry {
+  id: string;
+  action: string;
+  detail: string;
+  timestamp: string;
+  targetPage: AppPage;
+}
+
+export interface ReadinessInsights {
+  overallScore: number;
+  clarificationRatio: number;
+  architecturePercent: number;
+  dependencyHealthPercent: number;
+  missingCount: number;
+  unresolvedQuestionsCount: number;
+  highPriorityOpenCount: number;
+  scopeRisks: string[];
+  dependencyWarnings: string[];
+  disclaimer: string;
 }

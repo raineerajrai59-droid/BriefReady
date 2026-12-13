@@ -4,26 +4,18 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: '#F6F7FB',
+        canvas: '#F8F8FB',
         surface: '#FFFFFF',
         ink: {
-          DEFAULT: '#20243A',
-          muted: '#73798C',
+          DEFAULT: '#181826',
+          muted: '#64748B',
         },
-        hairline: '#EAECF2',
-        saas: {
-          blue: '#4F6BED',
-          softBlue: '#EAF0FF',
-          purple: '#8064D8',
-          softPurple: '#F1EBFF',
-          teal: '#159D91',
-          softTeal: '#E4F7F3',
-          orange: '#E99A42',
-          softOrange: '#FFF2E2',
-          pink: '#D96B9B',
-          softPink: '#FCEBF3',
-          green: '#399B70',
-          softGreen: '#E7F6ED',
+        hairline: '#E5E7EB',
+        violet: {
+          primary: '#6D4AFF',
+          hover: '#5B39E6',
+          soft: '#F3F0FF',
+          border: '#DDD6FE',
         },
       },
       fontFamily: {
@@ -32,9 +24,9 @@ export default {
         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       boxShadow: {
-        card: '0 2px 8px rgba(32, 36, 58, 0.04), 0 1px 2px rgba(32, 36, 58, 0.03)',
-        cardHover: '0 8px 20px -4px rgba(79, 107, 237, 0.12), 0 2px 6px rgba(32, 36, 58, 0.05)',
-        popover: '0 12px 28px -6px rgba(32, 36, 58, 0.14), 0 2px 6px rgba(32, 36, 58, 0.06)',
+        card: '0 1px 3px rgba(24, 24, 38, 0.04), 0 1px 2px rgba(24, 24, 38, 0.02)',
+        cardHover: '0 8px 20px -6px rgba(109, 74, 255, 0.14), 0 2px 6px rgba(24, 24, 38, 0.04)',
+        popover: '0 14px 32px -8px rgba(24, 24, 38, 0.16), 0 2px 8px rgba(24, 24, 38, 0.06)',
       },
     },
   },

@@ -1,5 +1,6 @@
 import {
   AnalyzeResponse,
+  AuthSessionResponse,
   ClarificationQuestion,
   CustomFeatureItem,
   DeliverableItem,
@@ -7,10 +8,16 @@ import {
   FeatureRecommendResponse,
   FinalBriefResponse,
   FindingItem,
+  ForgotPasswordResponse,
   HealthResponse,
   ProjectBrief,
   ProjectTypeHint,
+  ProjectVersionRecord,
+  RequirementComment,
   RequirementReportResponse,
+  SavedProjectRecord,
+  UserProfile,
+  WorkspaceRecord,
 } from '../types/analysis';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
@@ -35,6 +42,13 @@ async function parseErrorDetail(response: Response): Promise<string> {
     // ignore JSON parse issues on non-JSON error responses
   }
   return `Request failed with status ${response.status}.`;
+}
+
+function authHeaders(token: string): HeadersInit {
+  return {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`,
+  };
 }
 
 export async function fetchHealth(): Promise<HealthResponse> {
@@ -258,4 +272,246 @@ export async function exportBriefPdf(
   } finally {
     clearTimeout(timeout);
   }
+}
+
+// --- Authentication API ---
+
+export async function registerAccount(params: {
+  full_name: string;
+  email: string;
+  password: string;
+  confirm_password: string;
+  accept_terms: boolean;
+}): Promise<AuthSessionResponse> {
+  const res = await fetch(`${API_BASE}/api/v1/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  if (!res.ok) {
+    throw new ApiClientError(await parseErrorDetail(res), res.status);
+  }
+  return (await res.json()) as AuthSessionResponse;
+}
+
+export async function loginAccount(params: {
+  email: string;
+  password: string;
+  remember_me: boolean;
+}): Promise<AuthSessionResponse> {
+  const res = await fetch(`${API_BASE}/api/v1/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  if (!res.ok) {
+    throw new ApiClientError(await parseErrorDetail(res), res.status);
+  }
+  return (await res.json()) as AuthSessionResponse;
+}
+
+export async function logoutAccount(token: string): Promise<void> {
+  await fetch(`${API_BASE}/api/v1/auth/logout`, {
+    method: 'POST',
+    headers: authHeaders(token),
+  });
+}
+
+export async function fetchCurrentUser(
+  token: string,
+): Promise<{ user: UserProfile; workspaces: WorkspaceRecord[] }> {
+  const res = await fetch(`${API_BASE}/api/v1/auth/me`, {
+    headers: authHeaders(token),
+  });
+  if (!res.ok) {
+    throw new ApiClientError(await parseErrorDetail(res), res.status);
+  }
+  return (await res.json()) as { user: UserProfile; workspaces: WorkspaceRecord[] };
+}
+
+export async function forgotPassword(email: string): Promise<ForgotPasswordResponse> {
+  const res = await fetch(`${API_BASE}/api/v1/auth/forgot-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+  if (!res.ok) {
+    throw new ApiClientError(await parseErrorDetail(res), res.status);
+  }
+  return (await res.json()) as ForgotPasswordResponse;
+}
+
+export async function changePassword(
+  token: string,
+  params: { current_password: string; new_password: string; confirm_password: string },
+): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/v1/auth/change-password`, {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify(params),
+  });
+  if (!res.ok) {
+    throw new ApiClientError(await parseErrorDetail(res), res.status);
+  }
+}
+
+// --- Cloud Workspaces & Projects API ---
+
+export async function listWorkspaces(token: string): Promise<WorkspaceRecord[]> {
+  const res = await fetch(`${API_BASE}/api/v1/workspaces`, {
+    headers: authHeaders(token),
+  });
+  if (!res.ok) {
+    throw new ApiClientError(await parseErrorDetail(res), res.status);
+  }
+  return (await res.json()) as WorkspaceRecord[];
+}
+
+export async function createWorkspace(
+  token: string,
+  name: string,
+  description: string,
+): Promise<WorkspaceRecord> {
+  const res = await fetch(`${API_BASE}/api/v1/workspaces`, {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify({ name, description }),
+  });
+  if (!res.ok) {
+    throw new ApiClientError(await parseErrorDetail(res), res.status);
+  }
+  return (await res.json()) as WorkspaceRecord;
+}
+
+function mapCloudProject(raw: Record<string, unknown>): SavedProjectRecord {
+  return {
+    id: String(raw.id),
+    workspaceId: raw.workspace_id ? String(raw.workspace_id) : undefined,
+    name: String(raw.name || 'Untitled Project'),
+    projectDescription: String(raw.project_description || ''),
+    savedAt: String(raw.updated_at || raw.created_at || new Date().toISOString()),
+    updatedAt: String(raw.updated_at || raw.created_at || new Date().toISOString()),
+    requestText: String(raw.request_text || ''),
+    projectTypeHint: (raw.project_type_hint as ProjectTypeHint) || 'auto',
+    archetypeId: String(raw.archetype_id || 'general_software'),
+    archetypeLabel: String(raw.archetype_label || 'General Software'),
+    selectedFeatureIds: (raw.selected_feature_ids as string[]) || [],
+    customFeatures: (raw.custom_features as CustomFeatureItem[]) || [],
+    dayRateUsd: Number(raw.day_rate_usd || 350),
+    completenessPercent: Number(raw.completeness_percent || 0),
+    readinessScore: Number(raw.readiness_score || 0),
+    confirmedCount: Number(raw.confirmed_count || 0),
+    unclearCount: Number(raw.unclear_count || 0),
+    missingCount: Number(raw.missing_count || 0),
+    analysis: (raw.analysis as AnalyzeResponse | null) ?? null,
+    comments: (raw.comments as Record<string, RequirementComment[]>) || {},
+    documents: (raw.documents as SavedProjectRecord['documents']) || [],
+    version: Number(raw.version || 1),
+    sourceMode: 'cloud',
+  };
+}
+
+function serializeProjectPayload(rec: SavedProjectRecord, versionLabel: string) {
+  return {
+    id: rec.sourceMode === 'cloud' ? rec.id : undefined,
+    workspace_id: rec.workspaceId,
+    name: rec.name,
+    project_description: rec.projectDescription,
+    request_text: rec.requestText,
+    project_type_hint: rec.projectTypeHint,
+    archetype_id: rec.archetypeId,
+    archetype_label: rec.archetypeLabel,
+    selected_feature_ids: rec.selectedFeatureIds,
+    custom_features: rec.customFeatures,
+    day_rate_usd: rec.dayRateUsd,
+    completeness_percent: rec.completenessPercent,
+    readiness_score: rec.readinessScore ?? rec.completenessPercent,
+    confirmed_count: rec.confirmedCount,
+    unclear_count: rec.unclearCount,
+    missing_count: rec.missingCount,
+    analysis: rec.analysis ?? null,
+    comments: rec.comments ?? {},
+    documents: rec.documents ?? [],
+    version_label: versionLabel,
+  };
+}
+
+export async function listCloudProjects(
+  token: string,
+  workspaceId?: string,
+): Promise<SavedProjectRecord[]> {
+  const qs = workspaceId ? `?workspace_id=${encodeURIComponent(workspaceId)}` : '';
+  const res = await fetch(`${API_BASE}/api/v1/projects${qs}`, {
+    headers: authHeaders(token),
+  });
+  if (!res.ok) {
+    throw new ApiClientError(await parseErrorDetail(res), res.status);
+  }
+  const rows = (await res.json()) as Array<Record<string, unknown>>;
+  return rows.map(mapCloudProject);
+}
+
+export async function saveCloudProject(
+  token: string,
+  record: SavedProjectRecord,
+  versionLabel = 'Snapshot saved',
+): Promise<SavedProjectRecord> {
+  const isUpdate = record.sourceMode === 'cloud' && record.id && !record.id.startsWith('guest-');
+  const url = isUpdate ? `${API_BASE}/api/v1/projects/${record.id}` : `${API_BASE}/api/v1/projects`;
+  const res = await fetch(url, {
+    method: isUpdate ? 'PUT' : 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify(serializeProjectPayload(record, versionLabel)),
+  });
+  if (!res.ok) {
+    throw new ApiClientError(await parseErrorDetail(res), res.status);
+  }
+  return mapCloudProject((await res.json()) as Record<string, unknown>);
+}
+
+export async function importGuestProjectsToCloud(
+  token: string,
+  workspaceId: string | undefined,
+  guestProjects: SavedProjectRecord[],
+): Promise<SavedProjectRecord[]> {
+  const res = await fetch(`${API_BASE}/api/v1/projects/import`, {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify({
+      workspace_id: workspaceId,
+      projects: guestProjects.map((p) => ({
+        ...serializeProjectPayload(p, 'Migrated from Guest Session'),
+        id: undefined,
+        workspace_id: workspaceId,
+      })),
+    }),
+  });
+  if (!res.ok) {
+    throw new ApiClientError(await parseErrorDetail(res), res.status);
+  }
+  const rows = (await res.json()) as Array<Record<string, unknown>>;
+  return rows.map(mapCloudProject);
+}
+
+export async function deleteCloudProject(token: string, projectId: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/v1/projects/${projectId}`, {
+    method: 'DELETE',
+    headers: authHeaders(token),
+  });
+  if (!res.ok) {
+    throw new ApiClientError(await parseErrorDetail(res), res.status);
+  }
+}
+
+export async function fetchProjectVersions(
+  token: string,
+  projectId: string,
+): Promise<ProjectVersionRecord[]> {
+  const res = await fetch(`${API_BASE}/api/v1/projects/${projectId}/versions`, {
+    headers: authHeaders(token),
+  });
+  if (!res.ok) {
+    throw new ApiClientError(await parseErrorDetail(res), res.status);
+  }
+  return (await res.json()) as ProjectVersionRecord[];
 }

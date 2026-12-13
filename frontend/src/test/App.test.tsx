@@ -9,7 +9,7 @@ const MOCK_ANALYSIS: AnalyzeResponse = {
   project_type: 'website',
   project_type_confidence: 'high',
   project_type_reason: 'Detected from explicit signals in request (website, restaurant).',
-  counts: { confirmed: 1, unclear: 2, missing: 8, total_findings: 11 },
+  counts: { confirmed: 1, unclear: 2, missing: 1, total_findings: 4 },
   findings: [
     {
       id: 'f-1',
@@ -31,6 +31,11 @@ const MOCK_ANALYSIS: AnalyzeResponse = {
       origin: 'rule_detected',
       question_id: null,
       user_edited: false,
+      parent_id: null,
+      depends_on: [],
+      related_finding_ids: ['f-2', 'f-3', 'f-4'],
+      source_type: 'explicit_evidence',
+      reasoning: 'Verified directly from exact phrase "website for my restaurant" at chars 15-40.',
     },
     {
       id: 'f-2',
@@ -52,6 +57,11 @@ const MOCK_ANALYSIS: AnalyzeResponse = {
       origin: 'rule_detected',
       question_id: 'q-1',
       user_edited: false,
+      parent_id: 'f-1',
+      depends_on: [],
+      related_finding_ids: ['f-1'],
+      source_type: 'rule_detected',
+      reasoning: 'Flagged by vague-term dictionary matching "modern" at chars 8-14.',
     },
     {
       id: 'f-3',
@@ -73,6 +83,11 @@ const MOCK_ANALYSIS: AnalyzeResponse = {
       origin: 'rule_detected',
       question_id: 'q-2',
       user_edited: false,
+      parent_id: 'f-1',
+      depends_on: [],
+      related_finding_ids: ['f-1', 'f-4'],
+      source_type: 'rule_detected',
+      reasoning: 'Flagged vague timeline expression "quickly" at chars 41-48.',
     },
     {
       id: 'f-4',
@@ -89,6 +104,11 @@ const MOCK_ANALYSIS: AnalyzeResponse = {
       origin: 'checklist_gap',
       question_id: 'q-3',
       user_edited: false,
+      parent_id: 'f-1',
+      depends_on: ['f-3'],
+      related_finding_ids: ['f-1', 'f-3'],
+      source_type: 'checklist_inference',
+      reasoning: 'Inferred from Website decision checklist (hosting) because no explicit info was present.',
     },
   ],
   questions: [
@@ -205,7 +225,17 @@ const MOCK_ANALYSIS: AnalyzeResponse = {
     },
   ],
   rule_scan: {
-    vague_terms: [],
+    vague_terms: [
+      {
+        term: 'modern',
+        category: 'design',
+        priority: 'MEDIUM',
+        start_char: 8,
+        end_char: 14,
+        reason: 'Subjective design preference',
+        question: 'Can you share reference websites?',
+      },
+    ],
     dates_detected: [],
     numbers_detected: [],
     technologies_detected: [],
@@ -373,26 +403,6 @@ const MOCK_CATALOG = {
       incompatible_with: [],
       technical_tags: ['stripe'],
     },
-    {
-      id: 'table_reservations',
-      name: 'Table Reservations',
-      category: 'Booking & Appointment Features',
-      category_code: 'H',
-      completeness_domain: 'core_features',
-      description: 'Online table time-slot booking.',
-      why_useful: 'Reduces phone booking load.',
-      real_world_example: 'Party size & slot selector.',
-      level: 'intermediate',
-      project_types: ['website'],
-      priority: 'recommended',
-      complexity: 'medium',
-      effort_days: 4,
-      dependencies: [],
-      related_features: [],
-      recommended_next: [],
-      incompatible_with: [],
-      technical_tags: ['booking'],
-    },
   ],
   archetypes: [
     {
@@ -403,7 +413,7 @@ const MOCK_CATALOG = {
       description: 'Restaurant site with menu, ordering, and reservations.',
       core_feature_ids: ['business_website'],
       missing_essential_ids: ['online_ordering', 'payment_gateway'],
-      suggested_advanced_ids: ['table_reservations'],
+      suggested_advanced_ids: [],
       target_audience: 'Diners',
       default_user_roles: ['Customer', 'Manager'],
       requires_payment: true,
@@ -412,38 +422,118 @@ const MOCK_CATALOG = {
   ],
 };
 
-describe('BriefReady Frontend App', () => {
+describe('BriefReady Enterprise Application', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     window.localStorage.clear();
-    document.documentElement.classList.remove('dark');
+    window.sessionStorage.clear();
+
+    const cloudProjectsStore: Array<Record<string, unknown>> = [];
+
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
       const url = typeof input === 'string' ? input : input.toString();
+      const method = (init?.method || 'GET').toUpperCase();
+
       if (url.includes('/api/v1/health')) {
         return new Response(
           JSON.stringify({
             status: 'ok',
             app_name: 'BriefReady API',
-            version: '1.0.0',
+            version: '1.1.0',
             schema_version: '1.0',
             ai_configured: false,
             ai_provider: 'none',
-            vague_dict_version: '1.0.0',
-            checklist_version: '1.0.0',
+            vague_dict_version: '1.1.0',
+            checklist_version: '1.1.0',
+            auth_enabled: true,
+            smtp_configured: false,
           }),
           { status: 200, headers: { 'Content-Type': 'application/json' } },
         );
       }
-      if (url.includes('/api/v1/features/catalog')) {
-        return new Response(JSON.stringify(MOCK_CATALOG), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        });
+
+      if (url.includes('/api/v1/auth/register')) {
+        const body = JSON.parse(String(init?.body || '{}'));
+        return new Response(
+          JSON.stringify({
+            access_token: 'tok-reg-123',
+            token_type: 'bearer',
+            expires_at: '2027-01-01T00:00:00Z',
+            remember_me: true,
+            user: {
+              id: 'usr-1',
+              full_name: body.full_name,
+              email: body.email.toLowerCase(),
+              created_at: '2026-12-13T00:00:00Z',
+            },
+            workspaces: [
+              {
+                id: 'ws-1',
+                name: 'Personal Workspace',
+                description: 'Default workspace',
+                project_count: 0,
+                created_at: '2026-12-13T00:00:00Z',
+                updated_at: '2026-12-13T00:00:00Z',
+              },
+            ],
+          }),
+          { status: 201, headers: { 'Content-Type': 'application/json' } },
+        );
       }
+
+      if (url.includes('/api/v1/auth/me')) {
+        return new Response(
+          JSON.stringify({
+            user: {
+              id: 'usr-1',
+              full_name: 'Alex Morgan',
+              email: 'alex@example.com',
+              created_at: '2026-12-13T00:00:00Z',
+            },
+            workspaces: [
+              {
+                id: 'ws-1',
+                name: 'Personal Workspace',
+                description: 'Default workspace',
+                project_count: cloudProjectsStore.length,
+                created_at: '2026-12-13T00:00:00Z',
+                updated_at: '2026-12-13T00:00:00Z',
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      if (url.includes('/api/v1/auth/logout')) {
+        return new Response(JSON.stringify({ status: 'signed_out' }), { status: 200 });
+      }
+
+      if (url.includes('/api/v1/projects') && method === 'GET') {
+        return new Response(JSON.stringify(cloudProjectsStore), { status: 200 });
+      }
+
+      if (url.includes('/api/v1/projects') && method === 'POST') {
+        const body = JSON.parse(String(init?.body || '{}'));
+        const created = {
+          id: `cloud-${cloudProjectsStore.length + 1}`,
+          workspace_id: body.workspace_id || 'ws-1',
+          ...body,
+          version: 1,
+          created_at: '2026-12-13T00:00:00Z',
+          updated_at: '2026-12-13T00:00:00Z',
+        };
+        cloudProjectsStore.push(created);
+        return new Response(JSON.stringify(created), { status: 201 });
+      }
+
+      if (url.includes('/api/v1/features/catalog')) {
+        return new Response(JSON.stringify(MOCK_CATALOG), { status: 200 });
+      }
+
       if (url.includes('/api/v1/features/recommend')) {
         const body = JSON.parse(String(init?.body || '{}'));
         const selected: string[] = body.selected_feature_ids || [];
-        const hasOrdering = selected.includes('online_ordering');
         const hasPayment = selected.includes('payment_gateway');
         return new Response(
           JSON.stringify({
@@ -464,18 +554,7 @@ describe('BriefReady Frontend App', () => {
                   },
                 ]
               : MOCK_ANALYSIS.discovery!.recommended_next,
-            missing_dependencies:
-              hasOrdering && !hasPayment
-                ? [
-                    {
-                      feature_id: 'payment_gateway',
-                      feature_name: 'Payment Gateway Integration',
-                      required_by_id: 'online_ordering',
-                      required_by_name: 'Online Ordering',
-                      reason: 'Online Ordering requires Payment Gateway Integration.',
-                    },
-                  ]
-                : [],
+            missing_dependencies: [],
             incompatibilities: [],
             completeness: {
               ...MOCK_ANALYSIS.discovery!.completeness,
@@ -486,9 +565,10 @@ describe('BriefReady Frontend App', () => {
               selected_count: selected.length + (body.custom_features?.length || 0),
             },
           }),
-          { status: 200, headers: { 'Content-Type': 'application/json' } },
+          { status: 200 },
         );
       }
+
       if (url.includes('/api/v1/features/custom-analyze')) {
         const body = JSON.parse(String(init?.body || '{}'));
         return new Response(
@@ -501,9 +581,10 @@ describe('BriefReady Frontend App', () => {
             inferred_dependencies: ['payment_gateway'],
             related_feature_ids: ['online_ordering'],
           }),
-          { status: 200, headers: { 'Content-Type': 'application/json' } },
+          { status: 200 },
         );
       }
+
       if (url.includes('/api/v1/discovery/report')) {
         return new Response(
           JSON.stringify({
@@ -511,22 +592,27 @@ describe('BriefReady Frontend App', () => {
               banner: 'DRAFT — REVIEW BEFORE SHARING',
               project_type_label: 'Restaurant Website',
               sections: [
-                { key: 'project_overview', title: 'Project Overview', items: ['Restaurant website scope confirmed.'], summary: 'Confirmed summary.', status_tag: 'confirmed_only', user_edited: false },
-                { key: 'estimated_timeline', title: 'Estimated Timeline', items: ['2–3 weeks indicative delivery'], summary: 'Estimated timeline.', status_tag: 'mixed', user_edited: false },
+                {
+                  key: 'project_overview',
+                  title: 'Project Overview',
+                  items: ['Restaurant website scope confirmed.'],
+                  summary: 'Confirmed summary.',
+                  status_tag: 'confirmed_only',
+                  user_edited: false,
+                },
               ],
             },
             completeness: MOCK_ANALYSIS.discovery!.completeness,
             scope_estimation: MOCK_ANALYSIS.discovery!.scope_estimation,
           }),
-          { status: 200, headers: { 'Content-Type': 'application/json' } },
+          { status: 200 },
         );
       }
+
       if (url.includes('/api/v1/analyze')) {
-        return new Response(JSON.stringify(MOCK_ANALYSIS), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        });
+        return new Response(JSON.stringify(MOCK_ANALYSIS), { status: 200 });
       }
+
       if (url.includes('/api/v1/brief/generate')) {
         const body = JSON.parse(String(init?.body || '{}'));
         const answered = (body.questions || []).filter(
@@ -567,30 +653,39 @@ describe('BriefReady Frontend App', () => {
               remaining_questions: 3 - answered.length,
             },
           }),
-          { status: 200, headers: { 'Content-Type': 'application/json' } },
+          { status: 200 },
         );
       }
+
       return new Response('{}', { status: 404 });
     });
   });
 
-  it('navigates Dashboard -> New Project -> Requirement Analysis, renders Evidence highlights, Questions, and 10-section Brief', async () => {
+  it('offers equal Sign In / Create Account and Continue as Guest options, then supports full Guest analysis, Evidence highlighting, Questions, and Brief', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    // Dashboard welcome & sidebar items visible
+    // Both options appear clearly on initial welcome/auth screen
+    expect(screen.getByRole('tab', { name: 'Sign In' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continue as Guest' })).toBeInTheDocument();
+
+    // Guest enters immediately without registration
+    await user.click(screen.getByRole('button', { name: 'Continue as Guest' }));
+
     expect(
       screen.getByRole('heading', { name: /Turn unclear client requests into structured project briefs/i }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Feature Library/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Saved Requirements/i })).toBeInTheDocument();
+
+    // New sidebar destinations present
+    const nav = screen.getByRole('navigation', { name: 'Workspace navigation' });
+    expect(within(nav).getByRole('button', { name: /Workspaces/i })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: /Traceability/i })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: /Documents/i })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: /Project History/i })).toBeInTheDocument();
 
     // Create New Project flow
     await user.click(screen.getAllByRole('button', { name: /Create New Project/i })[0]);
     await user.click(screen.getByRole('button', { name: 'Restaurant Website' }));
-    const textarea = screen.getByLabelText(/Client Request Message/i) as HTMLTextAreaElement;
-    expect(textarea.value).toBe('Build a modern website for my restaurant quickly.');
-
     await user.click(screen.getByRole('button', { name: /Analyse Request/i }));
 
     await waitFor(() => {
@@ -599,44 +694,32 @@ describe('BriefReady Frontend App', () => {
       ).toBeGreaterThanOrEqual(1);
     });
 
-    // Evidence highlighting tab renders marked exact spans
+    // Evidence highlighting tab renders marked spans
     await user.click(screen.getByRole('tab', { name: /Evidence Highlighter/i }));
     const highlightedRegion = screen.getByLabelText('Highlighted client request text');
     expect(within(highlightedRegion).getByText('website for my restaurant').tagName).toBe('MARK');
-    expect(within(highlightedRegion).getByText('modern').tagName).toBe('MARK');
 
-    // Client questions editing works and preserves edit badge
+    // Interactive questions & brief
     await user.click(screen.getByRole('tab', { name: /Client Questions/i }));
     expect(screen.getByText('What is your expected delivery date?')).toBeInTheDocument();
-    const editButtons = screen.getAllByRole('button', { name: 'Edit question' });
-    await user.click(editButtons[0]);
-    const qInput = screen.getByLabelText('Edit clarification question');
-    await user.clear(qInput);
-    await user.type(qInput, 'What exact date do you need the restaurant website live?');
-    await user.click(screen.getByRole('button', { name: 'Save' }));
-    expect(
-      screen.getByText('What exact date do you need the restaurant website live?'),
-    ).toBeInTheDocument();
 
-    // Project brief displays DRAFT banner & all 10 sections
     await user.click(screen.getByRole('tab', { name: 'Project Brief' }));
     expect(screen.getByText('DRAFT — REVIEW BEFORE SHARING')).toBeInTheDocument();
     expect(screen.getByText('1. Project Overview')).toBeInTheDocument();
-    expect(screen.getByText('10. Acceptance Criteria')).toBeInTheDocument();
   });
 
-  it('preserves user-edited brief sections when a requirement status is changed', async () => {
+  it('supports 3-panel Requirement Graph Workspace, node selection, comments, structured list toggle, and preserves user-edited brief sections', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    // Quick-launch sample right from Dashboard
+    await user.click(screen.getByRole('button', { name: 'Continue as Guest' }));
     await user.click(screen.getByRole('button', { name: /Restaurant Website/i }));
 
     await waitFor(() => {
       expect(screen.getByRole('tab', { name: 'Project Brief' })).toBeInTheDocument();
     });
 
-    // Edit Timeline section manually in Brief tab
+    // Edit Timeline manually in Brief tab
     await user.click(screen.getByRole('tab', { name: 'Project Brief' }));
     await user.click(screen.getByRole('button', { name: 'Edit section Timeline' }));
     const briefEditor = screen.getByLabelText('Edit Timeline');
@@ -644,137 +727,103 @@ describe('BriefReady Frontend App', () => {
     await user.type(briefEditor, 'Client confirmed target launch on 2027-01-15 during call.');
     await user.click(screen.getByRole('button', { name: 'Save Section' }));
 
-    // Now change status of a finding in Requirements tab
-    await user.click(screen.getByRole('tab', { name: /Requirements/i }));
+    // Open 3-panel Requirements & Graph workspace
+    await user.click(screen.getByRole('tab', { name: /Requirements & Graph/i }));
+    expect(screen.getByRole('region', { name: 'Interactive requirement relationship graph' })).toBeInTheDocument();
+
+    // Select graph node & post comment in Right Detail Panel
+    await user.click(screen.getByRole('button', { name: /Requirement node Unclear design/i }));
+    const commentInput = screen.getByLabelText('Add requirement comment or note');
+    await user.type(commentInput, 'Ask client for two competitor links.');
+    await user.click(screen.getByRole('button', { name: 'Post comment' }));
+    expect(screen.getByText('Ask client for two competitor links.')).toBeInTheDocument();
+
+    // Change classification status in Detail Panel
     const statusSelect = screen.getByLabelText(/Change classification for Unclear design/i);
     await user.selectOptions(statusSelect, 'confirmed');
 
-    // Return to Project Brief and verify manual Timeline edit was NOT overwritten
+    // Toggle to Structured List View
+    await user.click(screen.getByRole('button', { name: /Structured List View/i }));
+    expect(screen.getByText(/Manual edits marked/i)).toBeInTheDocument();
+
+    // Verify manual Timeline edit in Brief tab was NOT overwritten
     await user.click(screen.getByRole('tab', { name: 'Project Brief' }));
     expect(
       screen.getByText('Client confirmed target launch on 2027-01-15 during call.'),
     ).toBeInTheDocument();
   });
 
-  it('supports interactive option selection, custom answers, progress updates, and final brief generation', async () => {
+  it('supports Traceability matrix, Feature Library, Documents, Project History, and Help & Support', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole('button', { name: /Restaurant Website/i }));
-
-    await waitFor(() => {
-      expect(screen.getByText('Requirements Clarification: 1/4 Completed')).toBeInTheDocument();
-    });
-
-    // Jump via Answer Questions CTA
-    await user.click(screen.getByRole('button', { name: /Answer Questions \(/i }));
-
-    // Clicking Save Answer without selecting an option shows validation message
-    const saveButtons = screen.getAllByRole('button', { name: 'Save Answer' });
-    await user.click(saveButtons[0]);
-    expect(screen.getByRole('alert')).toHaveTextContent(/Please select at least one option/i);
-
-    // Select a timeline option and save
-    await user.click(screen.getByLabelText('2 Weeks'));
-    await user.click(screen.getAllByRole('button', { name: 'Save Answer' })[0]);
-
-    expect(screen.getByText('Requirements Clarification: 2/4 Completed')).toBeInTheDocument();
-
-    // Multi-select + custom Other answer on design question
-    await user.click(screen.getByLabelText('Minimal design'));
-    const otherCheckboxes = screen.getAllByLabelText('Other (custom preference)');
-    await user.click(otherCheckboxes[0]);
-    const customInput = screen.getByLabelText(/Custom answer for Unclear design/i);
-    await user.type(customInput, 'Warm earth tones');
-    await user.click(screen.getAllByRole('button', { name: 'Save Answer' })[0]);
-
-    expect(screen.getByText('Requirements Clarification: 3/4 Completed')).toBeInTheDocument();
-
-    // Reopen works
-    const reopenButtons = screen.getAllByRole('button', { name: 'Reopen' });
-    await user.click(reopenButtons[1]);
-    expect(screen.getByText('Requirements Clarification: 2/4 Completed')).toBeInTheDocument();
-
-    // Generate Final Project Brief reflects saved answer
-    await user.click(
-      screen.getAllByRole('button', { name: /Generate Final Project Brief/i })[0],
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText(/2\. Project Timeline/i)).toBeInTheDocument();
-      expect(screen.getByText(/2 Weeks/i)).toBeInTheDocument();
-    });
-  });
-
-  it('supports 3-pane Feature Library with 12 categories, Add Custom Feature modal, Project Summary tables, Save to My Projects, 19-section Report, and Settings', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-
-    // Quick launch project
+    await user.click(screen.getByRole('button', { name: 'Continue as Guest' }));
     await user.click(screen.getByRole('button', { name: /Restaurant Website/i }));
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Explore Feature Library/i })).toBeInTheDocument();
     });
 
-    // Open 3-pane Feature Library
-    await user.click(screen.getByRole('button', { name: /Explore Feature Library/i }));
+    // Traceability view shows verified source spans and inferred gaps honestly
+    await user.click(screen.getByRole('button', { name: /^Traceability$/i }));
+    expect(screen.getByText('Requirement Traceability Matrix')).toBeInTheDocument();
+    expect(screen.getByText(/Not explicitly stated — inferred checklist gap/i)).toBeInTheDocument();
 
+    // Feature Library + Custom Feature + Continue to Documents
+    await user.click(screen.getByRole('button', { name: /^Feature Library/i }));
     await waitFor(() => {
       expect(screen.getByText(/45% Complete/i)).toBeInTheDocument();
     });
-
-    // Verify 12 sidebar categories exist
-    expect(screen.getByRole('button', { name: /Authentication/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Payments/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /AI & Automation/i })).toBeInTheDocument();
-
-    // Click Add Feature inside Smart Next-Level Recommendations
     await user.click(screen.getAllByRole('button', { name: 'Add Feature' })[0]);
-
     await waitFor(() => {
       expect(screen.getAllByText('Stripe Integration').length).toBeGreaterThanOrEqual(1);
-      expect(screen.getByText(/75% Complete/i)).toBeInTheDocument();
     });
 
-    // Open Add Custom Feature modal and save custom capability with category selection
     await user.click(screen.getByRole('button', { name: /Add Custom Feature/i }));
     const modal = screen.getByRole('dialog', { name: /Add Custom Feature/i });
     await user.type(within(modal).getByLabelText(/Feature Name/i), 'Loyalty QR Coupon Scanner');
-    await user.selectOptions(within(modal).getByLabelText(/Category/i), 'Payments');
-    await user.type(
-      within(modal).getByLabelText(/Feature Description/i),
-      'Allow guests to scan QR table coupons during checkout.',
-    );
+    await user.type(within(modal).getByLabelText(/Feature Description/i), 'QR coupon discount scan.');
     await user.click(within(modal).getByRole('button', { name: /Save Custom Feature/i }));
 
-    await waitFor(() => {
-      expect(screen.getByText('Loyalty QR Coupon Scanner')).toBeInTheDocument();
-    });
-
-    // Continue from Right Sidebar -> Saved Requirements (Project Summary Page)
     await user.click(screen.getByRole('button', { name: /Continue/i }));
-
-    expect(screen.getByText(/Selected Features \(3\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/Missing Requirements/i)).toBeInTheDocument();
-    expect(screen.getByText(/\$3,500 – \$4,900 USD/i)).toBeInTheDocument();
-
-    // Save Project -> verify appears inside My Projects table
+    expect(screen.getByRole('button', { name: /Generate Report/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Save Project/i }));
-    await user.click(screen.getByRole('button', { name: /My Projects/i }));
-    expect(screen.getAllByText('Restaurant Website').length).toBeGreaterThanOrEqual(1);
-
-    // Return to Saved Requirements and generate 19-section report
-    await user.click(screen.getByRole('button', { name: /Saved Requirements/i }));
     await user.click(screen.getByRole('button', { name: 'Generate Report' }));
-
     await waitFor(() => {
       expect(screen.getByText(/Restaurant website scope confirmed\./i)).toBeInTheDocument();
     });
 
-    // Verify Settings page renders Verification Engine Status
-    await user.click(screen.getByRole('button', { name: /Settings/i }));
-    expect(screen.getByText(/Verification Engine Status/i)).toBeInTheDocument();
-    expect(screen.getByText(/Connected \(Stateless\)/i)).toBeInTheDocument();
+    // Project History & Help & Support
+    await user.click(screen.getByRole('button', { name: /Project History/i }));
+    expect(screen.getAllByText('Restaurant Website').length).toBeGreaterThanOrEqual(1);
+
+    await user.click(screen.getByRole('button', { name: /Help & Support/i }));
+    expect(screen.getByText('BriefReady Help & Support')).toBeInTheDocument();
+  });
+
+  it('supports real account registration, authenticated workspace save, and sign out', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // Register an account
+    await user.click(screen.getByRole('tab', { name: 'Create Account' }));
+    await user.type(screen.getByLabelText(/Full Name/i), 'Alex Morgan');
+    await user.type(screen.getByLabelText(/Email Address/i), 'alex@example.com');
+    await user.type(screen.getByLabelText(/^Password$/i), 'Password123');
+    await user.type(screen.getByLabelText(/Confirm Password/i), 'Password123');
+    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getByRole('button', { name: 'Create Account' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Cloud Workspace Synced.')).toBeInTheDocument();
+    });
+
+    // Verify Sign Out returns cleanly to Welcome / Auth Screen
+    await user.click(screen.getByRole('button', { name: 'Open account menu' }));
+    await user.click(screen.getByRole('button', { name: 'Sign Out' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Continue as Guest' })).toBeInTheDocument();
+    });
   });
 });

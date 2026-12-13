@@ -19,23 +19,26 @@ import {
   DeliverableItem,
   FeatureCatalogItem,
   FindingItem,
+  FindingStatus,
   HealthResponse,
   PriorityLevel,
   ProjectTypeHint,
+  ReadinessInsights,
+  RequirementComment,
   SelectionMode,
 } from '../../types/analysis';
 import { ClarificationStats } from '../../utils/briefSync';
 import { DEMO_EXAMPLES } from '../../utils/examples';
 import { EXTRA_SCENARIOS } from '../projects/NewProjectView';
-import { getArchetypeVisual } from '../discovery/categoryMapping';
 import { ClarificationProgressBar } from '../../components/ClarificationProgressBar';
 import { StatusBadge } from '../../components/StatusBadge';
 import { OverviewTab } from './OverviewTab';
-import { RequirementsTab } from './RequirementsTab';
+import { RequirementGraphWorkspace } from './RequirementGraphWorkspace';
 import { EvidenceTab } from '../evidence/EvidenceTab';
 import { QuestionsTab } from '../questions/QuestionsTab';
 import { BriefTab } from '../brief/BriefTab';
 import { DeliverablesTab } from '../deliverables/DeliverablesTab';
+import { ReadinessInsightsCard } from '../insights/ReadinessInsightsCard';
 
 export type AnalysisSubTab =
   | 'overview'
@@ -58,15 +61,25 @@ interface RequirementAnalysisViewProps {
   health: HealthResponse | null;
   analysis: AnalyzeResponse | null;
   clarificationStats: ClarificationStats | null;
+  readinessInsights: ReadinessInsights;
   activeSubTab: AnalysisSubTab;
   onChangeSubTab: (tab: AnalysisSubTab) => void;
   selectedFindingId: string | null;
   onSelectFinding: (id: string | null) => void;
+  commentsByFinding: Record<string, RequirementComment[]>;
+  onAddComment: (findingId: string, text: string) => void;
   onAnalyse: () => void;
   onUpdateFinding: (
     findingId: string,
-    updates: Partial<Pick<FindingItem, 'title' | 'explanation' | 'status'>>,
+    updates: Partial<Pick<FindingItem, 'title' | 'explanation' | 'status' | 'priority' | 'category'>>,
   ) => void;
+  onAddRequirement: (params: {
+    title: string;
+    description: string;
+    category: string;
+    status: FindingStatus;
+    priority: PriorityLevel;
+  }) => void;
   onSaveQuestionAnswer: (
     id: string,
     payload: {
@@ -122,12 +135,16 @@ export function RequirementAnalysisView({
   health,
   analysis,
   clarificationStats,
+  readinessInsights,
   activeSubTab,
   onChangeSubTab,
   selectedFindingId,
   onSelectFinding,
+  commentsByFinding,
+  onAddComment,
   onAnalyse,
   onUpdateFinding,
+  onAddRequirement,
   onSaveQuestionAnswer,
   onReopenQuestion,
   onEditQuestion,
@@ -159,12 +176,9 @@ export function RequirementAnalysisView({
     ? analysis.findings.filter((f) => f.status === 'missing')
     : [];
 
-  const archVisual = getArchetypeVisual(analysis?.discovery?.archetype_id || 'general');
-  const ArchIcon = archVisual.icon;
-
   const subTabs: Array<{ id: AnalysisSubTab; label: string; badge?: number }> = [
     { id: 'overview', label: 'Overview' },
-    { id: 'requirements', label: 'Requirements', badge: analysis?.counts.total_findings },
+    { id: 'requirements', label: 'Requirements & Graph', badge: analysis?.counts.total_findings },
     { id: 'evidence', label: 'Evidence Highlighter' },
     { id: 'questions', label: 'Client Questions', badge: analysis?.questions.length },
     { id: 'brief', label: 'Project Brief' },
@@ -179,14 +193,14 @@ export function RequirementAnalysisView({
   return (
     <div className="space-y-5">
       {/* Client Requirement Input Card */}
-      <section className="rounded-2xl border border-[#EAECF2] bg-white p-4 shadow-card sm:p-5">
+      <section className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-display text-sm font-bold text-[#20243A]">
+            <h2 className="font-display text-sm font-bold text-[#181826]">
               Client Requirement Input
             </h2>
             {!inputExpanded && analysis && (
-              <p className="mt-0.5 max-w-2xl truncate text-xs text-[#73798C]">
+              <p className="mt-0.5 max-w-2xl truncate text-xs text-[#64748B]">
                 &ldquo;{analysis.request_text}&rdquo;
               </p>
             )}
@@ -196,7 +210,7 @@ export function RequirementAnalysisView({
             <button
               type="button"
               onClick={() => setInputExpanded((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#EAECF2] bg-[#F6F7FB] px-3 py-1.5 text-xs font-semibold text-[#20243A] transition hover:border-[#4F6BED] hover:text-[#4F6BED]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3 py-1.5 text-xs font-semibold text-[#181826] transition hover:border-[#6D4AFF] hover:text-[#6D4AFF]"
             >
               {inputExpanded ? (
                 <>
@@ -212,27 +226,27 @@ export function RequirementAnalysisView({
         </div>
 
         {(inputExpanded || !analysis) && (
-          <div className="mt-4 space-y-3 border-t border-[#EAECF2] pt-4">
+          <div className="mt-4 space-y-3 border-t border-[#E5E7EB] pt-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
               <label className="block sm:col-span-5">
-                <span className="block text-xs font-semibold text-[#20243A]">Project Name</span>
+                <span className="block text-xs font-semibold text-[#181826]">Project Name</span>
                 <input
                   type="text"
                   value={projectName}
                   onChange={(e) => onChangeProjectName(e.target.value)}
                   placeholder="Optional project title..."
                   maxLength={120}
-                  className="mt-1 w-full rounded-xl border border-[#EAECF2] bg-[#F6F7FB] px-3 py-2 text-sm text-[#20243A] focus:border-[#4F6BED] focus:bg-white focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3 py-2 text-sm text-[#181826] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
                 />
               </label>
 
               <label className="block sm:col-span-4">
-                <span className="block text-xs font-semibold text-[#20243A]">Project Type</span>
+                <span className="block text-xs font-semibold text-[#181826]">Project Type</span>
                 <select
                   aria-label="Project Type"
                   value={projectTypeHint}
                   onChange={(e) => onChangeProjectTypeHint(e.target.value as ProjectTypeHint)}
-                  className="mt-1 w-full rounded-xl border border-[#EAECF2] bg-[#F6F7FB] px-3 py-2 text-sm font-medium text-[#20243A] focus:border-[#4F6BED] focus:bg-white focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3 py-2 text-sm font-medium text-[#181826] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
                 >
                   <option value="auto">Auto-detect from request</option>
                   <option value="website">Website</option>
@@ -247,7 +261,7 @@ export function RequirementAnalysisView({
                   type="button"
                   onClick={onAnalyse}
                   disabled={loading || isOverLimit}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#4F6BED] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3F59D4] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#6D4AFF] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#5B39E6] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {loading ? (
                     <>
@@ -268,13 +282,13 @@ export function RequirementAnalysisView({
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="client-request-input"
-                  className="text-xs font-semibold text-[#20243A]"
+                  className="text-xs font-semibold text-[#181826]"
                 >
                   Client Request Message
                 </label>
                 <span
                   className={`font-mono text-[11px] ${
-                    isOverLimit ? 'font-semibold text-[#D9534F]' : 'text-[#73798C]'
+                    isOverLimit ? 'font-semibold text-rose-600' : 'text-[#64748B]'
                   }`}
                 >
                   {charCount.toLocaleString()} / {maxChars.toLocaleString()} chars
@@ -292,12 +306,12 @@ export function RequirementAnalysisView({
                   }
                 }}
                 placeholder="Paste a client message (e.g., 'Build a modern website for my restaurant quickly.')"
-                className="mt-1 w-full rounded-xl border border-[#EAECF2] bg-[#F6F7FB] p-3.5 text-sm leading-relaxed text-[#20243A] placeholder:text-[#73798C] focus:border-[#4F6BED] focus:bg-white focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-3 text-sm leading-relaxed text-[#181826] placeholder:text-[#94A3B8] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-xs font-semibold text-[#73798C]">Examples:</span>
+              <span className="mr-1 text-xs font-semibold text-[#64748B]">Examples:</span>
               {[...DEMO_EXAMPLES, ...EXTRA_SCENARIOS].map((ex) => (
                 <button
                   key={ex.id}
@@ -306,7 +320,7 @@ export function RequirementAnalysisView({
                     onChangeRequestText(ex.text);
                     onChangeProjectTypeHint(ex.projectTypeHint);
                   }}
-                  className="rounded-full border border-[#EAECF2] bg-[#F6F7FB] px-3 py-1 text-xs font-medium text-[#20243A] transition hover:border-[#4F6BED]/40 hover:bg-[#EAF0FF] hover:text-[#4F6BED]"
+                  className="rounded-md border border-[#E5E7EB] bg-[#F8F8FB] px-2.5 py-1 text-xs font-medium text-[#181826] transition hover:border-[#6D4AFF] hover:bg-[#F3F0FF] hover:text-[#6D4AFF]"
                 >
                   {ex.label}
                 </button>
@@ -316,7 +330,7 @@ export function RequirementAnalysisView({
             {error && (
               <div
                 role="alert"
-                className="flex items-start justify-between gap-3 rounded-xl border border-[#D96B9B]/35 bg-[#FCEBF3] p-3 text-xs text-[#C24D81]"
+                className="flex items-start justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700"
               >
                 <div className="flex items-start gap-2">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -325,7 +339,7 @@ export function RequirementAnalysisView({
                 <button
                   type="button"
                   onClick={onAnalyse}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1 font-semibold text-[#C24D81] shadow-sm"
+                  className="inline-flex shrink-0 items-center gap-1 rounded bg-white px-2.5 py-1 font-semibold text-rose-700 shadow-sm"
                 >
                   <RefreshCw className="h-3 w-3" aria-hidden="true" />
                   Retry
@@ -333,11 +347,11 @@ export function RequirementAnalysisView({
               </div>
             )}
 
-            <div className="flex items-center gap-2 text-xs text-[#73798C]">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-[#399B70]" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-xs text-[#64748B]">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
               <span>
                 {health?.ai_configured
-                  ? `Privacy Notice: Pasted requests are sent only to ${health.ai_provider} for extraction and never persisted on BriefReady servers.`
+                  ? `Privacy Notice: Pasted requests are sent only to ${health.ai_provider} for extraction and never logged or stored during analysis.`
                   : 'Privacy Notice: Analysis executes locally in deterministic rule-only fallback mode with zero server persistence.'}
               </span>
             </div>
@@ -351,11 +365,11 @@ export function RequirementAnalysisView({
           {[1, 2, 3, 4].map((idx) => (
             <div
               key={idx}
-              className="h-36 animate-pulse rounded-2xl border border-[#EAECF2] bg-white p-5"
+              className="h-36 animate-pulse rounded-xl border border-[#E5E7EB] bg-white p-5"
             >
-              <div className="h-3.5 w-32 rounded-full bg-[#EAF0FF]" />
-              <div className="mt-3 h-4 w-3/4 rounded-full bg-[#F6F7FB]" />
-              <div className="mt-2 h-4 w-1/2 rounded-full bg-[#F6F7FB]" />
+              <div className="h-3.5 w-32 rounded-full bg-[#F3F0FF]" />
+              <div className="mt-3 h-4 w-3/4 rounded-full bg-[#F8F8FB]" />
+              <div className="mt-2 h-4 w-1/2 rounded-full bg-[#F8F8FB]" />
             </div>
           ))}
         </div>
@@ -364,76 +378,64 @@ export function RequirementAnalysisView({
       {/* Results Breakdown */}
       {analysis && !loading && (
         <div className="space-y-5">
-          {/* Colorful 4-Card Section 5 Summary */}
+          {/* Structured 4-Card Summary */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {/* 1. Project Type Identification (Soft Blue) */}
-            <div className="rounded-2xl border border-[#4F6BED]/20 bg-gradient-to-br from-[#EAF0FF]/85 to-white p-4 shadow-card">
+            {/* Project Type Identification */}
+            <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
               <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-3">
-                  <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-sm ${archVisual.iconBg} ${archVisual.iconText}`}
-                  >
-                    <ArchIcon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#4F6BED]">
-                      Project Type Identification
-                    </p>
-                    <h3 className="font-display text-base font-bold text-[#20243A]">
-                      {analysis.discovery?.archetype_label || analysis.brief.project_type_label}
-                    </h3>
-                  </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#6D4AFF]">
+                    Project Type Identification
+                  </p>
+                  <h3 className="mt-0.5 font-display text-base font-bold text-[#181826]">
+                    {analysis.discovery?.archetype_label || analysis.brief.project_type_label}
+                  </h3>
                 </div>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                  className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
                     analysis.meta.mode === 'llm+rules'
-                      ? 'bg-[#E7F6ED] text-[#399B70]'
-                      : 'bg-[#FFF2E2] text-[#C87922]'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                      : 'border-amber-200 bg-amber-50 text-amber-800'
                   }`}
                 >
                   {analysis.meta.notice}
                 </span>
               </div>
-              <p className="mt-2.5 text-xs leading-relaxed text-[#73798C]">
+              <p className="mt-2 text-xs leading-relaxed text-[#64748B]">
                 {analysis.project_type_reason}
               </p>
               <div className="mt-3 flex flex-wrap gap-2 text-xs">
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F6ED] px-2.5 py-0.5 font-semibold text-[#399B70]">
+                <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700">
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   {analysis.counts.confirmed} Confirmed
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF2E2] px-2.5 py-0.5 font-semibold text-[#C87922]">
-                  <AlertTriangle className="h-3.5 w-3.5 text-[#E99A42]" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-0.5 font-semibold text-amber-800">
+                  <AlertTriangle className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
                   {analysis.counts.unclear} Unclear
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#FCEBF3] px-2.5 py-0.5 font-semibold text-[#C24D81]">
+                <span className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-0.5 font-semibold text-rose-700">
                   <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
                   {analysis.counts.missing} Missing
                 </span>
               </div>
             </div>
 
-            {/* 2. Suggested Features + CTA to Feature Library (Soft Purple) */}
-            <div className="flex flex-col justify-between rounded-2xl border border-[#8064D8]/25 bg-gradient-to-br from-[#F1EBFF]/90 to-white p-4 shadow-card">
+            {/* Suggested Features + Feature Library CTA */}
+            <div className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-[#8064D8] shadow-sm">
-                      <Sparkles className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#8064D8]">
-                      Suggested Features &amp; Discovery
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#8064D8] shadow-sm">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#6D4AFF]">
+                    Suggested Features &amp; Discovery
+                  </p>
+                  <span className="rounded bg-[#F3F0FF] px-2 py-0.5 font-mono text-[11px] font-bold text-[#6D4AFF]">
                     {suggestedFeatures.length} suggested
                   </span>
                 </div>
-                <div className="mt-3 flex flex-wrap gap-1.5">
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {(analysis.discovery?.detected_feature_ids || []).map((fid) => (
                     <span
                       key={fid}
-                      className="rounded-full border border-[#4F6BED]/25 bg-[#EAF0FF] px-2.5 py-0.5 text-xs font-semibold text-[#4F6BED]"
+                      className="rounded-md border border-[#DDD6FE] bg-[#F3F0FF] px-2.5 py-0.5 text-xs font-semibold text-[#6D4AFF]"
                     >
                       {featureNameById[fid] || fid}
                     </span>
@@ -441,7 +443,7 @@ export function RequirementAnalysisView({
                   {suggestedFeatures.slice(0, 5).map((feat) => (
                     <span
                       key={feat.id}
-                      className="rounded-full border border-[#8064D8]/20 bg-white px-2.5 py-0.5 text-xs font-medium text-[#20243A]"
+                      className="rounded-md border border-[#E5E7EB] bg-[#F8F8FB] px-2.5 py-0.5 text-xs font-medium text-[#181826]"
                     >
                       + {feat.name}
                     </span>
@@ -449,14 +451,14 @@ export function RequirementAnalysisView({
                 </div>
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#8064D8]/15 pt-3">
-                <span className="text-xs text-[#73798C]">
-                  Explore pastel feature cards &amp; dependencies
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E7EB] pt-3">
+                <span className="text-xs text-[#64748B]">
+                  Configure dependencies &amp; custom features
                 </span>
                 <button
                   type="button"
                   onClick={onGoToFeatureLibrary}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F6BED] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#3F59D4]"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#6D4AFF] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#5B39E6]"
                 >
                   <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                   Explore Feature Library
@@ -465,34 +467,34 @@ export function RequirementAnalysisView({
               </div>
             </div>
 
-            {/* 3. Detected Requirements (Soft Green) */}
-            <div className="rounded-2xl border border-[#399B70]/25 bg-[#E7F6ED]/50 p-4 shadow-card">
+            {/* Detected Requirements */}
+            <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
               <div className="flex items-center justify-between">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#399B70]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
                   Detected Requirements ({detectedFindings.length})
                 </p>
                 <button
                   type="button"
                   onClick={() => onChangeSubTab('evidence')}
-                  className="text-xs font-semibold text-[#399B70] hover:underline"
+                  className="text-xs font-semibold text-[#6D4AFF] hover:underline"
                 >
                   Inspect evidence →
                 </button>
               </div>
               {detectedFindings.length === 0 ? (
-                <p className="mt-2 text-xs text-[#73798C]">
-                  No specific functional phrase detected yet — inspect Missing decisions below.
+                <p className="mt-2 text-xs text-[#64748B]">
+                  No explicit functional phrase verified yet — review Missing decisions.
                 </p>
               ) : (
-                <ul className="mt-3 space-y-2">
-                  {detectedFindings.slice(0, 5).map((f) => (
+                <ul className="mt-2.5 space-y-1.5">
+                  {detectedFindings.slice(0, 4).map((f) => (
                     <li key={f.id}>
                       <button
                         type="button"
                         onClick={() => handleInspectFinding(f.id)}
-                        className="flex w-full items-center justify-between gap-2 rounded-xl border border-[#EAECF2] bg-white px-3 py-2 text-left text-xs shadow-sm transition hover:border-[#4F6BED]"
+                        className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3 py-1.5 text-left text-xs hover:border-[#6D4AFF]"
                       >
-                        <span className="truncate font-semibold text-[#20243A]">{f.title}</span>
+                        <span className="truncate font-semibold text-[#181826]">{f.title}</span>
                         <StatusBadge status={f.status} />
                       </button>
                     </li>
@@ -501,28 +503,28 @@ export function RequirementAnalysisView({
               )}
             </div>
 
-            {/* 4. Missing Requirements (Soft Orange/Pink) */}
-            <div className="rounded-2xl border border-[#E99A42]/25 bg-[#FFF2E2]/65 p-4 shadow-card">
+            {/* Missing Requirements */}
+            <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
               <div className="flex items-center justify-between">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#C87922]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-rose-700">
                   Missing Requirements ({missingFindings.length})
                 </p>
                 <button
                   type="button"
                   onClick={() => onChangeSubTab('questions')}
-                  className="text-xs font-semibold text-[#C87922] hover:underline"
+                  className="text-xs font-semibold text-[#6D4AFF] hover:underline"
                 >
                   Answer questions →
                 </button>
               </div>
-              <ul className="mt-3 space-y-2">
-                {missingFindings.slice(0, 5).map((f) => (
+              <ul className="mt-2.5 space-y-1.5">
+                {missingFindings.slice(0, 4).map((f) => (
                   <li
                     key={f.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-[#EAECF2] bg-white px-3 py-2 text-xs shadow-sm"
+                    className="flex items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3 py-1.5 text-xs"
                   >
-                    <span className="truncate font-semibold text-[#20243A]">{f.title}</span>
-                    <span className="shrink-0 rounded-full bg-[#FCEBF3] px-2 py-0.5 text-[10px] font-semibold text-[#C24D81]">
+                    <span className="truncate font-semibold text-[#181826]">{f.title}</span>
+                    <span className="shrink-0 rounded bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
                       Not specified
                     </span>
                   </li>
@@ -545,19 +547,19 @@ export function RequirementAnalysisView({
           {briefGenError && (
             <div
               role="alert"
-              className="flex items-center gap-2 rounded-xl border border-[#D96B9B]/35 bg-[#FCEBF3] px-4 py-2.5 text-xs text-[#C24D81]"
+              className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-700"
             >
               <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{briefGenError}</span>
             </div>
           )}
 
-          {/* Detailed Verification Pill Tabs */}
-          <div className="min-w-0 overflow-hidden rounded-2xl border border-[#EAECF2] bg-white shadow-card">
+          {/* Workspace Tabs */}
+          <div className="min-w-0 overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-card">
             <div
               role="tablist"
               aria-label="Requirement analysis detail sections"
-              className="flex gap-1.5 overflow-x-auto border-b border-[#EAECF2] bg-[#F6F7FB]/80 px-4 py-2.5"
+              className="flex gap-1.5 overflow-x-auto border-b border-[#E5E7EB] bg-[#F8F8FB] px-4 py-2.5"
             >
               {subTabs.map((tab) => {
                 const selected = activeSubTab === tab.id;
@@ -568,10 +570,10 @@ export function RequirementAnalysisView({
                     role="tab"
                     aria-selected={selected}
                     onClick={() => onChangeSubTab(tab.id)}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition sm:text-[13px] ${
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition sm:text-[13px] ${
                       selected
-                        ? 'bg-[#4F6BED] text-white shadow-sm'
-                        : 'text-[#73798C] hover:bg-white hover:text-[#20243A]'
+                        ? 'bg-[#6D4AFF] text-white shadow-sm'
+                        : 'text-[#64748B] hover:bg-white hover:text-[#181826]'
                     }`}
                   >
                     <span>{tab.label}</span>
@@ -580,7 +582,7 @@ export function RequirementAnalysisView({
                         className={`rounded-full px-1.5 py-0.5 font-mono text-[11px] ${
                           selected
                             ? 'bg-white/20 text-white'
-                            : 'bg-white text-[#73798C]'
+                            : 'bg-white text-[#64748B]'
                         }`}
                       >
                         {tab.badge}
@@ -593,27 +595,42 @@ export function RequirementAnalysisView({
 
             <div className="p-4 sm:p-6">
               {activeSubTab === 'overview' && (
-                <OverviewTab
-                  analysis={analysis}
-                  onSelectTab={(t) => {
-                    if (
-                      t === 'requirements' ||
-                      t === 'evidence' ||
-                      t === 'questions' ||
-                      t === 'brief' ||
-                      t === 'deliverables'
-                    ) {
-                      onChangeSubTab(t);
-                    }
-                  }}
-                  onInspectFinding={handleInspectFinding}
-                />
+                <div className="space-y-5">
+                  <ReadinessInsightsCard
+                    insights={readinessInsights}
+                    onJumpToQuestions={() => onChangeSubTab('questions')}
+                    onJumpToFeatures={onGoToFeatureLibrary}
+                  />
+                  <OverviewTab
+                    analysis={analysis}
+                    onSelectTab={(t) => {
+                      if (
+                        t === 'requirements' ||
+                        t === 'evidence' ||
+                        t === 'questions' ||
+                        t === 'brief' ||
+                        t === 'deliverables'
+                      ) {
+                        onChangeSubTab(t);
+                      }
+                    }}
+                    onInspectFinding={handleInspectFinding}
+                  />
+                </div>
               )}
 
               {activeSubTab === 'requirements' && (
-                <RequirementsTab
+                <RequirementGraphWorkspace
+                  projectTitle={projectName || analysis.brief.project_type_label}
+                  requestText={analysis.request_text}
                   findings={analysis.findings}
+                  questions={analysis.questions}
+                  selectedFindingId={selectedFindingId}
+                  onSelectFinding={onSelectFinding}
+                  commentsByFinding={commentsByFinding}
+                  onAddComment={onAddComment}
                   onUpdateFinding={onUpdateFinding}
+                  onAddRequirement={onAddRequirement}
                   onInspectEvidence={handleInspectFinding}
                   onJumpToQuestions={() => onChangeSubTab('questions')}
                 />

@@ -41,6 +41,7 @@ from app.schemas.analysis import (
 )
 from app.validators.evidence_verifier import verify_supporting_phrase
 from app.validators.input_guard import sanitize_and_validate_input
+from app.validators.relationship_builder import enrich_finding_relationships
 from app.validators.status_gate import evaluate_status_gate
 
 
@@ -243,7 +244,10 @@ async def analyze_client_request(
         domain_context=domain_context,
     )
 
-    all_findings = verified_findings + missing_findings
+    all_findings = enrich_finding_relationships(
+        verified_findings + missing_findings,
+        project_type=resolved_type.project_type,
+    )
 
     # Step 8: Prioritised Question Generation
     questions = generate_questions(

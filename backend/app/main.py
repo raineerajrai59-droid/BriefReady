@@ -6,8 +6,11 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.auth_routes import router as auth_router
 from app.api.routes import router as api_v1_router
+from app.api.workspace_routes import router as workspace_router
 from app.config.settings import get_settings
+from app.db.database import init_db
 
 
 class SlidingWindowRateLimiter:
@@ -49,9 +52,11 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Content-Type"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "Authorization"],
     )
+
+    app.state.db_path = init_db(settings.database_path)
 
     rate_limiter = SlidingWindowRateLimiter(
         max_requests=settings.rate_limit_requests,
@@ -93,6 +98,8 @@ def create_app() -> FastAPI:
         return response
 
     app.include_router(api_v1_router)
+    app.include_router(auth_router)
+    app.include_router(workspace_router)
     return app
 
 

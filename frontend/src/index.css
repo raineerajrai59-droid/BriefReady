@@ -6,42 +6,48 @@
   html {
     scroll-behavior: smooth;
     font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background-color: #F6F7FB;
-    color: #20243A;
+    background-color: #F8F8FB;
+    color: #181826;
   }
 
   body {
-    background-color: #F6F7FB;
-    color: #20243A;
+    background-color: #F8F8FB;
+    color: #181826;
     line-height: 1.55;
   }
 
   :focus-visible {
-    outline: 2px solid #4F6BED;
+    outline: 2px solid #6D4AFF;
     outline-offset: 2px;
   }
 }
 
 .evidence-highlight-confirmed {
-  background-color: #E7F6ED;
-  color: #1E6B49;
-  border-bottom: 2px solid #399B70;
+  background-color: #ECFDF5;
+  color: #15803D;
+  border-bottom: 2px solid #22C55E;
   border-radius: 4px;
   padding: 1px 4px;
   transition: background-color 150ms ease;
 }
 
 .evidence-highlight-unclear {
-  background-color: #FFF2E2;
-  color: #9C5B12;
-  border-bottom: 2px solid #E99A42;
+  background-color: #FFFBEB;
+  color: #B45309;
+  border-bottom: 2px solid #F59E0B;
   border-radius: 4px;
   padding: 1px 4px;
   transition: background-color 150ms ease;
 }
 
 .evidence-highlight-active {
-  box-shadow: 0 0 0 2px #4F6BED;
+  box-shadow: 0 0 0 2px #6D4AFF;
+}
+
+.graph-dot-grid {
+  background-color: #FAFAFD;
+  background-image: radial-gradient(#D8DCE8 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
 .thin-scroll::-webkit-scrollbar {
@@ -54,10 +60,10 @@
 }
 
 .thin-scroll::-webkit-scrollbar-thumb {
-  background: #D5D9E4;
+  background: #D5D8E2;
   border-radius: 9999px;
 }
 
 .thin-scroll::-webkit-scrollbar-thumb:hover {
-  background: #B9BFD1;
+  background: #B4B9C9;
 }

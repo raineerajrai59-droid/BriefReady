@@ -20,6 +20,13 @@ FindingCategory = Literal[
 ]
 PriorityLevel = Literal["HIGH", "MEDIUM", "LOW"]
 OriginType = Literal["ai+verified", "rule_detected", "checklist_gap", "user_edited"]
+SourceOriginType = Literal[
+    "explicit_evidence",
+    "rule_detected",
+    "ai_inference",
+    "checklist_inference",
+    "user_added",
+]
 SelectionMode = Literal["single", "multiple"]
 AnswerStatus = Literal["unanswered", "answered", "not_decided"]
 
@@ -57,6 +64,11 @@ class FindingItem(BaseModel):
     origin: OriginType
     question_id: Optional[str] = None
     user_edited: bool = False
+    parent_id: Optional[str] = None
+    depends_on: List[str] = Field(default_factory=list)
+    related_finding_ids: List[str] = Field(default_factory=list)
+    source_type: SourceOriginType = "explicit_evidence"
+    reasoning: str = ""
 
 
 class ClarificationQuestion(BaseModel):
@@ -412,3 +424,5 @@ class HealthResponse(BaseModel):
     ai_provider: str
     vague_dict_version: str
     checklist_version: str
+    auth_enabled: bool = True
+    smtp_configured: bool = False

@@ -19,6 +19,12 @@ dist-ssr/
 .env.*
 !.env.example
 
+# Local SQLite database snapshots
+data/
+*.db
+*.db-shm
+*.db-wal
+
 # IDE / OS
 .vscode/
 .idea/
