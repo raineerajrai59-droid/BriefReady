@@ -240,7 +240,7 @@ export function RequirementGraphCanvas({
     <div className="flex h-full flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-white">
       {/* Graph Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] bg-[#F8F8FB] px-3 py-2 text-xs">
-        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#64748B]">
+        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#475569]">
           <span className="inline-flex items-center gap-1 font-medium text-[#181826]">
             <Move className="h-3.5 w-3.5 text-[#6D4AFF]" aria-hidden="true" />
             Drag nodes or pan canvas
@@ -431,14 +431,14 @@ export function RequirementGraphCanvas({
               <span className="rounded bg-[#F3F0FF] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#6D4AFF]">
                 Client Request Root
               </span>
-              <span className="font-mono text-[10px] text-[#64748B]">
+              <span className="font-mono text-[10px] text-[#475569]">
                 {findings.length} nodes
               </span>
             </div>
             <p className="mt-1.5 truncate font-display text-xs font-bold text-[#181826]">
               {projectTitle}
             </p>
-            <p className="mt-0.5 line-clamp-2 text-[11px] text-[#64748B]">
+            <p className="mt-0.5 line-clamp-2 text-[11px] text-[#475569]">
               &ldquo;{requestText}&rdquo;
             </p>
           </div>
@@ -493,7 +493,7 @@ export function RequirementGraphCanvas({
                 <div className={`h-1 w-full ${st.bar}`} />
                 <div className="p-2.5">
                   <div className="flex items-center justify-between gap-1.5">
-                    <span className="font-mono text-[10px] font-semibold text-[#64748B]">
+                    <span className="font-mono text-[10px] font-semibold text-[#475569]">
                       {f.id}
                     </span>
                     <div className="flex items-center gap-1">
@@ -518,7 +518,7 @@ export function RequirementGraphCanvas({
                     {f.title}
                   </p>
 
-                  <div className="mt-2 flex items-center justify-between gap-1 text-[10px] text-[#64748B]">
+                  <div className="mt-2 flex items-center justify-between gap-1 text-[10px] text-[#475569]">
                     <span className="capitalize">
                       {f.category} · {f.priority}
                     </span>
@@ -548,7 +548,7 @@ export function RequirementGraphCanvas({
                       <p className="line-clamp-2 font-mono text-[10px] text-[#181826]">
                         {f.evidence ? `"${f.source_phrase}"` : f.source_phrase}
                       </p>
-                      <p className="line-clamp-3 text-[10px] leading-relaxed text-[#64748B]">
+                      <p className="line-clamp-3 text-[10px] leading-relaxed text-[#475569]">
                         {f.explanation}
                       </p>
                       {(f.depends_on?.length ?? 0) > 0 && (

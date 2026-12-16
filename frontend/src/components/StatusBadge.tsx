@@ -52,7 +52,7 @@ export function OriginBadge({
 }) {
   if (userEdited || origin === 'user_edited' || sourceType === 'user_added') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-md border border-[#DDD6FE] bg-[#F3F0FF] px-2 py-0.5 text-[11px] font-semibold text-[#6D4AFF]">
+      <span className="inline-flex items-center gap-1 rounded-md border border-[#DDD6FE] bg-[#F3F0FF] px-2 py-0.5 text-[11px] font-semibold text-[#4E31D4]">
         <UserCheck className="h-3 w-3" aria-hidden="true" />
         User-edited
       </span>

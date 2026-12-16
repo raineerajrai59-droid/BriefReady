@@ -29,6 +29,9 @@ SourceOriginType = Literal[
 ]
 SelectionMode = Literal["single", "multiple"]
 AnswerStatus = Literal["unanswered", "answered", "not_decided"]
+CollaborationStatus = Literal["pending_review", "approved", "changes_requested", "rejected"]
+QuestionSentStatus = Literal["draft", "sent", "responded", "accepted", "declined"]
+QuestionIssueType = Literal["missing", "unclear", "incomplete", "conflict", "technical_decision"]
 
 
 class AnalyzeRequest(BaseModel):
@@ -69,6 +72,12 @@ class FindingItem(BaseModel):
     related_finding_ids: List[str] = Field(default_factory=list)
     source_type: SourceOriginType = "explicit_evidence"
     reasoning: str = ""
+    # Round 3 Client Collaboration status (strictly separate from Confirmed/Unclear/Missing)
+    collaboration_status: CollaborationStatus = "pending_review"
+    client_feedback_note: str = ""
+    suggested_change_text: str = ""
+    last_updated_by: str = "System"
+    last_updated_at: Optional[str] = None
 
 
 class ClarificationQuestion(BaseModel):
@@ -90,6 +99,15 @@ class ClarificationQuestion(BaseModel):
     brief_category: str = "functional_requirements"
     source_evidence_phrase: Optional[str] = None
     user_edited: bool = False
+    # Round 3 Questionnaire & Client Response Tracking fields
+    question_title: str = ""
+    issue_type: Optional[QuestionIssueType] = None
+    sent_status: QuestionSentStatus = "draft"
+    client_selected_options: List[str] = Field(default_factory=list)
+    client_custom_answer: str = ""
+    client_not_decided: bool = False
+    client_submitted_at: Optional[str] = None
+    freelancer_review_note: str = ""
 
     @model_validator(mode="after")
     def validate_saved_answer_consistency(self) -> "ClarificationQuestion":

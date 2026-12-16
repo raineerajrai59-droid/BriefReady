@@ -32,7 +32,7 @@ export function OverviewTab({ analysis, onSelectTab, onInspectFinding }: Overvie
               {project_type_confidence} confidence
             </span>
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-[#73798C]">{project_type_reason}</p>
+          <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">{project_type_reason}</p>
         </div>
 
         <div className="min-w-0 rounded-2xl border border-[#159D91]/20 bg-[#E4F7F3]/60 p-4">
@@ -47,13 +47,13 @@ export function OverviewTab({ analysis, onSelectTab, onInspectFinding }: Overvie
                 : 'Rule-only analysis — AI extraction unavailable.'}
             </span>
           </div>
-          <p className="mt-1.5 text-xs text-[#73798C]">
+          <p className="mt-1.5 text-xs text-[#475569]">
             Vague Dictionary v{meta.vague_dict_version} · Checklist v{meta.checklist_version} ·{' '}
             {meta.rejected_candidates_count} unsupported candidate(s) rejected ·{' '}
             {meta.processing_ms} ms
           </p>
           {meta.prompt_injection_flagged && (
-            <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[#E99A42]/35 bg-[#FFF2E2] px-2.5 py-1 text-xs font-medium text-[#C87922]">
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[#E99A42]/35 bg-[#FFF2E2] px-2.5 py-1 text-xs font-medium text-[#9A4D00]">
               <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
               Instruction-like text inside client message was isolated as passive data.
             </p>
@@ -117,7 +117,7 @@ export function OverviewTab({ analysis, onSelectTab, onInspectFinding }: Overvie
                     <StatusBadge status={f.status} />
                     <span className="truncate text-sm font-semibold text-[#20243A]">{f.title}</span>
                   </div>
-                  <p className="mt-1 truncate font-mono text-xs text-[#73798C]">
+                  <p className="mt-1 truncate font-mono text-xs text-[#475569]">
                     {f.source_phrase}
                   </p>
                 </div>
@@ -142,7 +142,7 @@ export function OverviewTab({ analysis, onSelectTab, onInspectFinding }: Overvie
             </button>
           </div>
           {topHighQuestions.length === 0 ? (
-            <p className="mt-3 text-sm text-[#73798C]">No high-priority questions pending.</p>
+            <p className="mt-3 text-sm text-[#475569]">No high-priority questions pending.</p>
           ) : (
             <ul className="mt-3 space-y-2">
               {topHighQuestions.map((q) => (
@@ -152,7 +152,7 @@ export function OverviewTab({ analysis, onSelectTab, onInspectFinding }: Overvie
                 >
                   <div className="flex items-center gap-2">
                     <PriorityBadge priority={q.priority} />
-                    <span className="text-xs font-semibold text-[#73798C]">{q.related_topic}</span>
+                    <span className="text-xs font-semibold text-[#475569]">{q.related_topic}</span>
                   </div>
                   <p className="mt-1 text-xs font-semibold text-[#20243A]">{q.question}</p>
                 </li>
@@ -205,7 +205,7 @@ function SignalList({
 }) {
   const pillClass =
     tone === 'warning'
-      ? 'border-[#E99A42]/30 bg-[#FFF2E2] text-[#C87922]'
+      ? 'border-[#E99A42]/30 bg-[#FFF2E2] text-[#9A4D00]'
       : tone === 'success'
         ? 'border-[#399B70]/25 bg-[#E7F6ED] text-[#399B70]'
         : 'border-[#4F6BED]/20 bg-[#EAF0FF] text-[#4F6BED]';
@@ -214,7 +214,7 @@ function SignalList({
     <div className="rounded-xl border border-[#EAECF2] bg-white p-3">
       <p className="text-xs font-semibold text-[#20243A]">{label}</p>
       {items.length === 0 ? (
-        <p className="mt-1.5 text-xs text-[#73798C]">{empty}</p>
+        <p className="mt-1.5 text-xs text-[#475569]">{empty}</p>
       ) : (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {items.map((item, idx) => (

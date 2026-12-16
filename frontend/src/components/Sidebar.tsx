@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import {
   Briefcase,
   ChevronLeft,
@@ -6,12 +7,15 @@ import {
   FilePlus2,
   FileSearch,
   FileText,
+  GitCompare,
   GitFork,
   HelpCircle,
   History,
   Layers,
   LayoutDashboard,
+  MessageSquareMore,
   Settings,
+  ShieldCheck,
   X,
 } from 'lucide-react';
 import { AppPage } from '../types/analysis';
@@ -38,6 +42,10 @@ const PRIMARY_NAV: Array<{
   { id: 'workspaces', label: 'Workspaces', icon: Briefcase },
   { id: 'new_project', label: 'New Project', icon: FilePlus2 },
   { id: 'requirement_analysis', label: 'Requirement Analysis', icon: FileSearch },
+  { id: 'client_questions', label: 'Client Questions', icon: MessageSquareMore },
+  { id: 'client_review', label: 'Client Review & Approval', icon: ShieldCheck },
+  { id: 'version_history', label: 'Version History', icon: History },
+  { id: 'scope_comparison', label: 'Scope Comparison', icon: GitCompare },
   { id: 'feature_library', label: 'Feature Library', icon: Layers },
   { id: 'traceability', label: 'Traceability', icon: GitFork },
   { id: 'documents', label: 'Documents', icon: FileText },
@@ -65,6 +73,17 @@ export function Sidebar({
   isAuthenticated,
   onOpenAuth,
 }: SidebarProps) {
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onCloseMobile();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen, onCloseMobile]);
+
   const handleSelect = (page: AppPage) => {
     onNavigate(page);
     onCloseMobile();
@@ -95,14 +114,14 @@ export function Sidebar({
           compact ? 'justify-center px-2' : 'justify-between px-3'
         } gap-2.5 rounded-lg py-2 text-left text-[13px] transition-colors ${
           active
-            ? 'bg-[#F3F0FF] font-semibold text-[#6D4AFF]'
+            ? 'bg-[#F3F0FF] font-semibold text-[#4E31D4]'
             : 'font-medium text-[#475569] hover:bg-[#F8F8FB] hover:text-[#181826]'
         }`}
       >
         <span className="flex min-w-0 items-center gap-2.5">
           <Icon
             className={`h-4 w-4 shrink-0 ${
-              active ? 'text-[#6D4AFF]' : 'text-[#64748B] group-hover:text-[#181826]'
+              active ? 'text-[#6D4AFF]' : 'text-[#475569] group-hover:text-[#181826]'
             }`}
             aria-hidden="true"
           />
@@ -113,7 +132,7 @@ export function Sidebar({
             className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
               active
                 ? 'bg-white text-[#6D4AFF] shadow-sm'
-                : 'bg-[#F1F5F9] text-[#64748B]'
+                : 'bg-[#F1F5F9] text-[#475569]'
             }`}
           >
             {countBadge}
@@ -146,7 +165,7 @@ export function Sidebar({
                 <span className="block font-display text-[15px] font-bold tracking-tight text-[#181826]">
                   BriefReady
                 </span>
-                <span className="block text-[10px] font-medium text-[#64748B]">
+                <span className="block text-[10px] font-medium text-[#475569]">
                   Requirement Intelligence
                 </span>
               </div>
@@ -158,7 +177,7 @@ export function Sidebar({
               type="button"
               onClick={onCloseMobile}
               aria-label="Close navigation menu"
-              className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#F8F8FB] hover:text-[#181826]"
+              className="rounded-lg p-1.5 text-[#475569] hover:bg-[#F8F8FB] hover:text-[#181826]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -169,7 +188,7 @@ export function Sidebar({
                 onClick={onToggleCollapse}
                 aria-label="Collapse sidebar"
                 title="Collapse sidebar"
-                className="rounded-md p-1 text-[#64748B] hover:bg-[#F8F8FB] hover:text-[#181826]"
+                className="rounded-md p-1 text-[#475569] hover:bg-[#F8F8FB] hover:text-[#181826]"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -184,7 +203,7 @@ export function Sidebar({
               onClick={onToggleCollapse}
               aria-label="Expand sidebar"
               title="Expand sidebar"
-              className="rounded-md p-1 text-[#64748B] hover:bg-[#F8F8FB] hover:text-[#181826]"
+              className="rounded-md p-1 text-[#475569] hover:bg-[#F8F8FB] hover:text-[#181826]"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -195,7 +214,7 @@ export function Sidebar({
         <nav aria-label="Workspace navigation" className="thin-scroll flex-1 space-y-5 overflow-y-auto px-2.5 py-4">
           <div className="space-y-0.5">
             {!compact && (
-              <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+              <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
                 Platform
               </p>
             )}
@@ -204,7 +223,7 @@ export function Sidebar({
 
           <div className="space-y-0.5 border-t border-[#E5E7EB] pt-3">
             {!compact && (
-              <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+              <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
                 System
               </p>
             )}
@@ -217,13 +236,13 @@ export function Sidebar({
           <div className="p-3">
             <div className="rounded-xl border border-[#E5E7EB] bg-[#F8F8FB] p-3 text-[11px] leading-relaxed">
               {isAuthenticated ? (
-                <p className="text-[#64748B]">
+                <p className="text-[#475569]">
                   <span className="font-semibold text-[#181826]">Cloud Workspace Synced.</span>{' '}
                   Analyses remain verified by backend rules.
                 </p>
               ) : (
                 <div className="space-y-1.5">
-                  <p className="text-[#64748B]">
+                  <p className="text-[#475569]">
                     Stateless processing. Guest drafts stay in browser storage until you sign in.
                   </p>
                   <button
@@ -245,6 +264,7 @@ export function Sidebar({
   return (
     <>
       <aside
+        aria-label="Primary workspace navigation sidebar"
         className={`hidden shrink-0 border-r border-[#E5E7EB] bg-white transition-all duration-200 lg:block ${
           collapsed ? 'w-16' : 'w-60'
         }`}

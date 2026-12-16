@@ -50,7 +50,7 @@ def get_current_user_context(
 
 
 @router.post("/register", response_model=AuthSessionResponse, status_code=201)
-async def register_endpoint(
+def register_endpoint(
     payload: RegisterRequest,
     request: Request,
     settings: Settings = Depends(get_settings),
@@ -70,7 +70,7 @@ async def register_endpoint(
 
 
 @router.post("/login", response_model=AuthSessionResponse)
-async def login_endpoint(
+def login_endpoint(
     payload: LoginRequest,
     request: Request,
     settings: Settings = Depends(get_settings),
@@ -88,7 +88,7 @@ async def login_endpoint(
 
 
 @router.post("/logout")
-async def logout_endpoint(
+def logout_endpoint(
     request: Request,
     ctx: Tuple[UserProfile, list[WorkspaceResponse], str] = Depends(get_current_user_context),
 ) -> dict:
@@ -98,7 +98,7 @@ async def logout_endpoint(
 
 
 @router.get("/me", response_model=AuthMeResponse)
-async def me_endpoint(
+def me_endpoint(
     ctx: Tuple[UserProfile, list[WorkspaceResponse], str] = Depends(get_current_user_context),
 ) -> AuthMeResponse:
     user, workspaces, _ = ctx
@@ -106,7 +106,7 @@ async def me_endpoint(
 
 
 @router.post("/forgot-password", response_model=ForgotPasswordResponse)
-async def forgot_password_endpoint(
+def forgot_password_endpoint(
     payload: ForgotPasswordRequest,
     request: Request,
     settings: Settings = Depends(get_settings),
@@ -118,7 +118,7 @@ async def forgot_password_endpoint(
 
 
 @router.post("/reset-password")
-async def reset_password_endpoint(
+def reset_password_endpoint(
     payload: ResetPasswordRequest,
     request: Request,
 ) -> dict:
@@ -135,7 +135,7 @@ async def reset_password_endpoint(
 
 
 @router.post("/change-password")
-async def change_password_endpoint(
+def change_password_endpoint(
     payload: ChangePasswordRequest,
     request: Request,
     ctx: Tuple[UserProfile, list[WorkspaceResponse], str] = Depends(get_current_user_context),

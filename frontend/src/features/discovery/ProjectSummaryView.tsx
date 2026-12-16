@@ -71,11 +71,11 @@ const SECTION_TAG_LABELS: Record<BriefSection['status_tag'], { label: string; st
   },
   to_be_clarified: {
     label: 'To Be Clarified',
-    style: 'bg-[#FFF2E2] text-[#C87922]',
+    style: 'bg-[#FFF2E2] text-[#9A4D00]',
   },
   to_be_confirmed: {
     label: 'To Be Confirmed',
-    style: 'bg-[#FCEBF3] text-[#C24D81]',
+    style: 'bg-[#FCEBF3] text-[#9D2F61]',
   },
   mixed: {
     label: 'Mixed',
@@ -231,7 +231,7 @@ export function ProjectSummaryView({
                       <button
                         type="button"
                         onClick={() => setEditingMeta(true)}
-                        className="inline-flex items-center gap-1 rounded-full bg-white/75 px-2.5 py-0.5 text-xs font-medium text-[#73798C] hover:bg-white hover:text-[#4F6BED]"
+                        className="inline-flex items-center gap-1 rounded-full bg-white/75 px-2.5 py-0.5 text-xs font-medium text-[#475569] hover:bg-white hover:text-[#4F6BED]"
                       >
                         <Edit3 className="h-3 w-3" aria-hidden="true" />
                         Edit details
@@ -240,7 +240,7 @@ export function ProjectSummaryView({
                     <h2 className="mt-1.5 font-display text-xl font-bold text-[#20243A]">
                       {projectName || `${archetypeLabel} Specification`}
                     </h2>
-                    <p className="mt-1 text-xs leading-relaxed text-[#73798C]">
+                    <p className="mt-1 text-xs leading-relaxed text-[#475569]">
                       {projectDescription ||
                         analysis?.discovery?.client_objective ||
                         analysis?.request_text ||
@@ -312,7 +312,7 @@ export function ProjectSummaryView({
               <p className="mt-1 font-display text-lg font-bold text-[#20243A]">
                 {scopeEstimation.selected_count} features
               </p>
-              <p className="text-[11px] text-[#73798C]">
+              <p className="text-[11px] text-[#475569]">
                 {scopeEstimation.mandatory_features.length} required ·{' '}
                 {scopeEstimation.recommended_features.length} recommended
               </p>
@@ -324,23 +324,23 @@ export function ProjectSummaryView({
               <p className="mt-1 font-display text-lg font-bold text-[#20243A]">
                 {scopeEstimation.complexity_tier}
               </p>
-              <p className="text-[11px] text-[#73798C]">{scopeEstimation.estimated_days_range}</p>
+              <p className="text-[11px] text-[#475569]">{scopeEstimation.estimated_days_range}</p>
             </div>
             <div className="rounded-xl border border-[#E99A42]/25 bg-[#FFF2E2]/70 p-3.5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#C87922]">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#9A4D00]">
                 Estimated Timeline
               </p>
               <p className="mt-1 font-display text-lg font-bold text-[#20243A]">
                 {scopeEstimation.estimated_timeline}
               </p>
-              <p className="text-[11px] text-[#73798C]">Indicative schedule</p>
+              <p className="text-[11px] text-[#475569]">Indicative schedule</p>
             </div>
             <div className="rounded-xl border border-[#399B70]/25 bg-[#E7F6ED]/75 p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#399B70]">
                   Indicative Budget
                 </p>
-                <label className="flex items-center gap-1 text-[11px] font-semibold text-[#73798C]">
+                <label className="flex items-center gap-1 text-[11px] font-semibold text-[#475569]">
                   <span>$/d:</span>
                   <input
                     type="number"
@@ -377,7 +377,7 @@ export function ProjectSummaryView({
             <h3 className="font-display text-base font-bold text-[#20243A]">
               Selected Features ({selectedFeatureIds.length + customFeatures.length})
             </h3>
-            <p className="text-xs text-[#73798C]">
+            <p className="text-xs text-[#475569]">
               Color-coded capabilities included in this client specification.
             </p>
           </div>
@@ -391,7 +391,7 @@ export function ProjectSummaryView({
         </div>
 
         {selectedFeatureIds.length === 0 && customFeatures.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-[#EAECF2] bg-[#F6F7FB] px-5 py-6 text-center text-xs text-[#73798C]">
+          <p className="rounded-xl border border-dashed border-[#EAECF2] bg-[#F6F7FB] px-5 py-6 text-center text-xs text-[#475569]">
             No features selected yet. Open Feature Library to pick capabilities.
           </p>
         ) : (
@@ -417,7 +417,7 @@ export function ProjectSummaryView({
                       <p className="truncate text-xs font-bold text-[#20243A]">
                         {f?.name || fid}
                       </p>
-                      <p className="mt-0.5 text-[11px] font-medium text-[#73798C]">
+                      <p className="mt-0.5 text-[11px] font-medium text-[#475569]">
                         {sidebarCat} · {f ? `~${f.effort_days}d` : 'Standard'}
                       </p>
                     </div>
@@ -426,7 +426,7 @@ export function ProjectSummaryView({
                     type="button"
                     onClick={() => onToggleFeature(fid)}
                     aria-label={`Remove ${f?.name || fid}`}
-                    className="rounded-lg bg-white/80 p-1 text-[#73798C] hover:bg-[#FCEBF3] hover:text-[#C24D81]"
+                    className="rounded-lg bg-white/80 p-1 text-[#475569] hover:bg-[#FCEBF3] hover:text-[#9D2F61]"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -467,14 +467,14 @@ export function ProjectSummaryView({
               <button
                 type="button"
                 onClick={onAnswerMissingQuestion}
-                className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#C87922] shadow-sm hover:bg-[#E99A42] hover:text-white"
+                className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#9A4D00] shadow-sm hover:bg-[#E99A42] hover:text-white"
               >
                 Clarify in Questions
               </button>
             )}
           </div>
           {missingFindings.length === 0 ? (
-            <p className="text-xs text-[#73798C]">No missing checklist decisions detected.</p>
+            <p className="text-xs text-[#475569]">No missing checklist decisions detected.</p>
           ) : (
             <div className="space-y-2">
               {missingFindings.map((f) => {
@@ -492,7 +492,7 @@ export function ProjectSummaryView({
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                           answered
                             ? 'bg-[#E7F6ED] text-[#399B70]'
-                            : 'bg-[#FCEBF3] text-[#C24D81]'
+                            : 'bg-[#FCEBF3] text-[#9D2F61]'
                         }`}
                       >
                         {answered ? 'Clarified' : 'Pending'}
@@ -512,7 +512,7 @@ export function ProjectSummaryView({
             </h3>
           </div>
           {recommendations.length === 0 ? (
-            <p className="text-xs text-[#73798C]">
+            <p className="text-xs text-[#475569]">
               All immediate next-level recommendations have been addressed.
             </p>
           ) : (
@@ -524,7 +524,7 @@ export function ProjectSummaryView({
                 >
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-[#20243A]">{rec.feature_name}</p>
-                    <p className="truncate text-[11px] text-[#73798C]">
+                    <p className="truncate text-[11px] text-[#475569]">
                       {rec.source_feature_name} · {rec.reason}
                     </p>
                   </div>
@@ -553,7 +553,7 @@ export function ProjectSummaryView({
             <TechBlock title="Suggested Tech Stack" items={scopeEstimation.suggested_tech_stack} tone="bg-[#EAF0FF]/55 border-[#4F6BED]/20" titleClr="text-[#4F6BED]" />
             <TechBlock title="Frontend Requirements" items={scopeEstimation.frontend_requirements} tone="bg-[#F1EBFF]/55 border-[#8064D8]/20" titleClr="text-[#8064D8]" />
             <TechBlock title="Backend & Database" items={[...scopeEstimation.backend_requirements, ...scopeEstimation.database_requirements]} tone="bg-[#E4F7F3]/55 border-[#159D91]/20" titleClr="text-[#159D91]" />
-            <TechBlock title="API Endpoints" items={scopeEstimation.api_requirements} tone="bg-[#FFF2E2]/55 border-[#E99A42]/20" titleClr="text-[#C87922]" />
+            <TechBlock title="API Endpoints" items={scopeEstimation.api_requirements} tone="bg-[#FFF2E2]/55 border-[#E99A42]/20" titleClr="text-[#9A4D00]" />
             <TechBlock
               title="Third-Party Integrations"
               items={
@@ -562,7 +562,7 @@ export function ProjectSummaryView({
                   : ['None required unless selected']
               }
               tone="bg-[#FCEBF3]/55 border-[#D96B9B]/20"
-              titleClr="text-[#C24D81]"
+              titleClr="text-[#9D2F61]"
             />
             <TechBlock
               title="Security Requirements"
@@ -586,7 +586,7 @@ export function ProjectSummaryView({
               <h3 className="font-display text-base font-bold text-[#20243A]">
                 Client Final Requirement Report (19 Sections)
               </h3>
-              <p className="text-xs text-[#73798C]">
+              <p className="text-xs text-[#475569]">
                 Editable specification combining confirmed quotes, selected features, clarifications, and technical architecture.
               </p>
             </div>
@@ -608,7 +608,7 @@ export function ProjectSummaryView({
         </div>
 
         {reportError && (
-          <p className="mt-3 rounded-xl border border-[#D96B9B]/35 bg-[#FCEBF3] px-3 py-2 text-xs text-[#C24D81]">
+          <p className="mt-3 rounded-xl border border-[#D96B9B]/35 bg-[#FCEBF3] px-3 py-2 text-xs text-[#9D2F61]">
             {reportError}
           </p>
         )}
@@ -616,7 +616,7 @@ export function ProjectSummaryView({
         {report ? (
           <div className="mt-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E99A42]/30 bg-[#FFF2E2]/70 px-3.5 py-2.5 text-xs">
-              <span className="font-bold text-[#C87922]">{report.banner}</span>
+              <span className="font-bold text-[#9A4D00]">{report.banner}</span>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
@@ -686,7 +686,7 @@ export function ProjectSummaryView({
                             }
                           }}
                           aria-label={`Edit section ${sec.title}`}
-                          className="rounded-lg bg-white p-1 text-[#73798C] shadow-sm hover:text-[#4F6BED]"
+                          className="rounded-lg bg-white p-1 text-[#475569] shadow-sm hover:text-[#4F6BED]"
                         >
                           <Edit3 className="h-3 w-3" aria-hidden="true" />
                         </button>
@@ -712,7 +712,7 @@ export function ProjectSummaryView({
                           <button
                             type="button"
                             onClick={() => setEditingKey(null)}
-                            className="rounded-lg border border-[#EAECF2] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#73798C]"
+                            className="rounded-lg border border-[#EAECF2] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#475569]"
                           >
                             Cancel
                           </button>
@@ -734,7 +734,7 @@ export function ProjectSummaryView({
                       </div>
                     ) : (
                       <div className="mt-2 text-xs text-[#20243A]">
-                        {sec.summary && <p className="mb-1 text-[#73798C]">{sec.summary}</p>}
+                        {sec.summary && <p className="mb-1 text-[#475569]">{sec.summary}</p>}
                         <ul className="list-disc space-y-1 pl-4">
                           {sec.items.map((item, i) => (
                             <li key={`${sec.key}-${i}`}>{item}</li>
@@ -748,7 +748,7 @@ export function ProjectSummaryView({
             </div>
           </div>
         ) : (
-          <p className="mt-3 text-xs text-[#73798C]">
+          <p className="mt-3 text-xs text-[#475569]">
             Click <strong>Generate Report</strong> above to assemble all 19 sections into an interactive, PDF-exportable client specification.
           </p>
         )}

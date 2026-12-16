@@ -36,7 +36,7 @@ export function MyProjectsView({
           <h2 className="font-display text-base font-bold text-[#20243A]">
             Saved Browser Projects
           </h2>
-          <p className="mt-0.5 text-xs text-[#73798C]">
+          <p className="mt-0.5 text-xs text-[#475569]">
             Snapshots stored locally inside your browser. Zero client messages are stored on servers.
           </p>
         </div>
@@ -44,7 +44,7 @@ export function MyProjectsView({
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative">
             <Search
-              className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#73798C]"
+              className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#475569]"
               aria-hidden="true"
             />
             <input
@@ -53,7 +53,7 @@ export function MyProjectsView({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search projects..."
               aria-label="Search saved projects"
-              className="rounded-xl border border-[#EAECF2] bg-white py-2 pl-8 pr-3 text-xs text-[#20243A] placeholder:text-[#73798C] focus:border-[#4F6BED] focus:outline-none"
+              className="rounded-xl border border-[#EAECF2] bg-white py-2 pl-8 pr-3 text-xs text-[#20243A] placeholder:text-[#475569] focus:border-[#4F6BED] focus:outline-none"
             />
           </div>
 
@@ -76,7 +76,7 @@ export function MyProjectsView({
           <p className="mt-3 font-display text-sm font-bold text-[#20243A]">
             {savedProjects.length === 0 ? 'No saved projects yet' : 'No matching projects found'}
           </p>
-          <p className="mx-auto mt-1 max-w-md text-xs text-[#73798C]">
+          <p className="mx-auto mt-1 max-w-md text-xs text-[#475569]">
             {savedProjects.length === 0
               ? 'Run an analysis or pick features in Feature Library, then save your project from Project Summary.'
               : 'Clear your search query to view all saved projects.'}
@@ -104,7 +104,7 @@ export function MyProjectsView({
                         <h3 className="truncate font-display text-sm font-bold text-[#20243A]">
                           {proj.name}
                         </h3>
-                        <p className="truncate text-[11px] font-medium text-[#73798C]">
+                        <p className="truncate text-[11px] font-medium text-[#475569]">
                           {proj.archetypeLabel}
                         </p>
                       </div>
@@ -114,7 +114,7 @@ export function MyProjectsView({
                     </span>
                   </div>
 
-                  <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-[#73798C]">
+                  <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-[#475569]">
                     &ldquo;{proj.requestText || proj.projectDescription}&rdquo;
                   </p>
 
@@ -122,10 +122,10 @@ export function MyProjectsView({
                     <span className="rounded-full bg-[#E7F6ED] px-2 py-0.5 text-[#399B70]">
                       {proj.confirmedCount} Confirmed
                     </span>
-                    <span className="rounded-full bg-[#FFF2E2] px-2 py-0.5 text-[#C87922]">
+                    <span className="rounded-full bg-[#FFF2E2] px-2 py-0.5 text-[#9A4D00]">
                       {proj.unclearCount} Unclear
                     </span>
-                    <span className="rounded-full bg-[#FCEBF3] px-2 py-0.5 text-[#C24D81]">
+                    <span className="rounded-full bg-[#FCEBF3] px-2 py-0.5 text-[#9D2F61]">
                       {proj.missingCount} Missing
                     </span>
                     <span className="rounded-full bg-[#F1EBFF] px-2 py-0.5 text-[#8064D8]">
@@ -146,7 +146,7 @@ export function MyProjectsView({
                     type="button"
                     onClick={() => onDeleteProject(proj.id)}
                     aria-label={`Delete project ${proj.name}`}
-                    className="rounded-lg p-1.5 text-[#73798C] transition hover:bg-[#FCEBF3] hover:text-[#C24D81]"
+                    className="rounded-lg p-1.5 text-[#475569] transition hover:bg-[#FCEBF3] hover:text-[#9D2F61]"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>

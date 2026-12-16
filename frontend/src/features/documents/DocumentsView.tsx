@@ -182,7 +182,7 @@ export function DocumentsView({
               value={projectDescription}
               onChange={(e) => onChangeProjectDescription(e.target.value)}
               placeholder="Add project description..."
-              className="w-full max-w-2xl rounded-lg border border-transparent bg-transparent text-xs text-[#64748B] hover:border-[#E5E7EB] focus:border-[#6D4AFF] focus:bg-[#F8F8FB] focus:px-2 focus:py-1 focus:outline-none"
+              className="w-full max-w-2xl rounded-lg border border-transparent bg-transparent text-xs text-[#475569] hover:border-[#E5E7EB] focus:border-[#6D4AFF] focus:bg-[#F8F8FB] focus:px-2 focus:py-1 focus:outline-none"
             />
           </div>
 
@@ -256,7 +256,7 @@ export function DocumentsView({
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   activeDocTab === id && !selectedSavedDocId
                     ? 'bg-[#6D4AFF] text-white'
-                    : 'bg-[#F8F8FB] text-[#64748B] hover:text-[#181826]'
+                    : 'bg-[#F8F8FB] text-[#475569] hover:text-[#181826]'
                 }`}
               >
                 {label}
@@ -305,11 +305,11 @@ export function DocumentsView({
         {/* Left Sidebar: Saved Documents + Version History */}
         <aside className="space-y-4 lg:col-span-4">
           <section className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
-            <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[#64748B]">
+            <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[#475569]">
               Saved Documents ({documents.length})
             </h3>
             {documents.length === 0 ? (
-              <p className="mt-2.5 text-xs text-[#64748B]">
+              <p className="mt-2.5 text-xs text-[#475569]">
                 Analyse a request or generate a report to create structured brief documents.
               </p>
             ) : (
@@ -333,7 +333,7 @@ export function DocumentsView({
                             v{doc.version}.0
                           </span>
                         </div>
-                        <p className="mt-1 flex items-center gap-1 text-[10px] text-[#64748B]">
+                        <p className="mt-1 flex items-center gap-1 text-[10px] text-[#475569]">
                           <Clock className="h-3 w-3" aria-hidden="true" />
                           Updated {new Date(doc.updatedAt).toLocaleString()}
                         </p>
@@ -347,7 +347,7 @@ export function DocumentsView({
 
           {activeProjectVersions.length > 0 && (
             <section className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
-              <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[#64748B]">
+              <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[#475569]">
                 Cloud Version History ({activeProjectVersions.length})
               </h3>
               <ul className="mt-3 space-y-2 text-xs">
@@ -359,8 +359,8 @@ export function DocumentsView({
                         v{ver.version_number}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-[#64748B]">{ver.summary}</p>
-                    <p className="mt-0.5 text-[10px] text-[#94A3B8]">
+                    <p className="mt-0.5 text-[11px] text-[#475569]">{ver.summary}</p>
+                    <p className="mt-0.5 text-[10px] text-[#475569]">
                       {new Date(ver.created_at).toLocaleString()}
                     </p>
                   </li>
@@ -383,11 +383,11 @@ export function DocumentsView({
                       <h3 className="font-display text-base font-bold text-[#181826]">
                         Scope Estimation &amp; Technical Requirements
                       </h3>
-                      <p className="text-xs text-[#64748B]">
+                      <p className="text-xs text-[#475569]">
                         Selected Features ({selectedFeatureIds.length + customFeatures.length}) · Indicative schedule and planning estimates
                       </p>
                     </div>
-                    <label className="flex items-center gap-1.5 text-xs text-[#64748B]">
+                    <label className="flex items-center gap-1.5 text-xs text-[#475569]">
                       <span>Day Rate ($/d):</span>
                       <input
                         type="number"
@@ -407,20 +407,20 @@ export function DocumentsView({
 
                   <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-4 text-xs">
                     <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-3">
-                      <p className="text-[10px] font-bold uppercase text-[#64748B]">Selected Scope</p>
+                      <p className="text-[10px] font-bold uppercase text-[#475569]">Selected Scope</p>
                       <p className="mt-1 font-display text-base font-bold text-[#181826]">
                         Selected Features ({selectedFeatureIds.length + customFeatures.length})
                       </p>
                     </div>
                     <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-3">
-                      <p className="text-[10px] font-bold uppercase text-[#64748B]">Complexity</p>
+                      <p className="text-[10px] font-bold uppercase text-[#475569]">Complexity</p>
                       <p className="mt-1 font-display text-base font-bold text-[#181826]">
                         {scopeEstimation.complexity_tier}
                       </p>
-                      <p className="text-[11px] text-[#64748B]">{scopeEstimation.estimated_days_range}</p>
+                      <p className="text-[11px] text-[#475569]">{scopeEstimation.estimated_days_range}</p>
                     </div>
                     <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-3">
-                      <p className="text-[10px] font-bold uppercase text-[#64748B]">Timeline</p>
+                      <p className="text-[10px] font-bold uppercase text-[#475569]">Timeline</p>
                       <p className="mt-1 font-display text-base font-bold text-[#181826]">
                         {scopeEstimation.estimated_timeline}
                       </p>
@@ -448,7 +448,7 @@ export function DocumentsView({
                         {customFeatures.map((cf) => (
                           <li
                             key={cf.id}
-                            className="rounded-md border border-[#DDD6FE] bg-[#F3F0FF] px-2 py-0.5 text-[11px] font-semibold text-[#6D4AFF]"
+                            className="rounded-md border border-[#DDD6FE] bg-[#F3F0FF] px-2 py-0.5 text-[11px] font-semibold text-[#4E31D4]"
                           >
                             {cf.name} (Custom)
                           </li>
@@ -461,7 +461,7 @@ export function DocumentsView({
                       <p className="mt-2 text-[#475569]">
                         {scopeEstimation.suggested_tech_stack.join(' · ')}
                       </p>
-                      <p className="mt-1 font-mono text-[11px] text-[#64748B]">
+                      <p className="mt-1 font-mono text-[11px] text-[#475569]">
                         {scopeEstimation.api_requirements.slice(0, 4).join(', ')}
                       </p>
                     </div>
@@ -476,7 +476,7 @@ export function DocumentsView({
                   <h3 className="font-display text-lg font-bold text-[#181826]">
                     {selectedSavedDoc ? selectedSavedDoc.title : `${activeBrief.project_type_label} Specification`}
                   </h3>
-                  <p className="mt-0.5 text-xs text-[#64748B]">
+                  <p className="mt-0.5 text-xs text-[#475569]">
                     Verified facts remain separated from unresolved client questions.
                   </p>
                 </div>
@@ -517,7 +517,7 @@ export function DocumentsView({
                                   setEditItemsText(sec.items.join('\n'));
                                 }
                               }}
-                              className="rounded bg-white p-1 text-[#64748B] shadow-sm hover:text-[#6D4AFF]"
+                              className="rounded bg-white p-1 text-[#475569] shadow-sm hover:text-[#6D4AFF]"
                             >
                               <Edit3 className="h-3 w-3" aria-hidden="true" />
                             </button>
@@ -537,7 +537,7 @@ export function DocumentsView({
                             <button
                               type="button"
                               onClick={() => setEditingKey(null)}
-                              className="rounded border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#64748B]"
+                              className="rounded border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#475569]"
                             >
                               Cancel
                             </button>
@@ -579,7 +579,7 @@ export function DocumentsView({
               <h3 className="mt-3 font-display text-sm font-bold text-[#181826]">
                 No Document Generated Yet
               </h3>
-              <p className="mx-auto mt-1 max-w-md text-xs text-[#64748B]">
+              <p className="mx-auto mt-1 max-w-md text-xs text-[#475569]">
                 Run a requirement analysis first to preview, edit, version, and export structured client briefs and 19-section PDFs.
               </p>
             </div>

@@ -98,7 +98,7 @@ export function DashboardView({
             <h2 className="font-display text-2xl font-bold tracking-tight text-[#181826]">
               Turn unclear client requests into structured project briefs.
             </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#64748B] sm:text-sm">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#475569] sm:text-sm">
               Extract verified requirements with character-offset evidence, map dependencies interactively, clarify open client decisions, and export confirmed briefs.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2.5">
@@ -142,7 +142,7 @@ export function DashboardView({
               <span className="block font-display text-2xl font-bold text-[#6D4AFF]">
                 {dashboardStats.readinessScore}%
               </span>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
                 Readiness
               </span>
             </div>
@@ -151,7 +151,7 @@ export function DashboardView({
               <p className="font-semibold text-[#181826]">
                 {analysis ? projectName || archetypeLabel : workspaceName}
               </p>
-              <p className="mt-0.5 text-[#64748B]">
+              <p className="mt-0.5 text-[#475569]">
                 {analysis
                   ? `${selectedFeaturesCount} feature(s) · ${analysis.counts.total_findings} nodes`
                   : `${savedProjects.length} saved project(s)`}
@@ -164,49 +164,49 @@ export function DashboardView({
       {/* Real Enterprise Metrics Row (Zero Fake Stats) */}
       <section aria-label="Workspace metrics" className="grid grid-cols-2 gap-3.5 lg:grid-cols-5">
         <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs text-[#64748B]">
+          <div className="flex items-center justify-between text-xs text-[#475569]">
             <span>Total Projects</span>
             <FolderOpen className="h-4 w-4 text-[#6D4AFF]" aria-hidden="true" />
           </div>
           <p className="mt-2 font-display text-2xl font-bold text-[#181826]">
             {dashboardStats.totalProjects}
           </p>
-          <p className="mt-0.5 text-[11px] text-[#64748B]">
+          <p className="mt-0.5 text-[11px] text-[#475569]">
             {isAuthenticated ? 'Cloud workspace' : 'Browser session'}
           </p>
         </div>
 
         <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs text-[#64748B]">
+          <div className="flex items-center justify-between text-xs text-[#475569]">
             <span>Completed Briefs</span>
             <FileCheck2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
           </div>
           <p className="mt-2 font-display text-2xl font-bold text-[#181826]">
             {dashboardStats.completedBriefs}
           </p>
-          <p className="mt-0.5 text-[11px] text-[#64748B]">Generated &amp; verified</p>
+          <p className="mt-0.5 text-[11px] text-[#475569]">Generated &amp; verified</p>
         </div>
 
         <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs text-[#64748B]">
+          <div className="flex items-center justify-between text-xs text-[#475569]">
             <span>Pending Requirements</span>
             <Activity className="h-4 w-4 text-amber-600" aria-hidden="true" />
           </div>
           <p className="mt-2 font-display text-2xl font-bold text-[#181826]">
             {dashboardStats.pendingRequirements}
           </p>
-          <p className="mt-0.5 text-[11px] text-[#64748B]">Unclear + missing items</p>
+          <p className="mt-0.5 text-[11px] text-[#475569]">Unclear + missing items</p>
         </div>
 
         <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs text-[#64748B]">
+          <div className="flex items-center justify-between text-xs text-[#475569]">
             <span>Unresolved Questions</span>
             <HelpCircle className="h-4 w-4 text-rose-600" aria-hidden="true" />
           </div>
           <p className="mt-2 font-display text-2xl font-bold text-[#181826]">
             {dashboardStats.unresolvedQuestions}
           </p>
-          <p className="mt-0.5 text-[11px] text-[#64748B]">Awaiting client decision</p>
+          <p className="mt-0.5 text-[11px] text-[#475569]">Awaiting client decision</p>
         </div>
 
         <div className="col-span-2 rounded-xl border border-[#DDD6FE] bg-[#F3F0FF]/55 p-4 shadow-card lg:col-span-1">
@@ -217,7 +217,7 @@ export function DashboardView({
           <p className="mt-2 font-display text-2xl font-bold text-[#181826]">
             {dashboardStats.readinessScore}%
           </p>
-          <p className="mt-0.5 text-[11px] text-[#64748B]">Estimated clarity index</p>
+          <p className="mt-0.5 text-[11px] text-[#475569]">Estimated clarity index</p>
         </div>
       </section>
 
@@ -237,7 +237,7 @@ export function DashboardView({
                   Active Project Clarification: {clarificationStats.completedCount}/
                   {clarificationStats.completionTotal} Completed
                 </strong>{' '}
-                <span className="text-[#64748B]">
+                <span className="text-[#475569]">
                   ({analysis.counts.confirmed} confirmed · {analysis.counts.unclear} unclear ·{' '}
                   {analysis.counts.missing} missing)
                 </span>
@@ -268,7 +268,7 @@ export function DashboardView({
               <h3 className="font-display text-sm font-bold text-[#181826]">
                 Launch a Sample Client Request
               </h3>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#475569]">
                 Run any sample prompt through the live verification pipeline to explore the interactive Requirement Graph, Traceability Matrix, and Document Center.
               </p>
             </div>
@@ -316,7 +316,7 @@ export function DashboardView({
           </div>
 
           {savedProjects.length === 0 && documents.length === 0 ? (
-            <p className="py-8 text-center text-xs text-[#64748B]">
+            <p className="py-8 text-center text-xs text-[#475569]">
               No briefs saved yet. Run an analysis and save your project from Documents or Project History.
             </p>
           ) : (
@@ -328,7 +328,7 @@ export function DashboardView({
                 >
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-[#181826]">{doc.title}</p>
-                    <p className="text-[11px] text-[#64748B]">
+                    <p className="text-[11px] text-[#475569]">
                       v{doc.version}.0 · {new Date(doc.updatedAt).toLocaleString()}
                     </p>
                   </div>
@@ -348,7 +348,7 @@ export function DashboardView({
                 >
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-[#181826]">{proj.name}</p>
-                    <p className="text-[11px] text-[#64748B]">
+                    <p className="text-[11px] text-[#475569]">
                       {proj.archetypeLabel} · {proj.completenessPercent}% complete
                     </p>
                   </div>
@@ -370,11 +370,11 @@ export function DashboardView({
             <h3 className="font-display text-sm font-bold text-[#181826]">
               Recent Project Activity
             </h3>
-            <span className="text-[11px] font-mono text-[#64748B]">Live log</span>
+            <span className="text-[11px] font-mono text-[#475569]">Live log</span>
           </div>
 
           {activityLog.length === 0 ? (
-            <p className="py-8 text-center text-xs text-[#64748B]">
+            <p className="py-8 text-center text-xs text-[#475569]">
               Analysis events, requirement edits, clarification answers, and exports will log here automatically.
             </p>
           ) : (
@@ -386,9 +386,9 @@ export function DashboardView({
                 >
                   <div className="min-w-0">
                     <p className="font-semibold text-[#181826]">{act.action}</p>
-                    <p className="truncate text-[11px] text-[#64748B]">{act.detail}</p>
+                    <p className="truncate text-[11px] text-[#475569]">{act.detail}</p>
                   </div>
-                  <span className="shrink-0 font-mono text-[10px] text-[#94A3B8]">
+                  <span className="shrink-0 font-mono text-[10px] text-[#475569]">
                     {new Date(act.timestamp).toLocaleTimeString([], {
                       hour: '2-digit',
                       minute: '2-digit',

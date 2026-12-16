@@ -1,12 +1,51 @@
 from abc import ABC, abstractmethod
+import asyncio
 import json
 import re
+import threading
 from typing import Any, Dict, Optional
+from weakref import WeakKeyDictionary
 
 import httpx
 
 from app.config.settings import Settings
 from app.schemas.analysis import ProjectTypeHint, RuleScanSummary
+
+
+_DEFAULT_ASYNC_CLIENT_CLS = httpx.AsyncClient
+_POOL_LOCK = threading.Lock()
+_LOOP_CLIENTS: "WeakKeyDictionary[asyncio.AbstractEventLoop, tuple[float, httpx.AsyncClient]]" = WeakKeyDictionary()
+
+
+async def _post_json_pooled(
+    url: str,
+    *,
+    payload: Dict[str, Any],
+    headers: Dict[str, str],
+    timeout_seconds: float,
+) -> httpx.Response:
+    """
+    Post JSON reusing a loop-bound pooled httpx.AsyncClient for connection keep-alive,
+    while honoring test monkeypatching when httpx.AsyncClient has been replaced.
+    """
+    timeout_cfg = httpx.Timeout(timeout_seconds, connect=min(5.0, timeout_seconds))
+    if httpx.AsyncClient is not _DEFAULT_ASYNC_CLIENT_CLS:
+        async with httpx.AsyncClient(timeout=timeout_cfg) as client:
+            return await client.post(url, json=payload, headers=headers)
+
+    loop = asyncio.get_running_loop()
+    client: Optional[httpx.AsyncClient] = None
+    with _POOL_LOCK:
+        cached = _LOOP_CLIENTS.get(loop)
+        if cached and cached[0] == timeout_seconds and not cached[1].is_closed:
+            client = cached[1]
+        else:
+            client = httpx.AsyncClient(
+                timeout=timeout_cfg,
+                limits=httpx.Limits(max_connections=20, max_keepalive_connections=10),
+            )
+            _LOOP_CLIENTS[loop] = (timeout_seconds, client)
+    return await client.post(url, json=payload, headers=headers)
 
 
 class AIProviderError(Exception):
@@ -104,6 +143,10 @@ class LLMProvider(ABC):
     ) -> str:
         """Send minimum request text and return raw JSON text."""
 
+    async def complete_json(self, system_prompt: str, user_prompt: str) -> str:
+        """Generic JSON completion helper for secondary AI tasks (questions, scope impact)."""
+        raise AIProviderError("not_supported", "This provider adapter does not support general JSON completions.")
+
 
 class GeminiProvider(LLMProvider):
     provider_name = "gemini"
@@ -114,16 +157,7 @@ class GeminiProvider(LLMProvider):
         self.timeout_seconds = timeout_seconds
         self.base_url = (base_url or "https://generativelanguage.googleapis.com/v1beta").rstrip("/")
 
-    async def extract_raw_json(
-        self,
-        canonical_text: str,
-        project_type_hint: ProjectTypeHint,
-        rule_scan: RuleScanSummary,
-        retry_error: Optional[str] = None,
-    ) -> str:
-        system_prompt, user_prompt = build_extraction_prompts(
-            canonical_text, project_type_hint, rule_scan, retry_error
-        )
+    async def complete_json(self, system_prompt: str, user_prompt: str) -> str:
         url = f"{self.base_url}/models/{self.model}:generateContent"
         payload: Dict[str, Any] = {
             "system_instruction": {"parts": [{"text": system_prompt}]},
@@ -138,8 +172,9 @@ class GeminiProvider(LLMProvider):
             "x-goog-api-key": self.api_key,
         }
         try:
-            async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
-                resp = await client.post(url, json=payload, headers=headers)
+            resp = await _post_json_pooled(
+                url, payload=payload, headers=headers, timeout_seconds=self.timeout_seconds
+            )
         except httpx.TimeoutException as exc:
             raise AIProviderError("timeout", "AI provider request timed out.") from exc
         except httpx.HTTPError as exc:
@@ -159,6 +194,18 @@ class GeminiProvider(LLMProvider):
         except (KeyError, IndexError, TypeError, ValueError) as exc:
             raise AIProviderError("malformed_response", "Unexpected response structure from AI provider.") from exc
 
+    async def extract_raw_json(
+        self,
+        canonical_text: str,
+        project_type_hint: ProjectTypeHint,
+        rule_scan: RuleScanSummary,
+        retry_error: Optional[str] = None,
+    ) -> str:
+        system_prompt, user_prompt = build_extraction_prompts(
+            canonical_text, project_type_hint, rule_scan, retry_error
+        )
+        return await self.complete_json(system_prompt, user_prompt)
+
 
 class OpenAICompatibleProvider(LLMProvider):
     def __init__(
@@ -175,16 +222,7 @@ class OpenAICompatibleProvider(LLMProvider):
         self.timeout_seconds = timeout_seconds
         self.base_url = (base_url or "https://api.openai.com/v1").rstrip("/")
 
-    async def extract_raw_json(
-        self,
-        canonical_text: str,
-        project_type_hint: ProjectTypeHint,
-        rule_scan: RuleScanSummary,
-        retry_error: Optional[str] = None,
-    ) -> str:
-        system_prompt, user_prompt = build_extraction_prompts(
-            canonical_text, project_type_hint, rule_scan, retry_error
-        )
+    async def complete_json(self, system_prompt: str, user_prompt: str) -> str:
         url = f"{self.base_url}/chat/completions"
         payload: Dict[str, Any] = {
             "model": self.model,
@@ -200,8 +238,9 @@ class OpenAICompatibleProvider(LLMProvider):
             "Authorization": f"Bearer {self.api_key}",
         }
         try:
-            async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
-                resp = await client.post(url, json=payload, headers=headers)
+            resp = await _post_json_pooled(
+                url, payload=payload, headers=headers, timeout_seconds=self.timeout_seconds
+            )
         except httpx.TimeoutException as exc:
             raise AIProviderError("timeout", "AI provider request timed out.") from exc
         except httpx.HTTPError as exc:
@@ -220,6 +259,18 @@ class OpenAICompatibleProvider(LLMProvider):
             return strip_markdown_json_fences(text)
         except (KeyError, IndexError, TypeError, ValueError) as exc:
             raise AIProviderError("malformed_response", "Unexpected response structure from AI provider.") from exc
+
+    async def extract_raw_json(
+        self,
+        canonical_text: str,
+        project_type_hint: ProjectTypeHint,
+        rule_scan: RuleScanSummary,
+        retry_error: Optional[str] = None,
+    ) -> str:
+        system_prompt, user_prompt = build_extraction_prompts(
+            canonical_text, project_type_hint, rule_scan, retry_error
+        )
+        return await self.complete_json(system_prompt, user_prompt)
 
 
 def create_llm_provider(settings: Settings) -> Optional[LLMProvider]:

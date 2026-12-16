@@ -86,7 +86,7 @@ export function WorkspacesView({
                 <h2 className="font-display text-base font-bold text-[#181826]">
                   Guest Local Workspace (Active)
                 </h2>
-                <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
+                <p className="mt-1 text-xs leading-relaxed text-[#475569]">
                   You currently have <strong className="text-[#181826]">{guestProjectsCount}</strong> browser-local project snapshot(s). Guest projects stay strictly inside this browser and can be lost if browser storage is cleared. Sign in optionally for multi-workspace cloud organization and cross-device sync.
                 </p>
               </div>
@@ -122,7 +122,7 @@ export function WorkspacesView({
                 <h2 className="font-display text-base font-bold text-[#181826]">
                   Cloud Workspaces
                 </h2>
-                <p className="mt-0.5 text-xs text-[#64748B]">
+                <p className="mt-0.5 text-xs text-[#475569]">
                   Organize client briefs, version history, and requirement graphs across workspaces.
                 </p>
               </div>
@@ -133,7 +133,7 @@ export function WorkspacesView({
                 type="button"
                 onClick={() => void handleMigrate()}
                 disabled={migrating}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDD6FE] bg-[#F3F0FF] px-3.5 py-2 text-xs font-semibold text-[#6D4AFF] hover:bg-[#6D4AFF] hover:text-white disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDD6FE] bg-[#F3F0FF] px-3.5 py-2 text-xs font-semibold text-[#4E31D4] hover:bg-[#6D4AFF] hover:text-white disabled:opacity-50"
               >
                 <UploadCloud className="h-3.5 w-3.5" aria-hidden="true" />
                 {migrating
@@ -170,7 +170,7 @@ export function WorkspacesView({
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 text-xs text-[#64748B]">
+                    <p className="mt-1 text-xs text-[#475569]">
                       {ws.description || 'Enterprise requirement workspace'}
                     </p>
                   </div>
@@ -232,8 +232,8 @@ export function WorkspacesView({
         </div>
 
         {savedProjects.length === 0 ? (
-          <div className="py-10 text-center text-xs text-[#64748B]">
-            <FolderOpen className="mx-auto h-7 w-7 text-[#94A3B8]" aria-hidden="true" />
+          <div className="py-10 text-center text-xs text-[#475569]">
+            <FolderOpen className="mx-auto h-7 w-7 text-[#475569]" aria-hidden="true" />
             <p className="mt-2 font-semibold text-[#181826]">No projects in this workspace yet</p>
             <p className="mt-0.5">Run an analysis and save your brief to organize it here.</p>
           </div>
@@ -246,7 +246,7 @@ export function WorkspacesView({
               >
                 <div className="min-w-0">
                   <p className="truncate text-xs font-bold text-[#181826]">{proj.name}</p>
-                  <p className="mt-0.5 text-[11px] text-[#64748B]">
+                  <p className="mt-0.5 text-[11px] text-[#475569]">
                     {proj.archetypeLabel} · {proj.completenessPercent}% complete
                   </p>
                 </div>

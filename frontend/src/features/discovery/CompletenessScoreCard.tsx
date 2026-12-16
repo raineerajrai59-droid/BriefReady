@@ -38,13 +38,13 @@ const DOMAIN_ACCENTS: Record<
   notifications: {
     card: 'bg-[#FCEBF3]/70 border-[#D96B9B]/20',
     bar: 'bg-[#D96B9B]',
-    pill: 'bg-white text-[#C24D81]',
+    pill: 'bg-white text-[#9D2F61]',
     ring: '#D96B9B',
   },
   admin_management: {
     card: 'bg-[#FFF2E2]/70 border-[#E99A42]/20',
     bar: 'bg-[#E99A42]',
-    pill: 'bg-white text-[#C87922]',
+    pill: 'bg-white text-[#9A4D00]',
     ring: '#E99A42',
   },
 };
@@ -58,7 +58,7 @@ export function CompletenessScoreCard({
       ? 'border-[#399B70]/30 bg-[#E7F6ED] text-[#399B70]'
       : completeness.overall_percent >= 45
         ? 'border-[#4F6BED]/30 bg-[#EAF0FF] text-[#4F6BED]'
-        : 'border-[#E99A42]/35 bg-[#FFF2E2] text-[#C87922]';
+        : 'border-[#E99A42]/35 bg-[#FFF2E2] text-[#9A4D00]';
 
   return (
     <div className="min-w-0 rounded-2xl border border-[#EAECF2] bg-white p-4 shadow-card sm:p-5">
@@ -71,7 +71,7 @@ export function CompletenessScoreCard({
             label="Ready"
           />
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#73798C]">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
               Requirement Completeness
             </p>
             <h3 className="mt-0.5 font-display text-sm font-bold text-[#20243A] sm:text-base">
@@ -118,7 +118,7 @@ export function CompletenessScoreCard({
                     {domain.percent}%
                   </span>
                 ) : (
-                  <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-[#73798C]">
+                  <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-[#475569]">
                     N/A
                   </span>
                 )}
@@ -132,12 +132,12 @@ export function CompletenessScoreCard({
                       style={{ width: `${Math.min(100, Math.max(0, domain.percent))}%` }}
                     />
                   </div>
-                  <p className="mt-1.5 text-[11px] font-medium text-[#73798C]">
+                  <p className="mt-1.5 text-[11px] font-medium text-[#475569]">
                     {domain.covered}/{domain.target} expected signals
                   </p>
                   {!compact && domain.missing_items.length > 0 && (
                     <p
-                      className="mt-1 truncate text-[11px] font-medium text-[#C87922]"
+                      className="mt-1 truncate text-[11px] font-medium text-[#9A4D00]"
                       title={domain.missing_items.join(', ')}
                     >
                       Missing: {domain.missing_items.join(', ')}
@@ -145,7 +145,7 @@ export function CompletenessScoreCard({
                   )}
                 </>
               ) : (
-                <p className="mt-1.5 text-[11px] text-[#73798C]">
+                <p className="mt-1.5 text-[11px] text-[#475569]">
                   Optional for this project type.
                 </p>
               )}
@@ -156,7 +156,7 @@ export function CompletenessScoreCard({
 
       {completeness.critical_missing.length > 0 && (
         <div className="mt-3.5 rounded-xl border border-[#E99A42]/30 bg-[#FFF2E2] px-3.5 py-2.5 text-xs">
-          <span className="font-semibold text-[#C87922]">
+          <span className="font-semibold text-[#9A4D00]">
             Missing essentials ({completeness.critical_missing.length}):{' '}
           </span>
           <span className="text-[#20243A]">

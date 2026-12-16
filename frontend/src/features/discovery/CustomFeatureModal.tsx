@@ -81,7 +81,7 @@ export function CustomFeatureModal({
               >
                 Add Custom Feature
               </h2>
-              <p className="mt-0.5 text-xs text-[#73798C]">
+              <p className="mt-0.5 text-xs text-[#475569]">
                 Add any custom capability not yet in the library. BriefReady will automatically infer dependencies and related features.
               </p>
             </div>
@@ -90,7 +90,7 @@ export function CustomFeatureModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg bg-white/80 p-1.5 text-[#73798C] hover:bg-white hover:text-[#20243A]"
+            className="rounded-lg bg-white/80 p-1.5 text-[#475569] hover:bg-white hover:text-[#20243A]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -105,7 +105,7 @@ export function CustomFeatureModal({
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Virtual Fitting Room with AR Size Estimator"
               maxLength={120}
-              className="mt-1.5 w-full rounded-xl border border-[#EAECF2] bg-[#F6F7FB] px-3.5 py-2.5 text-sm text-[#20243A] placeholder:text-[#73798C] focus:border-[#4F6BED] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#EAECF2] bg-[#F6F7FB] px-3.5 py-2.5 text-sm text-[#20243A] placeholder:text-[#475569] focus:border-[#4F6BED] focus:bg-white focus:outline-none"
             />
           </label>
 
@@ -141,12 +141,12 @@ export function CustomFeatureModal({
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe what this capability enables for end users or admins..."
               maxLength={500}
-              className="mt-1.5 w-full rounded-xl border border-[#EAECF2] bg-[#F6F7FB] p-3 text-sm text-[#20243A] placeholder:text-[#73798C] focus:border-[#4F6BED] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#EAECF2] bg-[#F6F7FB] p-3 text-sm text-[#20243A] placeholder:text-[#475569] focus:border-[#4F6BED] focus:bg-white focus:outline-none"
             />
           </label>
 
           {error && (
-            <p role="alert" className="text-xs font-semibold text-[#C24D81]">
+            <p role="alert" className="text-xs font-semibold text-[#9D2F61]">
               {error}
             </p>
           )}
@@ -155,7 +155,7 @@ export function CustomFeatureModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-[#EAECF2] bg-white px-4 py-2 text-xs font-semibold text-[#73798C] hover:text-[#20243A]"
+              className="rounded-xl border border-[#EAECF2] bg-white px-4 py-2 text-xs font-semibold text-[#475569] hover:text-[#20243A]"
             >
               Cancel
             </button>

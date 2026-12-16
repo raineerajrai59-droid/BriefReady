@@ -89,7 +89,7 @@ export function SettingsView({
               <h2 className="font-display text-base font-bold text-[#181826]">
                 Workspace Defaults
               </h2>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#475569]">
                 Configure default parameters for scope estimates and initial scans.
               </p>
             </div>
@@ -114,7 +114,7 @@ export function SettingsView({
                 }}
                 className="mt-2 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-semibold text-[#181826] focus:border-[#6D4AFF] focus:outline-none"
               />
-              <span className="mt-1.5 block text-[11px] text-[#64748B]">
+              <span className="mt-1.5 block text-[11px] text-[#475569]">
                 Applied cleanly to indicative scope planning ranges.
               </span>
             </label>
@@ -148,7 +148,7 @@ export function SettingsView({
               <h2 className="font-display text-base font-bold text-[#181826]">
                 Account &amp; Authentication
               </h2>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#475569]">
                 {isAuthenticated && user
                   ? `Signed in as ${user.full_name} (${user.email})`
                   : 'Currently operating in Guest mode using local browser storage.'}
@@ -225,7 +225,7 @@ export function SettingsView({
           <h2 className="font-display text-base font-bold text-[#181826]">
             Data Export &amp; Local Storage
           </h2>
-          <p className="mt-1 text-xs text-[#64748B]">
+          <p className="mt-1 text-xs text-[#475569]">
             Managing <strong className="text-[#181826]">{savedProjects.length}</strong> saved project snapshot(s) in current workspace.
           </p>
 
@@ -268,27 +268,27 @@ export function SettingsView({
 
           <dl className="mt-4 space-y-2 text-xs">
             <div className="flex justify-between rounded-lg bg-[#F8F8FB] px-3 py-2.5">
-              <dt className="text-[#64748B]">API Status</dt>
+              <dt className="text-[#475569]">API Status</dt>
               <dd className="font-semibold text-emerald-700">
                 {health?.status === 'ok' ? 'Connected (Stateless)' : 'Offline / Checking'}
               </dd>
             </div>
             <div className="flex justify-between rounded-lg bg-[#F8F8FB] px-3 py-2.5">
-              <dt className="text-[#64748B]">AI Extraction Provider</dt>
+              <dt className="text-[#475569]">AI Extraction Provider</dt>
               <dd className="font-mono font-semibold text-[#181826]">
                 {health?.ai_configured ? health.ai_provider : 'none (Rule-Only Fallback)'}
               </dd>
             </div>
             <div className="flex justify-between rounded-lg bg-[#F8F8FB] px-3 py-2.5">
-              <dt className="text-[#64748B]">Schema Version</dt>
+              <dt className="text-[#475569]">Schema Version</dt>
               <dd className="font-mono font-semibold text-[#6D4AFF]">{health?.schema_version || '1.0'}</dd>
             </div>
             <div className="flex justify-between rounded-lg bg-[#F8F8FB] px-3 py-2.5">
-              <dt className="text-[#64748B]">Vague Term Dictionary</dt>
+              <dt className="text-[#475569]">Vague Term Dictionary</dt>
               <dd className="font-mono font-semibold text-[#181826]">{health?.vague_dict_version || '1.0.0'}</dd>
             </div>
             <div className="flex justify-between rounded-lg bg-[#F8F8FB] px-3 py-2.5">
-              <dt className="text-[#64748B]">Checklist Version</dt>
+              <dt className="text-[#475569]">Checklist Version</dt>
               <dd className="font-mono font-semibold text-[#181826]">{health?.checklist_version || '1.0.0'}</dd>
             </div>
           </dl>

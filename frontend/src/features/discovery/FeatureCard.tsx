@@ -14,9 +14,9 @@ interface FeatureCardProps {
 }
 
 const PRIORITY_STYLES: Record<FeatureCatalogItem['priority'], string> = {
-  required: 'bg-[#FCEBF3] text-[#C24D81] border-[#D96B9B]/30',
-  recommended: 'bg-[#FFF2E2] text-[#C87922] border-[#E99A42]/30',
-  optional: 'bg-white/90 text-[#73798C] border-[#EAECF2]',
+  required: 'bg-[#FCEBF3] text-[#9D2F61] border-[#D96B9B]/30',
+  recommended: 'bg-[#FFF2E2] text-[#9A4D00] border-[#E99A42]/30',
+  optional: 'bg-white/90 text-[#475569] border-[#EAECF2]',
 };
 
 const PRIORITY_LABELS: Record<FeatureCatalogItem['priority'], string> = {
@@ -91,12 +91,12 @@ export function FeatureCard({
         <h4 className="mt-3 font-display text-[15px] font-bold leading-snug text-[#20243A]">
           {feature.name}
         </h4>
-        <p className="mt-1 text-xs leading-relaxed text-[#73798C]">
+        <p className="mt-1 text-xs leading-relaxed text-[#475569]">
           {feature.description}
         </p>
 
         {/* Metadata strip */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#73798C]">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#475569]">
           <div className="flex flex-wrap items-center gap-1.5">
             <span>{COMPLEXITY_LABELS[feature.complexity]}</span>
             <span>·</span>
@@ -141,11 +141,11 @@ export function FeatureCard({
               <div className="mt-3 space-y-2 rounded-xl border border-[#EAECF2] bg-white p-3 text-xs shadow-sm">
                 <div>
                   <p className="font-semibold text-[#20243A]">Why this feature is useful</p>
-                  <p className="mt-0.5 leading-relaxed text-[#73798C]">{feature.why_useful}</p>
+                  <p className="mt-0.5 leading-relaxed text-[#475569]">{feature.why_useful}</p>
                 </div>
                 <div>
                   <p className="font-semibold text-[#20243A]">Real-world example</p>
-                  <p className="mt-0.5 leading-relaxed text-[#73798C]">
+                  <p className="mt-0.5 leading-relaxed text-[#475569]">
                     {feature.real_world_example}
                   </p>
                 </div>
@@ -167,7 +167,7 @@ export function FeatureCard({
                           key={depId}
                           type="button"
                           onClick={() => onAddDependency?.(depId)}
-                          className="inline-flex items-center gap-0.5 rounded-full border border-[#E99A42]/35 bg-[#FFF2E2] px-2 py-0.5 text-[11px] font-semibold text-[#C87922] hover:bg-[#E99A42] hover:text-white"
+                          className="inline-flex items-center gap-0.5 rounded-full border border-[#E99A42]/35 bg-[#FFF2E2] px-2 py-0.5 text-[11px] font-semibold text-[#9A4D00] hover:bg-[#E99A42] hover:text-white"
                         >
                           <Plus className="h-2.5 w-2.5" aria-hidden="true" />
                           {depName}

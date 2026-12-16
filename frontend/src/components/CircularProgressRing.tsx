@@ -56,7 +56,7 @@ export function CircularProgressRing({
           {clamped}%
         </span>
         {label && (
-          <span className="mt-0.5 text-[10px] font-medium text-[#73798C]">
+          <span className="mt-0.5 text-[10px] font-medium text-[#475569]">
             {label}
           </span>
         )}

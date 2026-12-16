@@ -1,13 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
 from app.config.settings import Settings, get_settings
 from app.discovery.discovery_engine import (
     analyze_custom_feature_input,
-    build_catalog_response,
     compose_requirement_report,
     compute_completeness_score,
     compute_next_level_recommendations,
     compute_scope_estimation,
+    get_cached_catalog_json_and_etag,
 )
 from app.rules.rule_scanner import load_checklists_config, load_vague_terms_config
 from app.schemas.analysis import (
@@ -63,17 +63,25 @@ async def analyze_endpoint(
 
 
 @router.post("/brief/generate", response_model=FinalBriefResponse, summary="Generate Updated Project Brief")
-async def generate_brief_endpoint(payload: FinalBriefRequest) -> FinalBriefResponse:
+def generate_brief_endpoint(payload: FinalBriefRequest) -> FinalBriefResponse:
     return generate_final_project_brief(payload)
 
 
 @router.get("/features/catalog", response_model=FeatureCatalogResponse, summary="Get Universal Feature Library")
-async def feature_catalog_endpoint() -> FeatureCatalogResponse:
-    return build_catalog_response()
+async def feature_catalog_endpoint(request: Request) -> Response:
+    payload_bytes, etag = get_cached_catalog_json_and_etag()
+    headers = {
+        "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
+        "ETag": etag,
+    }
+    inm = request.headers.get("if-none-match")
+    if inm and (inm == etag or inm.strip() == "*"):
+        return Response(status_code=304, headers=headers)
+    return Response(content=payload_bytes, media_type="application/json", headers=headers)
 
 
 @router.post("/features/recommend", response_model=FeatureRecommendResponse, summary="Dynamic Feature Recommendations & Scope")
-async def feature_recommend_endpoint(payload: FeatureRecommendRequest) -> FeatureRecommendResponse:
+def feature_recommend_endpoint(payload: FeatureRecommendRequest) -> FeatureRecommendResponse:
     recs, missing_deps, incompatibilities = compute_next_level_recommendations(
         archetype_id=payload.archetype_id,
         selected_feature_ids=payload.selected_feature_ids,
@@ -102,7 +110,7 @@ async def feature_recommend_endpoint(payload: FeatureRecommendRequest) -> Featur
 
 
 @router.post("/features/custom-analyze", response_model=CustomFeatureItem, summary="Analyze Custom Client Feature")
-async def custom_feature_analyze_endpoint(payload: CustomFeatureAnalyzeRequest) -> CustomFeatureItem:
+def custom_feature_analyze_endpoint(payload: CustomFeatureAnalyzeRequest) -> CustomFeatureItem:
     return analyze_custom_feature_input(
         name=payload.name,
         description=payload.description,
@@ -111,12 +119,12 @@ async def custom_feature_analyze_endpoint(payload: CustomFeatureAnalyzeRequest) 
 
 
 @router.post("/discovery/report", response_model=RequirementReportResponse, summary="Generate 19-Section Client Requirement Report")
-async def requirement_report_endpoint(payload: RequirementReportRequest) -> RequirementReportResponse:
+def requirement_report_endpoint(payload: RequirementReportRequest) -> RequirementReportResponse:
     return compose_requirement_report(payload)
 
 
 @router.post("/export/pdf", summary="Export Reviewed Brief as Stateless PDF")
-async def export_pdf_endpoint(payload: ExportPdfRequest) -> Response:
+def export_pdf_endpoint(payload: ExportPdfRequest) -> Response:
     pdf_bytes = generate_brief_pdf(payload)
     return Response(
         content=pdf_bytes,

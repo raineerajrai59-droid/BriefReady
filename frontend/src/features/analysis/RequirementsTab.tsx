@@ -60,7 +60,7 @@ export function RequirementsTab({
                 className={`rounded-full border px-3 py-1 text-xs font-semibold capitalize transition ${
                   active
                     ? 'border-[#4F6BED] bg-[#4F6BED] text-white'
-                    : 'border-[#EAECF2] bg-[#F6F7FB] text-[#73798C] hover:bg-[#EAF0FF] hover:text-[#4F6BED]'
+                    : 'border-[#EAECF2] bg-[#F6F7FB] text-[#475569] hover:bg-[#EAF0FF] hover:text-[#4F6BED]'
                 }`}
               >
                 {key} ({count})
@@ -78,7 +78,7 @@ export function RequirementsTab({
             <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
             Resolve Requirements
           </button>
-          <p className="text-xs text-[#73798C]">
+          <p className="text-xs text-[#475569]">
             Manual edits marked <strong className="text-[#4F6BED]">User-edited</strong>.
           </p>
         </div>
@@ -104,7 +104,7 @@ export function RequirementsTab({
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={f.status} />
                     <PriorityBadge priority={f.priority} />
-                    <span className="rounded-full border border-[#EAECF2] bg-white px-2.5 py-0.5 text-[11px] font-medium capitalize text-[#73798C]">
+                    <span className="rounded-full border border-[#EAECF2] bg-white px-2.5 py-0.5 text-[11px] font-medium capitalize text-[#475569]">
                       {f.category}
                     </span>
                     <OriginBadge origin={f.origin} userEdited={f.user_edited} />
@@ -142,7 +142,7 @@ export function RequirementsTab({
                         <button
                           type="button"
                           onClick={() => setEditingId(null)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-[#EAECF2] bg-white px-3 py-1.5 text-xs font-semibold text-[#73798C]"
+                          className="inline-flex items-center gap-1 rounded-xl border border-[#EAECF2] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569]"
                         >
                           <X className="h-3.5 w-3.5" aria-hidden="true" />
                           Cancel
@@ -153,19 +153,19 @@ export function RequirementsTab({
                     <>
                       <h4 className="font-display text-sm font-bold text-[#20243A]">{f.title}</h4>
                       <div className="rounded-xl border border-[#EAECF2] bg-white px-3 py-2 text-xs text-[#20243A]">
-                        <span className="font-semibold text-[#73798C]">Evidence: </span>
+                        <span className="font-semibold text-[#475569]">Evidence: </span>
                         <span className="font-mono">
                           {f.evidence ? `"${f.source_phrase}"` : f.source_phrase}
                         </span>
                         {f.evidence && (
-                          <span className="ml-2 text-[#73798C]">
+                          <span className="ml-2 text-[#475569]">
                             [chars {f.evidence.start_char}–{f.evidence.end_char}]
                           </span>
                         )}
                       </div>
-                      <p className="text-xs leading-relaxed text-[#73798C]">{f.explanation}</p>
+                      <p className="text-xs leading-relaxed text-[#475569]">{f.explanation}</p>
                       {f.why_needed && f.status !== 'confirmed' && (
-                        <p className="text-xs text-[#73798C]">
+                        <p className="text-xs text-[#475569]">
                           <strong className="font-semibold text-[#20243A]">Why needed:</strong>{' '}
                           {f.why_needed}
                         </p>
@@ -175,7 +175,7 @@ export function RequirementsTab({
                 </div>
 
                 <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end">
-                  <label className="flex items-center gap-1.5 text-xs text-[#73798C]">
+                  <label className="flex items-center gap-1.5 text-xs text-[#475569]">
                     <span className="font-medium">Status:</span>
                     <select
                       aria-label={`Change classification for ${f.title}`}

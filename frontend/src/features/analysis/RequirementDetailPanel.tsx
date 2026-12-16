@@ -76,7 +76,7 @@ export function RequirementDetailPanel({
 
   if (!finding) {
     return (
-      <div className="flex h-full min-h-[320px] items-center justify-center rounded-xl border border-dashed border-[#E5E7EB] bg-white p-6 text-center text-xs text-[#64748B]">
+      <div className="flex h-full min-h-[320px] items-center justify-center rounded-xl border border-dashed border-[#E5E7EB] bg-white p-6 text-center text-xs text-[#475569]">
         Select any requirement node or list item to inspect evidence, dependencies, editable fields, and notes.
       </div>
     );
@@ -119,6 +119,19 @@ export function RequirementDetailPanel({
             </span>
             <StatusBadge status={finding.status} />
             <PriorityBadge priority={finding.priority} />
+            {finding.collaboration_status && finding.collaboration_status !== 'pending_review' && (
+              <span
+                className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                  finding.collaboration_status === 'approved'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    : finding.collaboration_status === 'changes_requested'
+                    ? 'border-amber-200 bg-amber-50 text-amber-800'
+                    : 'border-rose-200 bg-rose-50 text-rose-700'
+                }`}
+              >
+                Client: {finding.collaboration_status.replace('_', ' ')}
+              </span>
+            )}
           </div>
           <div className="mt-1.5">
             <OriginBadge
@@ -206,7 +219,7 @@ export function RequirementDetailPanel({
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#64748B]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#475569]"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
                 Cancel
@@ -226,26 +239,33 @@ export function RequirementDetailPanel({
         )}
 
         {/* Quick Status Switcher */}
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3 py-2">
-          <span className="text-[11px] font-semibold text-[#475569]">Classification Status</span>
-          <select
-            aria-label={`Change classification for ${finding.title}`}
-            value={finding.status}
-            onChange={(e) =>
-              onUpdateFinding(finding.id, { status: e.target.value as FindingStatus })
-            }
-            className="rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-xs font-semibold text-[#181826] focus:border-[#6D4AFF] focus:outline-none"
-          >
-            <option value="confirmed">Confirmed</option>
-            <option value="unclear">Unclear</option>
-            <option value="missing">Missing</option>
-          </select>
+        <div className="space-y-1.5 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3 py-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-[#475569]">Classification Status</span>
+            <select
+              aria-label={`Change classification for ${finding.title}`}
+              value={finding.status}
+              onChange={(e) =>
+                onUpdateFinding(finding.id, { status: e.target.value as FindingStatus })
+              }
+              className="rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-xs font-semibold text-[#181826] focus:border-[#6D4AFF] focus:outline-none"
+            >
+              <option value="confirmed">Confirmed</option>
+              <option value="unclear">Unclear</option>
+              <option value="missing">Missing</option>
+            </select>
+          </div>
+          {finding.client_feedback_note && (
+            <p className="rounded border border-amber-200 bg-amber-50/70 px-2 py-1 text-[11px] text-amber-900">
+              <strong>Client Review Note:</strong> {finding.client_feedback_note}
+            </p>
+          )}
         </div>
 
         {/* Evidence Box */}
         <div className="rounded-xl border border-[#E5E7EB] bg-white p-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
               Original Request Evidence
             </span>
             {finding.evidence && (
@@ -265,7 +285,7 @@ export function RequirementDetailPanel({
               : 'Not specified in the original request.'}
           </p>
           {finding.reasoning && (
-            <p className="mt-2 text-[11px] text-[#64748B]">
+            <p className="mt-2 text-[11px] text-[#475569]">
               <strong className="text-[#181826]">Origin Trace:</strong> {finding.reasoning}
             </p>
           )}
@@ -274,14 +294,14 @@ export function RequirementDetailPanel({
         {/* Parent & Dependency Links */}
         {(parentItem || depItems.length > 0 || dependentItems.length > 0) && (
           <div className="space-y-2 rounded-xl border border-[#E5E7EB] bg-white p-3">
-            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#475569]">
               <GitFork className="h-3.5 w-3.5 text-[#6D4AFF]" aria-hidden="true" />
               Relationships &amp; Dependencies
             </p>
 
             {parentItem && (
               <div>
-                <span className="text-[10px] font-semibold text-[#64748B]">Parent Requirement:</span>
+                <span className="text-[10px] font-semibold text-[#475569]">Parent Requirement:</span>
                 <button
                   type="button"
                   onClick={() => onSelectFinding(parentItem.id)}
@@ -294,14 +314,14 @@ export function RequirementDetailPanel({
 
             {depItems.length > 0 && (
               <div>
-                <span className="text-[10px] font-semibold text-[#64748B]">Depends On:</span>
+                <span className="text-[10px] font-semibold text-[#475569]">Depends On:</span>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {depItems.map((dep) => (
                     <button
                       key={dep.id}
                       type="button"
                       onClick={() => onSelectFinding(dep.id)}
-                      className="rounded-md border border-[#DDD6FE] bg-[#F3F0FF] px-2 py-0.5 text-[11px] font-semibold text-[#6D4AFF] hover:bg-[#6D4AFF] hover:text-white"
+                      className="rounded-md border border-[#DDD6FE] bg-[#F3F0FF] px-2 py-0.5 text-[11px] font-semibold text-[#4E31D4] hover:bg-[#6D4AFF] hover:text-white"
                     >
                       {dep.title}
                     </button>
@@ -312,7 +332,7 @@ export function RequirementDetailPanel({
 
             {dependentItems.length > 0 && (
               <div>
-                <span className="text-[10px] font-semibold text-[#64748B]">Impacts / Blocks:</span>
+                <span className="text-[10px] font-semibold text-[#475569]">Impacts / Blocks:</span>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {dependentItems.map((dep) => (
                     <button
@@ -349,7 +369,7 @@ export function RequirementDetailPanel({
 
         {/* Comments & Review Notes */}
         <div className="space-y-2.5 border-t border-[#E5E7EB] pt-3">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#475569]">
             <MessageSquare className="h-3.5 w-3.5 text-[#6D4AFF]" aria-hidden="true" />
             Comments &amp; Notes ({comments.length})
           </p>
@@ -358,7 +378,7 @@ export function RequirementDetailPanel({
             <ul className="space-y-2">
               {comments.map((c) => (
                 <li key={c.id} className="rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-2.5">
-                  <div className="flex items-center justify-between text-[10px] text-[#64748B]">
+                  <div className="flex items-center justify-between text-[10px] text-[#475569]">
                     <span className="font-semibold text-[#181826]">{c.author}</span>
                     <span>{new Date(c.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                   </div>

@@ -657,6 +657,433 @@ describe('BriefReady Enterprise Application', () => {
         );
       }
 
+      if (url.includes('/api/v1/questions/generate')) {
+        return new Response(
+          JSON.stringify({
+            generated_questions: [
+              {
+                id: 'q-ai-1',
+                finding_id: 'f-2',
+                priority: 'HIGH',
+                question: 'Which checkout payment failure flow should run when cards decline?',
+                question_title: 'Checkout Failure Handling',
+                related_topic: 'Payment Edge Cases',
+                status_context: 'missing',
+                why_needed: 'Prevents dropped orders and duplicate charges.',
+                issue_type: 'technical_decision',
+                selection_mode: 'single',
+                options: ['Instant retry banner', '15-minute order hold'],
+                allow_other: true,
+                allow_not_decided: true,
+                selected_options: [],
+                custom_answer: '',
+                not_decided: false,
+                answer_status: 'unanswered',
+                brief_category: 'payment_requirements',
+                user_edited: false,
+                sent_status: 'draft',
+              },
+            ],
+            detected_conflicts: ['Timeline urgency conflicts with full admin automation'],
+            mode: 'llm+rules',
+            notice: 'AI-powered question generation verified against deterministic conflict rules.',
+            fallback_reason: null,
+          }),
+          { status: 200 },
+        );
+      }
+
+      if (url.includes('/api/v1/collab/projects/ensure')) {
+        const body = JSON.parse(String(init?.body || '{}'));
+        return new Response(
+          JSON.stringify({
+            project_id: 'gproj-round3-1',
+            owner_type: 'guest',
+            guest_owner_key: 'guest-secret-key-1',
+            project_name: body.name || 'Restaurant Website',
+            current_version: 2,
+            versions: [
+              {
+                id: 'ver-2',
+                project_id: 'gproj-round3-1',
+                version_number: 2,
+                label: 'v2 Client Sign-off',
+                summary: 'Updated menu and payments',
+                created_by: 'Guest Freelancer',
+                author_type: 'freelancer',
+                is_published: true,
+                approval_snapshot: {
+                  pending_review: 3,
+                  approved: 1,
+                  changes_requested: 0,
+                  rejected: 0,
+                  total: 4,
+                },
+                client_feedback_summary: '',
+                snapshot: body,
+                created_at: '2026-12-16T00:00:00Z',
+              },
+              {
+                id: 'ver-1',
+                project_id: 'gproj-round3-1',
+                version_number: 1,
+                label: 'Initial Scope Baseline',
+                summary: 'Baseline analysis',
+                created_by: 'Guest Freelancer',
+                author_type: 'freelancer',
+                is_published: false,
+                approval_snapshot: {
+                  pending_review: 4,
+                  approved: 0,
+                  changes_requested: 0,
+                  rejected: 0,
+                  total: 4,
+                },
+                client_feedback_summary: '',
+                snapshot: body,
+                created_at: '2026-12-15T00:00:00Z',
+              },
+            ],
+            share_links: [],
+            submissions: [],
+            audit_logs: [
+              {
+                id: 'aud-1',
+                project_id: 'gproj-round3-1',
+                actor_type: 'freelancer',
+                actor_name: 'Guest Freelancer',
+                event_type: 'publish_version',
+                summary: 'Published v2 Client Sign-off',
+                details: {},
+                created_at: '2026-12-16T00:00:00Z',
+              },
+            ],
+            approval_summary: {
+              pending_review: 3,
+              approved: 1,
+              changes_requested: 0,
+              rejected: 0,
+              total: 4,
+            },
+            latest_analysis: body.analysis || MOCK_ANALYSIS,
+            comments: {},
+          }),
+          { status: 200 },
+        );
+      }
+
+      if (url.includes('/api/v1/collab/projects/') && url.endsWith('/shares') && method === 'POST') {
+        const body = JSON.parse(String(init?.body || '{}'));
+        return new Response(
+          JSON.stringify({
+            share_link: {
+              id: 'shr-1',
+              project_id: 'gproj-round3-1',
+              share_kind: body.share_kind || 'both',
+              title: body.title || 'Client Review Portal',
+              share_token_preview: 'tok_demo...99',
+              visibility_config: body.visibility_config || {
+                show_original_request: true,
+                show_confirmed: true,
+                show_unclear: true,
+                show_missing: true,
+                show_deliverables: true,
+                show_scope_estimate: false,
+                visible_brief_sections: [],
+                allow_comments: true,
+                allow_requirement_approval: true,
+              },
+              published_version_id: 'ver-2',
+              published_version_number: 2,
+              expires_at: null,
+              revoked_at: null,
+              last_client_access_at: null,
+              is_active: true,
+              created_at: '2026-12-16T00:00:00Z',
+            },
+            share_token: 'tok_demo_client_secret_99',
+            published_version: {
+              id: 'ver-2',
+              project_id: 'gproj-round3-1',
+              version_number: 2,
+              label: 'v2 Published',
+              summary: 'Published for review',
+              created_by: 'Guest Freelancer',
+              author_type: 'freelancer',
+              is_published: true,
+              approval_snapshot: {
+                pending_review: 4,
+                approved: 0,
+                changes_requested: 0,
+                rejected: 0,
+                total: 4,
+              },
+              client_feedback_summary: '',
+              snapshot: {},
+              created_at: '2026-12-16T00:00:00Z',
+            },
+          }),
+          { status: 201 },
+        );
+      }
+
+      if (url.includes('/api/v1/collab/projects/') && url.includes('/versions/') && url.endsWith('/restore')) {
+        return new Response(
+          JSON.stringify({
+            project_id: 'gproj-round3-1',
+            owner_type: 'guest',
+            project_name: 'Restaurant Website',
+            current_version: 3,
+            versions: [
+              {
+                id: 'ver-3',
+                project_id: 'gproj-round3-1',
+                version_number: 3,
+                label: 'Restored from v1 (Initial Scope Baseline)',
+                summary: 'Restored earlier snapshot as working revision',
+                created_by: 'Guest Freelancer',
+                author_type: 'freelancer',
+                is_published: false,
+                approval_snapshot: {
+                  pending_review: 4,
+                  approved: 0,
+                  changes_requested: 0,
+                  rejected: 0,
+                  total: 4,
+                },
+                client_feedback_summary: '',
+                snapshot: { request_text: MOCK_ANALYSIS.request_text },
+                created_at: '2026-12-16T00:05:00Z',
+              },
+            ],
+            share_links: [],
+            submissions: [],
+            audit_logs: [
+              {
+                id: 'aud-restore',
+                project_id: 'gproj-round3-1',
+                actor_type: 'freelancer',
+                actor_name: 'Guest Freelancer',
+                event_type: 'restore_version',
+                summary: 'Restored v1 as new working revision v3',
+                details: {},
+                created_at: '2026-12-16T00:05:00Z',
+              },
+            ],
+            approval_summary: { pending_review: 4, approved: 0, changes_requested: 0, rejected: 0, total: 4 },
+            latest_analysis: MOCK_ANALYSIS,
+            comments: {},
+          }),
+          { status: 200 },
+        );
+      }
+
+      if (url.includes('/api/v1/collab/projects/') && url.endsWith('/state')) {
+        return new Response(
+          JSON.stringify({
+            project_id: 'gproj-round3-1',
+            owner_type: 'guest',
+            project_name: 'Restaurant Website',
+            current_version: 2,
+            versions: [
+              {
+                id: 'ver-2',
+                project_id: 'gproj-round3-1',
+                version_number: 2,
+                label: 'v2 Client Sign-off',
+                summary: 'Updated menu and payments',
+                created_by: 'Guest Freelancer',
+                author_type: 'freelancer',
+                is_published: true,
+                approval_snapshot: {
+                  pending_review: 3,
+                  approved: 1,
+                  changes_requested: 0,
+                  rejected: 0,
+                  total: 4,
+                },
+                client_feedback_summary: '',
+                snapshot: {},
+                created_at: '2026-12-16T00:00:00Z',
+              },
+              {
+                id: 'ver-1',
+                project_id: 'gproj-round3-1',
+                version_number: 1,
+                label: 'Initial Scope Baseline',
+                summary: 'Baseline analysis',
+                created_by: 'Guest Freelancer',
+                author_type: 'freelancer',
+                is_published: false,
+                approval_snapshot: {
+                  pending_review: 4,
+                  approved: 0,
+                  changes_requested: 0,
+                  rejected: 0,
+                  total: 4,
+                },
+                client_feedback_summary: '',
+                snapshot: {},
+                created_at: '2026-12-15T00:00:00Z',
+              },
+            ],
+            share_links: [],
+            submissions: [],
+            audit_logs: [],
+            approval_summary: { pending_review: 3, approved: 1, changes_requested: 0, rejected: 0, total: 4 },
+            latest_analysis: MOCK_ANALYSIS,
+            comments: {},
+          }),
+          { status: 200 },
+        );
+      }
+
+      if (url.includes('/api/v1/collab/projects/') && url.endsWith('/compare')) {
+        return new Response(
+          JSON.stringify({
+            project_id: 'gproj-round3-1',
+            project_name: 'Restaurant Website',
+            base_version_number: 1,
+            base_version_label: 'Initial Scope Baseline',
+            target_version_number: 2,
+            target_version_label: 'v2 Client Sign-off',
+            counts: {
+              added: 1,
+              removed: 0,
+              modified: 0,
+              unchanged: 3,
+              changed_deliverables: 1,
+              changed_dependencies: 0,
+            },
+            added_requirements: [
+              {
+                key: 'id:f-added-1',
+                requirement_id: 'f-added-1',
+                title: 'UPI & Card Gateway Integration',
+                change_type: 'added',
+                category: 'integration',
+                original_content: null,
+                updated_content: '[CONFIRMED · HIGH] UPI & Card Gateway Integration',
+                original_status: null,
+                updated_status: 'confirmed',
+                original_priority: null,
+                updated_priority: 'HIGH',
+                original_collaboration_status: null,
+                updated_collaboration_status: 'pending_review',
+                was_previously_approved: false,
+                requires_client_reapproval: false,
+                related_deliverables: ['Online Payment Module'],
+                dependencies_affected: [],
+                changed_fields: [],
+                explanation: 'New payment gateway requirement added in updated revision.',
+              },
+            ],
+            removed_requirements: [],
+            modified_requirements: [],
+            unchanged_requirements: [],
+            changed_deliverables: [],
+            changed_dependencies: [],
+            technical_spec_diff: {
+              added_features: ['Payment Gateway'],
+              removed_features: [],
+              added_custom_features: [],
+              removed_custom_features: [],
+              added_stack_items: [],
+              removed_stack_items: [],
+              added_integrations: ['Razorpay'],
+              removed_integrations: [],
+              added_security: [],
+              removed_security: [],
+              complexity_before: 'Medium',
+              complexity_after: 'High',
+            },
+            impact_analysis: {
+              impact_level: 'Moderate',
+              summary_mode: 'rules_only',
+              executive_summary:
+                'Added 1 new payment gateway integration requirement affecting checkout deliverables.',
+              scope_impact: ['Added 1 requirement: UPI & Card Gateway Integration.'],
+              deliverable_impacts: ['Added Online Payment Module deliverable.'],
+              complexity_impact: 'Complexity increased from Medium to High.',
+              dependency_impacts: [],
+              approximate_effort_note:
+                'Approximate impact only: adds backend payment integration work before launch.',
+              readiness_delta: 12,
+              readiness_before: 60,
+              readiness_after: 72,
+              items_requiring_client_approval: [],
+            },
+            markdown_report: '# Scope Change & Version Comparison Report\nAdded: UPI & Card Gateway Integration',
+          }),
+          { status: 200 },
+        );
+      }
+
+      if (url.includes('/api/v1/public/shares/tok_demo_portal/questionnaire')) {
+        return new Response(
+          JSON.stringify({
+            submission_id: 'sub-q-1',
+            status: 'submitted',
+            message: 'Thank you! Your responses have been sent to your project freelancer for review.',
+            submitted_at: '2026-12-16T00:00:00Z',
+            duplicate_ignored: false,
+          }),
+          { status: 200 },
+        );
+      }
+
+      if (url.includes('/api/v1/public/shares/tok_demo_portal/review')) {
+        return new Response(
+          JSON.stringify({
+            submission_id: 'sub-r-1',
+            status: 'submitted',
+            message: 'Brief review feedback and requirement decisions recorded successfully.',
+            submitted_at: '2026-12-16T00:00:00Z',
+            duplicate_ignored: false,
+          }),
+          { status: 200 },
+        );
+      }
+
+      if (url.includes('/api/v1/public/shares/tok_demo_portal')) {
+        return new Response(
+          JSON.stringify({
+            share_id: 'shr-portal-1',
+            project_id: 'gproj-round3-1',
+            project_name: 'Restaurant Website',
+            project_description: 'Website with digital menu and online orders',
+            archetype_label: 'Restaurant Website',
+            share_kind: 'both',
+            title: 'Phase 1 Sign-off & Clarification',
+            version_number: 2,
+            version_label: 'v2 Sign-off',
+            published_at: '2026-12-16T00:00:00Z',
+            expires_at: null,
+            visibility_config: {
+              show_original_request: false,
+              show_confirmed: true,
+              show_unclear: true,
+              show_missing: false,
+              show_deliverables: true,
+              show_scope_estimate: false,
+              visible_brief_sections: [],
+              allow_comments: true,
+              allow_requirement_approval: true,
+            },
+            request_text: null,
+            brief: MOCK_ANALYSIS.brief,
+            findings: MOCK_ANALYSIS.findings.filter((f) => f.status !== 'missing'),
+            questions: MOCK_ANALYSIS.questions,
+            deliverables: MOCK_ANALYSIS.deliverables,
+            scope_estimation: null,
+            comments: {},
+            existing_questionnaire_submitted: false,
+            existing_review_submitted: false,
+          }),
+          { status: 200 },
+        );
+      }
+
       return new Response('{}', { status: 404 });
     });
   });
@@ -766,7 +1193,7 @@ describe('BriefReady Enterprise Application', () => {
 
     // Traceability view shows verified source spans and inferred gaps honestly
     await user.click(screen.getByRole('button', { name: /^Traceability$/i }));
-    expect(screen.getByText('Requirement Traceability Matrix')).toBeInTheDocument();
+    expect(await screen.findByText('Requirement Traceability Matrix')).toBeInTheDocument();
     expect(screen.getByText(/Not explicitly stated — inferred checklist gap/i)).toBeInTheDocument();
 
     // Feature Library + Custom Feature + Continue to Documents
@@ -786,7 +1213,7 @@ describe('BriefReady Enterprise Application', () => {
     await user.click(within(modal).getByRole('button', { name: /Save Custom Feature/i }));
 
     await user.click(screen.getByRole('button', { name: /Continue/i }));
-    expect(screen.getByRole('button', { name: /Generate Report/i })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Generate Report/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Save Project/i }));
     await user.click(screen.getByRole('button', { name: 'Generate Report' }));
     await waitFor(() => {
@@ -795,10 +1222,10 @@ describe('BriefReady Enterprise Application', () => {
 
     // Project History & Help & Support
     await user.click(screen.getByRole('button', { name: /Project History/i }));
-    expect(screen.getAllByText('Restaurant Website').length).toBeGreaterThanOrEqual(1);
+    expect((await screen.findAllByText('Restaurant Website')).length).toBeGreaterThanOrEqual(1);
 
     await user.click(screen.getByRole('button', { name: /Help & Support/i }));
-    expect(screen.getByText('BriefReady Help & Support')).toBeInTheDocument();
+    expect(await screen.findByText('BriefReady Help & Support')).toBeInTheDocument();
   });
 
   it('supports real account registration, authenticated workspace save, and sign out', async () => {
@@ -826,4 +1253,135 @@ describe('BriefReady Enterprise Application', () => {
       expect(screen.getByRole('button', { name: 'Continue as Guest' })).toBeInTheDocument();
     });
   });
+
+  it('supports Round 3 Client Questions studio, Client Review & Approval sharing, Version restore, and Scope Comparison', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Continue as Guest' }));
+    await user.click(screen.getByRole('button', { name: /Restaurant Website/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('tab', { name: /Client Questions/i })).toBeInTheDocument();
+    });
+
+    // 1. Navigate to Client Questions Hub & run AI Question Generator
+    await user.click(screen.getByRole('button', { name: /Client Questions/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Client Questions & AI Questionnaire Studio/i)).toBeInTheDocument();
+    });
+    await user.click(screen.getByRole('button', { name: /AI Question Generator/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Detected Requirement Conflicts/i)).toBeInTheDocument();
+      expect(screen.getByText('Checkout Failure Handling')).toBeInTheDocument();
+    });
+    await user.click(screen.getByRole('button', { name: /Add All \(1\) to Questionnaire/i }));
+
+    // 2. Navigate to Client Review & Approval & publish shareable client link
+    await user.click(screen.getByRole('button', { name: /Client Review & Approval/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Client Review & Approval Workspace/i)).toBeInTheDocument();
+    });
+    await user.click(
+      screen.getByRole('button', { name: /Publish New Version & Generate Client Link/i }),
+    );
+    await waitFor(() => {
+      expect(screen.getByText(/tok_demo_client_secret_99/i)).toBeInTheDocument();
+    });
+
+    // 3. Version History & non-destructive Restore
+    await user.click(screen.getByRole('button', { name: /^Version History$/i }));
+    await waitFor(() => {
+      expect(screen.getByText('Initial Scope Baseline')).toBeInTheDocument();
+    });
+    await user.click(screen.getAllByRole('button', { name: /Restore as New Revision/i })[0]);
+    await waitFor(() => {
+      expect(screen.getByText(/Restored from v1/i)).toBeInTheDocument();
+    });
+
+    // 4. Smart Scope Comparison
+    await user.click(screen.getByRole('button', { name: /^Scope Comparison$/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Smart Scope Change & Version Comparison/i)).toBeInTheDocument();
+    });
+    await user.click(screen.getByRole('button', { name: /Run Scope Comparison/i }));
+    await waitFor(() => {
+      expect(screen.getAllByText(/UPI & Card Gateway Integration/i).length).toBeGreaterThanOrEqual(1);
+      expect(screen.getByText(/Impact Level: Moderate/i)).toBeInTheDocument();
+    });
+  });
+
+  it('renders zero-registration ClientPortalView for shared link, submits questionnaire & approves/rejects requirements', async () => {
+    const user = userEvent.setup();
+    window.history.replaceState({}, '', '/?share=tok_demo_portal');
+    try {
+      render(<App />);
+
+      await waitFor(() => {
+        expect(screen.getByText(/BriefReady Client Portal · No Account Needed/i)).toBeInTheDocument();
+      });
+
+      await user.type(screen.getByPlaceholderText('e.g., Priya Verma'), 'Priya Verma');
+      await user.click(screen.getByRole('button', { name: 'Minimal design' }));
+      await user.click(screen.getByRole('button', { name: /Submit Clarification Responses/i }));
+
+      await waitFor(() => {
+        expect(screen.getByText(/Questionnaire Responses Submitted/i)).toBeInTheDocument();
+      });
+
+      // Switch to Brief Review & Requirement Approval tab without signing in
+      await user.click(screen.getByRole('button', { name: /Review & Approve Requirements/i }));
+      await user.click(screen.getAllByRole('button', { name: /^Approve$/i })[0]);
+      await user.click(screen.getByRole('button', { name: /Submit Brief Review & Approvals/i }));
+
+      await waitFor(() => {
+        expect(
+          screen.getByText(/Brief review feedback and requirement decisions recorded successfully/i),
+        ).toBeInTheDocument();
+      });
+    } finally {
+      window.history.replaceState({}, '', '/');
+    }
+  });
+
+  it('recovers from transient 503 catalog failures via retry and renders accessible Error + Retry UI on permanent failure', async () => {
+    const user = userEvent.setup();
+    let catalogAttempt = 0;
+
+    // Override fetch cleanly for catalog resilience check while preserving base handlers
+    const origFetch = globalThis.fetch;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('/api/v1/features/catalog')) {
+        catalogAttempt += 1;
+        if (catalogAttempt <= 3) {
+          return new Response(JSON.stringify({ detail: 'Service warming up' }), { status: 503 });
+        }
+        return new Response(JSON.stringify(MOCK_CATALOG), { status: 200 });
+      }
+      return origFetch(input, init);
+    });
+
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Continue as Guest' }));
+
+    // Skip link & main landmark exist cleanly for WCAG keyboard navigation
+    expect(screen.getByRole('link', { name: 'Skip to main content' })).toBeInTheDocument();
+    expect(document.getElementById('main-content')).toBeInTheDocument();
+
+    // Navigate to Feature Library while first 3 catalog attempts return 503 -> displays Retry card cleanly
+    await user.click(screen.getAllByRole('button', { name: /^Feature Library$/i })[0]);
+    await waitFor(
+      () => {
+        expect(screen.getByText('Feature Catalog Unavailable')).toBeInTheDocument();
+      },
+      { timeout: 6000 },
+    );
+
+    // Click manual Retry button -> attempt 4 returns 200 and Feature Library recovers cleanly
+    await user.click(screen.getByRole('button', { name: /Retry Loading Catalog/i }));
+    await waitFor(() => {
+      expect(screen.getAllByText('Payment Gateway Integration').length).toBeGreaterThanOrEqual(1);
+    });
+  }, 15000);
 });

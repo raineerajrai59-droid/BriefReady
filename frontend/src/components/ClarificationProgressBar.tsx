@@ -37,7 +37,7 @@ export function ClarificationProgressBar({
                   Requirements Clarification: {stats.completedCount}/{stats.completionTotal} Completed
                 </span>
               </div>
-              <span className="rounded-md border border-[#DDD6FE] bg-[#F3F0FF] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#6D4AFF]">
+              <span className="rounded-md border border-[#DDD6FE] bg-[#F3F0FF] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#4E31D4]">
                 {stats.percentComplete}% ready
               </span>
             </div>
@@ -56,7 +56,7 @@ export function ClarificationProgressBar({
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#64748B]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#475569]">
               <span>
                 Total: <strong className="text-[#181826]">{stats.totalRequirements}</strong>
               </span>
@@ -81,7 +81,7 @@ export function ClarificationProgressBar({
             <button
               type="button"
               onClick={onResolveClick}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDD6FE] bg-[#F3F0FF] px-3.5 py-2 text-xs font-semibold text-[#6D4AFF] transition hover:bg-[#6D4AFF] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDD6FE] bg-[#F3F0FF] px-3.5 py-2 text-xs font-semibold text-[#4E31D4] transition hover:bg-[#6D4AFF] hover:text-white"
             >
               <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
               Answer Questions ({stats.remainingQuestions})

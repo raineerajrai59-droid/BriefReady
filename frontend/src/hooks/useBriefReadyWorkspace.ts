@@ -5,7 +5,9 @@ import {
   AnswerStatus,
   AppPage,
   ClarificationQuestion,
+  CollaborationStateResponse,
   CompletenessScore,
+  CreateShareLinkResponse,
   CustomFeatureItem,
   DeliverableItem,
   DocumentRecord,
@@ -16,6 +18,7 @@ import {
   FeatureRecommendationItem,
   FindingItem,
   FindingStatus,
+  GenerateQuestionsResponse,
   HealthResponse,
   PriorityLevel,
   ProjectBrief,
@@ -23,23 +26,40 @@ import {
   ProjectVersionRecord,
   RequirementComment,
   SavedProjectRecord,
+  ScopeCompareResponse,
   ScopeEstimation,
   SelectionMode,
+  ShareKind,
+  ShareVisibilityConfig,
   ToastMessage,
 } from '../types/analysis';
 import {
   analyzeCustomFeature,
   analyzeRequest,
+  compareVersionsApi,
+  createShareLinkApi,
   deleteCloudProject,
+  ensureCollabProjectApi,
   exportBriefPdf,
+  exportQuestionnairePdfApi,
+  exportScopeComparisonPdfApi,
+  fetchCollabStateApi,
   fetchFeatureCatalog,
   fetchFeatureRecommendations,
   fetchHealth,
   fetchProjectVersions,
   generateFinalBrief,
   generateRequirementReport,
+  generateSmartQuestionsApi,
   importGuestProjectsToCloud,
   listCloudProjects,
+  migrateGuestCollabApi,
+  publishVersionApi,
+  readCachedCatalogFallback,
+  resolveFreelancerFeedbackApi,
+  restoreVersionApi,
+  reviewClientQuestionAnswerApi,
+  revokeShareLinkApi,
   saveCloudProject,
 } from '../services/api';
 import { computeCounts, getClarificationStats, syncDerivedOutputs } from '../utils/briefSync';
@@ -50,6 +70,33 @@ import { SidebarCategory } from '../features/discovery/categoryMapping';
 export const MAX_CHARS = 10000;
 const SAVED_PROJECTS_KEY = 'briefready_saved_projects_v2';
 const ACTIVITY_LOG_KEY = 'briefready_activity_log_v1';
+const ACTIVE_DRAFT_KEY = 'briefready_active_draft_v1';
+
+interface PersistedActiveDraft {
+  activePage?: AppPage;
+  activeProjectId?: string | null;
+  collabProjectId?: string | null;
+  projectName?: string;
+  projectDescription?: string;
+  requestText?: string;
+  projectTypeHint?: ProjectTypeHint;
+  archetypeId?: string;
+  selectedFeatureIds?: string[];
+  customFeatures?: CustomFeatureItem[];
+  analysis?: AnalyzeResponse | null;
+  documents?: DocumentRecord[];
+}
+
+function readActiveDraft(): PersistedActiveDraft | null {
+  try {
+    const raw = window.localStorage.getItem(ACTIVE_DRAFT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as PersistedActiveDraft) : null;
+  } catch {
+    return null;
+  }
+}
 
 interface WorkspaceHookOptions {
   authToken: string | null;
@@ -88,7 +135,9 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
   const activeWorkspaceId = authOpts?.activeWorkspaceId ?? null;
   const actorName = authOpts?.userName || 'Guest Reviewer';
 
-  const [activePage, setActivePage] = useState<AppPage>('dashboard');
+  const [initialDraft] = useState<PersistedActiveDraft | null>(() => readActiveDraft());
+
+  const [activePage, setActivePage] = useState<AppPage>(initialDraft?.activePage || 'dashboard');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -96,17 +145,23 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
   const [dismissedNotificationIds, setDismissedNotificationIds] = useState<string[]>([]);
 
   // Core Project & Analysis State
-  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
-  const [projectName, setProjectName] = useState('');
-  const [projectDescription, setProjectDescription] = useState('');
-  const [requestText, setRequestText] = useState('');
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(
+    initialDraft?.activeProjectId ?? null,
+  );
+  const [projectName, setProjectName] = useState(initialDraft?.projectName ?? '');
+  const [projectDescription, setProjectDescription] = useState(
+    initialDraft?.projectDescription ?? '',
+  );
+  const [requestText, setRequestText] = useState(initialDraft?.requestText ?? '');
   const [defaultProjectTypeHint, setDefaultProjectTypeHint] =
     useState<ProjectTypeHint>('auto');
-  const [projectTypeHint, setProjectTypeHint] = useState<ProjectTypeHint>('auto');
+  const [projectTypeHint, setProjectTypeHint] = useState<ProjectTypeHint>(
+    initialDraft?.projectTypeHint ?? 'auto',
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [analysis, setAnalysis] = useState<AnalyzeResponse | null>(null);
+  const [analysis, setAnalysis] = useState<AnalyzeResponse | null>(initialDraft?.analysis ?? null);
   const [analysisSubTab, setAnalysisSubTab] = useState<AnalysisSubTab>('overview');
   const [selectedFindingId, setSelectedFindingId] = useState<string | null>(null);
   const [generatingBrief, setGeneratingBrief] = useState(false);
@@ -115,13 +170,21 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
   const [commentsByFinding, setCommentsByFinding] = useState<Record<string, RequirementComment[]>>(
     {},
   );
-  const [documents, setDocuments] = useState<DocumentRecord[]>([]);
+  const [documents, setDocuments] = useState<DocumentRecord[]>(initialDraft?.documents ?? []);
 
   // Discovery & Feature Builder State
-  const [catalog, setCatalog] = useState<FeatureCatalogResponse | null>(null);
+  const [catalog, setCatalog] = useState<FeatureCatalogResponse | null>(() =>
+    readCachedCatalogFallback(),
+  );
   const [catalogLoading, setCatalogLoading] = useState(false);
-  const [archetypeId, setArchetypeId] = useState('general_software');
-  const [selectedFeatureIds, setSelectedFeatureIds] = useState<string[]>([]);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [catalogUsingCache, setCatalogUsingCache] = useState<boolean>(() =>
+    Boolean(readCachedCatalogFallback()),
+  );
+  const [archetypeId, setArchetypeId] = useState(initialDraft?.archetypeId ?? 'general_software');
+  const [selectedFeatureIds, setSelectedFeatureIds] = useState<string[]>(
+    initialDraft?.selectedFeatureIds ?? [],
+  );
   const [selectionHistory, setSelectionHistory] = useState<string[][]>([]);
   const [customFeatures, setCustomFeatures] = useState<CustomFeatureItem[]>([]);
   const [dismissedFeatureIds, setDismissedFeatureIds] = useState<string[]>([]);
@@ -131,6 +194,7 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
   const [completeness, setCompleteness] = useState<CompletenessScore | null>(null);
   const [scopeEstimation, setScopeEstimation] = useState<ScopeEstimation | null>(null);
   const [recommendLoading, setRecommendLoading] = useState(false);
+  const [recommendError, setRecommendError] = useState<string | null>(null);
 
   // Scope Report, Export & Saved Projects (Guest + Cloud)
   const [dayRateUsd, setDayRateUsd] = useState<number>(350);
@@ -146,6 +210,19 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
   const [cloudLoading, setCloudLoading] = useState(false);
   const [activeProjectVersions, setActiveProjectVersions] = useState<ProjectVersionRecord[]>([]);
   const [activityLog, setActivityLog] = useState<ActivityLogEntry[]>(() => readLocalActivity());
+
+  // Round 3 Collaboration, Smart Question Generator, Version History & Scope Comparison State
+  const [collabProjectId, setCollabProjectId] = useState<string | null>(
+    initialDraft?.collabProjectId ?? null,
+  );
+  const [collabState, setCollabState] = useState<CollaborationStateResponse | null>(null);
+  const [collabLoading, setCollabLoading] = useState(false);
+  const [generatedQuestionsResult, setGeneratedQuestionsResult] =
+    useState<GenerateQuestionsResponse | null>(null);
+  const [generatingSmartQuestions, setGeneratingSmartQuestions] = useState(false);
+  const [latestShareResult, setLatestShareResult] = useState<CreateShareLinkResponse | null>(null);
+  const [compareResult, setCompareResult] = useState<ScopeCompareResponse | null>(null);
+  const [comparingVersions, setComparingVersions] = useState(false);
 
   const savedProjects = useMemo(
     () => (isAuthenticated ? cloudProjects : guestProjects),
@@ -209,6 +286,46 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
     void refreshCloudProjects();
   }, [refreshCloudProjects]);
 
+  // Persist active draft & collaboration reference so same-tab navigation (e.g. ?share= -> /) preserves state
+  useEffect(() => {
+    try {
+      if (!analysis && !requestText.trim() && !collabProjectId) {
+        window.localStorage.removeItem(ACTIVE_DRAFT_KEY);
+        return;
+      }
+      const snapshot: PersistedActiveDraft = {
+        activePage,
+        activeProjectId,
+        collabProjectId,
+        projectName,
+        projectDescription,
+        requestText,
+        projectTypeHint,
+        archetypeId,
+        selectedFeatureIds,
+        customFeatures,
+        analysis,
+        documents,
+      };
+      window.localStorage.setItem(ACTIVE_DRAFT_KEY, JSON.stringify(snapshot));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [
+    activePage,
+    activeProjectId,
+    collabProjectId,
+    projectName,
+    projectDescription,
+    requestText,
+    projectTypeHint,
+    archetypeId,
+    selectedFeatureIds,
+    customFeatures,
+    analysis,
+    documents,
+  ]);
+
   const syncRecommendations = useCallback(
     async (params: {
       archId: string;
@@ -220,6 +337,7 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
     }) => {
       const seq = ++recommendSeqRef.current;
       setRecommendLoading(true);
+      setRecommendError(null);
       try {
         const res = await fetchFeatureRecommendations({
           archetype_id: params.archId,
@@ -236,8 +354,12 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
           setCompleteness(res.completeness);
           setScopeEstimation(res.scope_estimation);
         }
-      } catch {
-        // Ignore transient background refresh errors cleanly
+      } catch (err) {
+        if (seq === recommendSeqRef.current) {
+          setRecommendError(
+            err instanceof Error ? err.message : 'Unable to refresh recommendations right now.',
+          );
+        }
       } finally {
         if (seq === recommendSeqRef.current) {
           setRecommendLoading(false);
@@ -247,36 +369,111 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
     [],
   );
 
-  // Initial health & catalog load
-  useEffect(() => {
+  const loadCatalog = useCallback(
+    async (withInitialRecommendations = false) => {
+      setCatalogLoading(true);
+      setCatalogError(null);
+      try {
+        const res = await fetchFeatureCatalog();
+        setCatalog(res);
+        setCatalogUsingCache(false);
+        setCatalogError(null);
+        if (withInitialRecommendations) {
+          void syncRecommendations({
+            archId: archetypeId,
+            featureIds: selectedFeatureIds,
+            customs: customFeatures,
+            dismissed: dismissedFeatureIds,
+            qs: analysis?.questions ?? [],
+            rateUsd: dayRateUsd,
+          });
+        }
+      } catch (err) {
+        const fallback = readCachedCatalogFallback();
+        if (fallback) {
+          setCatalog(fallback);
+          setCatalogUsingCache(true);
+        }
+        setCatalogError(
+          err instanceof Error
+            ? err.message
+            : 'Unable to load the Feature Library from the backend.',
+        );
+      } finally {
+        setCatalogLoading(false);
+      }
+    },
+    [
+      archetypeId,
+      selectedFeatureIds,
+      customFeatures,
+      dismissedFeatureIds,
+      analysis?.questions,
+      dayRateUsd,
+      syncRecommendations,
+    ],
+  );
+
+  const retryHealth = useCallback(() => {
     fetchHealth()
       .then(setHealth)
       .catch(() => setHealth(null));
+  }, []);
 
+  // Warm /health first cleanly before /features/catalog to prevent cold-start connection contention
+  useEffect(() => {
     let active = true;
-    setCatalogLoading(true);
-    fetchFeatureCatalog()
+    fetchHealth()
       .then((res) => {
-        if (active && res && Array.isArray(res.features)) {
-          setCatalog(res);
-          void syncRecommendations({
-            archId: 'general_software',
-            featureIds: [],
-            customs: [],
-            dismissed: [],
-            qs: [],
-            rateUsd: 350,
-          });
-        }
+        if (active) setHealth(res);
       })
-      .catch(() => {})
+      .catch(() => {
+        if (active) setHealth(null);
+      })
       .finally(() => {
-        if (active) setCatalogLoading(false);
+        if (active) {
+          void loadCatalog(false);
+        }
       });
     return () => {
       active = false;
     };
-  }, [syncRecommendations]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Ensure Feature Library recommendations populate automatically when visiting Feature Library
+  useEffect(() => {
+    if (activePage !== 'feature_library' && activePage !== 'new_project' && activePage !== 'documents') {
+      return;
+    }
+    if (!catalog && !catalogLoading && !catalogError) {
+      void loadCatalog(true);
+    } else if (catalog && !completeness && !recommendLoading) {
+      void syncRecommendations({
+        archId: archetypeId,
+        featureIds: selectedFeatureIds,
+        customs: customFeatures,
+        dismissed: dismissedFeatureIds,
+        qs: analysis?.questions ?? [],
+        rateUsd: dayRateUsd,
+      });
+    }
+  }, [
+    activePage,
+    catalog,
+    catalogLoading,
+    catalogError,
+    completeness,
+    recommendLoading,
+    archetypeId,
+    selectedFeatureIds,
+    customFeatures,
+    dismissedFeatureIds,
+    analysis?.questions,
+    dayRateUsd,
+    loadCatalog,
+    syncRecommendations,
+  ]);
 
   const featureById = useMemo(() => {
     const map: Record<string, FeatureCatalogItem> = {};
@@ -468,6 +665,11 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
     setDocuments([]);
     setCommentsByFinding({});
     setActiveProjectVersions([]);
+    setCollabProjectId(null);
+    setCollabState(null);
+    setGeneratedQuestionsResult(null);
+    setLatestShareResult(null);
+    setCompareResult(null);
     setSelectedFeatureIds([]);
     setSelectionHistory([]);
     setCustomFeatures([]);
@@ -487,6 +689,11 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
   const launchExample = useCallback(
     (text: string, hint: ProjectTypeHint) => {
       setActiveProjectId(null);
+      setCollabProjectId(null);
+      setCollabState(null);
+      setGeneratedQuestionsResult(null);
+      setLatestShareResult(null);
+      setCompareResult(null);
       setProjectName('');
       setProjectDescription('');
       setRequestText(text);
@@ -1075,32 +1282,59 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
     }
   };
 
-  const handleSaveCurrentProject = async (versionLabel = 'Snapshot saved') => {
-    const label = projectName.trim() || archetypeLabel;
-    const baseRecord: SavedProjectRecord = {
-      id: activeProjectId || `guest-${Date.now()}`,
-      workspaceId: activeWorkspaceId ?? undefined,
-      name: label,
-      projectDescription: projectDescription || requestText,
-      savedAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+  const buildCurrentSavedRecord = useCallback(
+    (overrideAnalysis?: AnalyzeResponse | null): SavedProjectRecord => {
+      const label = projectName.trim() || archetypeLabel;
+      const effectiveAnalysis = overrideAnalysis !== undefined ? overrideAnalysis : analysis;
+      return {
+        id: activeProjectId || `guest-${Date.now()}`,
+        workspaceId: activeWorkspaceId ?? undefined,
+        name: label,
+        projectDescription: projectDescription || requestText,
+        savedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        requestText,
+        projectTypeHint,
+        archetypeId,
+        archetypeLabel,
+        selectedFeatureIds,
+        customFeatures,
+        dayRateUsd,
+        completenessPercent: completeness?.overall_percent ?? 0,
+        readinessScore: readinessInsights.overallScore,
+        confirmedCount: effectiveAnalysis?.counts.confirmed ?? 0,
+        unclearCount: effectiveAnalysis?.counts.unclear ?? 0,
+        missingCount: effectiveAnalysis?.counts.missing ?? 0,
+        analysis: effectiveAnalysis,
+        comments: commentsByFinding,
+        documents,
+        sourceMode: isAuthenticated ? 'cloud' : 'guest',
+      };
+    },
+    [
+      projectName,
+      archetypeLabel,
+      analysis,
+      activeProjectId,
+      activeWorkspaceId,
+      projectDescription,
       requestText,
       projectTypeHint,
       archetypeId,
-      archetypeLabel,
       selectedFeatureIds,
       customFeatures,
       dayRateUsd,
-      completenessPercent: completeness?.overall_percent ?? 0,
-      readinessScore: readinessInsights.overallScore,
-      confirmedCount: analysis?.counts.confirmed ?? 0,
-      unclearCount: analysis?.counts.unclear ?? 0,
-      missingCount: analysis?.counts.missing ?? 0,
-      analysis,
-      comments: commentsByFinding,
+      completeness,
+      readinessInsights.overallScore,
+      commentsByFinding,
       documents,
-      sourceMode: isAuthenticated ? 'cloud' : 'guest',
-    };
+      isAuthenticated,
+    ],
+  );
+
+  const handleSaveCurrentProject = async (versionLabel = 'Snapshot saved') => {
+    const baseRecord = buildCurrentSavedRecord();
+    const label = baseRecord.name;
 
     if (isAuthenticated && authToken) {
       try {
@@ -1130,31 +1364,424 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
   };
 
   const handleMigrateGuestProjects = async () => {
-    if (!isAuthenticated || !authToken || guestProjects.length === 0) return;
+    if (!isAuthenticated || !authToken) return;
     try {
-      const migrated = await importGuestProjectsToCloud(
+      let migratedCount = 0;
+      if (guestProjects.length > 0) {
+        const migrated = await importGuestProjectsToCloud(
+          authToken,
+          activeWorkspaceId ?? undefined,
+          guestProjects,
+        );
+        setCloudProjects((prev) => [...migrated, ...prev]);
+        persistGuestProjects([]);
+        migratedCount += migrated.length;
+      }
+      const collabMig = await migrateGuestCollabApi(
         authToken,
         activeWorkspaceId ?? undefined,
-        guestProjects,
       );
-      setCloudProjects((prev) => [...migrated, ...prev]);
-      persistGuestProjects([]);
-      recordActivity(
-        'Migrated guest projects',
-        `${migrated.length} project(s) moved to cloud workspace`,
-        'workspaces',
-      );
-      pushToast(
-        'Guest projects migrated',
-        `${migrated.length} browser-local project(s) safely saved to your account.`,
-        'success',
-      );
+      migratedCount += collabMig.migrated_count;
+      await refreshCloudProjects();
+      if (migratedCount > 0) {
+        recordActivity(
+          'Migrated guest projects',
+          `${migratedCount} project(s) moved to cloud workspace`,
+          'workspaces',
+        );
+        pushToast(
+          'Guest projects migrated',
+          `${migratedCount} browser-local/guest project(s) safely saved to your account.`,
+          'success',
+        );
+      }
     } catch (err) {
       pushToast(
         'Migration failed',
         err instanceof Error ? err.message : 'Unable to migrate guest projects.',
         'error',
       );
+    }
+  };
+
+  // --- Round 3 Handlers: Smart Questioner, Share Portals, Review Decisions, Versions & Scope Comparison ---
+
+  const ensureCollabSynced = useCallback(
+    async (overrideAnalysis?: AnalyzeResponse | null): Promise<CollaborationStateResponse | null> => {
+      const record = buildCurrentSavedRecord(overrideAnalysis);
+      if (!record.analysis && !record.requestText.trim()) return null;
+      setCollabLoading(true);
+      try {
+        const targetId =
+          collabProjectId ||
+          (isAuthenticated && activeProjectId && !activeProjectId.startsWith('guest-')
+            ? activeProjectId
+            : null);
+        const state = await ensureCollabProjectApi(authToken, record, targetId);
+        setCollabProjectId(state.project_id);
+        setCollabState(state);
+        return state;
+      } catch (err) {
+        pushToast(
+          'Collaboration sync error',
+          err instanceof Error ? err.message : 'Could not sync project collaboration state.',
+          'error',
+        );
+        return null;
+      } finally {
+        setCollabLoading(false);
+      }
+    },
+    [authToken, activeProjectId, collabProjectId, isAuthenticated, buildCurrentSavedRecord, pushToast],
+  );
+
+  const syncAnalysisFromCollabState = useCallback((raw: AnalyzeResponse): AnalyzeResponse => {
+    const { brief, deliverables } = syncDerivedOutputs(
+      raw.findings,
+      raw.brief,
+      raw.deliverables,
+      raw.project_type_reason,
+    );
+    return {
+      ...raw,
+      brief,
+      deliverables,
+      counts: computeCounts(raw.findings),
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!initialDraft?.collabProjectId) return;
+    fetchCollabStateApi(authToken, initialDraft.collabProjectId)
+      .then((state) => {
+        setCollabState(state);
+        if (state.latest_analysis) {
+          setAnalysis(syncAnalysisFromCollabState(state.latest_analysis));
+          setCommentsByFinding(state.comments || {});
+        }
+      })
+      .catch(() => {
+        // ignore if temporary project no longer exists
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const refreshCollabState = useCallback(async () => {
+    if (!collabProjectId) return;
+    setCollabLoading(true);
+    try {
+      const state = await fetchCollabStateApi(authToken, collabProjectId);
+      setCollabState(state);
+      if (state.latest_analysis && analysis) {
+        const synced = syncAnalysisFromCollabState(state.latest_analysis);
+        setAnalysis(synced);
+        setCommentsByFinding(state.comments || {});
+      }
+    } catch {
+      // keep existing local state if refresh fails transiently
+    } finally {
+      setCollabLoading(false);
+    }
+  }, [authToken, collabProjectId, analysis, syncAnalysisFromCollabState]);
+
+  const handleGenerateSmartQuestions = async () => {
+    if (!analysis) {
+      pushToast('Analyse a request first', 'Run analysis on a client request before generating smart questions.', 'warning');
+      return;
+    }
+    setGeneratingSmartQuestions(true);
+    try {
+      const res = await generateSmartQuestionsApi({
+        request_text: analysis.request_text,
+        project_type: analysis.project_type,
+        domain_context: analysis.meta.domain_context || 'general',
+        findings: analysis.findings,
+        existing_questions: analysis.questions,
+        selected_feature_ids: selectedFeatureIds,
+      });
+      setGeneratedQuestionsResult(res);
+      recordActivity('Generated smart questions', `${res.generated_questions.length} candidate(s) (${res.mode})`, 'client_questions');
+      pushToast(
+        'Smart questions ready',
+        `${res.generated_questions.length} clarification question(s) generated via ${res.mode}.`,
+        'success',
+      );
+    } catch (err) {
+      pushToast('Question generation failed', err instanceof Error ? err.message : 'Error generating questions.', 'error');
+    } finally {
+      setGeneratingSmartQuestions(false);
+    }
+  };
+
+  const handleAcceptGeneratedQuestions = (items: ClarificationQuestion[]) => {
+    if (!analysis || items.length === 0) return;
+    const existingIds = new Set(analysis.questions.map((q) => q.id));
+    const existingTexts = new Set(analysis.questions.map((q) => q.question.trim().toLowerCase()));
+    const merged: ClarificationQuestion[] = [...analysis.questions];
+    let added = 0;
+    for (const item of items) {
+      const norm = item.question.trim().toLowerCase();
+      if (existingTexts.has(norm)) continue;
+      const safeId = existingIds.has(item.id) ? `${item.id}-${Date.now()}-${added}` : item.id;
+      existingIds.add(safeId);
+      existingTexts.add(norm);
+      merged.push({ ...item, id: safeId, sent_status: item.sent_status || 'draft' });
+      added += 1;
+    }
+    setAnalysis({ ...analysis, questions: merged });
+    if (generatedQuestionsResult) {
+      const addedNorms = new Set(items.map((i) => i.question.trim().toLowerCase()));
+      setGeneratedQuestionsResult({
+        ...generatedQuestionsResult,
+        generated_questions: generatedQuestionsResult.generated_questions.filter(
+          (g) => !addedNorms.has(g.question.trim().toLowerCase()),
+        ),
+      });
+    }
+    pushToast('Questions added', `Added ${added} question(s) to your client questionnaire.`, 'success');
+  };
+
+  const handleUpdateQuestionMeta = (
+    id: string,
+    updates: Partial<
+      Pick<
+        ClarificationQuestion,
+        'question_title' | 'question' | 'why_needed' | 'priority' | 'options' | 'sent_status'
+      >
+    >,
+  ) => {
+    if (!analysis) return;
+    setAnalysis({
+      ...analysis,
+      questions: analysis.questions.map((q) =>
+        q.id === id ? { ...q, ...updates, user_edited: true } : q,
+      ),
+    });
+  };
+
+  const handleMarkAllQuestionsSent = () => {
+    if (!analysis) return;
+    setAnalysis({
+      ...analysis,
+      questions: analysis.questions.map((q) =>
+        !q.sent_status || q.sent_status === 'draft' ? { ...q, sent_status: 'sent' as const } : q,
+      ),
+    });
+    pushToast('Questionnaire marked sent', 'Question statuses updated to Sent.', 'info');
+  };
+
+  const handleExportQuestionnairePdf = async () => {
+    if (!analysis) return;
+    try {
+      const blob = await exportQuestionnairePdfApi({
+        project_name: projectName.trim() || archetypeLabel,
+        questions: analysis.questions,
+        detected_conflicts: generatedQuestionsResult?.detected_conflicts || [],
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'briefready-client-questionnaire.pdf';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      pushToast('Questionnaire exported', 'Downloaded briefready-client-questionnaire.pdf.', 'success');
+    } catch (err) {
+      pushToast('PDF export failed', err instanceof Error ? err.message : 'Unable to export questionnaire.', 'error');
+    }
+  };
+
+  const handlePublishVersion = async (label: string, summary: string, isPublished = true) => {
+    const syncedState = await ensureCollabSynced();
+    if (!syncedState) return null;
+    try {
+      const ver = await publishVersionApi(authToken, syncedState.project_id, {
+        label,
+        summary,
+        is_published: isPublished,
+        actor_name: actorName,
+      });
+      const updated = await fetchCollabStateApi(authToken, syncedState.project_id);
+      setCollabState(updated);
+      recordActivity('Published version', `v${ver.version_number} — ${ver.label}`, 'version_history');
+      pushToast('Version created', `Saved v${ver.version_number}: ${ver.label}.`, 'success');
+      return ver;
+    } catch (err) {
+      pushToast('Publish failed', err instanceof Error ? err.message : 'Unable to save version.', 'error');
+      return null;
+    }
+  };
+
+  const handleRestoreVersion = async (versionId: string) => {
+    if (!collabProjectId) return;
+    try {
+      const state = await restoreVersionApi(authToken, collabProjectId, versionId);
+      setCollabState(state);
+      const latestVer = state.versions[0];
+      const snap = (latestVer?.snapshot || {}) as Record<string, unknown>;
+      if (state.latest_analysis) {
+        setAnalysis(syncAnalysisFromCollabState(state.latest_analysis));
+      }
+      if (typeof snap.request_text === 'string') setRequestText(snap.request_text);
+      if (Array.isArray(snap.selected_feature_ids)) {
+        setSelectedFeatureIds(snap.selected_feature_ids as string[]);
+      }
+      if (Array.isArray(snap.custom_features)) {
+        setCustomFeatures(snap.custom_features as CustomFeatureItem[]);
+      }
+      setCommentsByFinding(state.comments || {});
+      recordActivity('Restored version', `Created working revision v${state.current_version}`, 'version_history');
+      pushToast('Version restored', `Created working revision v${state.current_version} without overwriting history.`, 'success');
+    } catch (err) {
+      pushToast('Restore failed', err instanceof Error ? err.message : 'Could not restore version.', 'error');
+    }
+  };
+
+  const handleCreateShareLink = async (payload: {
+    share_kind: ShareKind;
+    title: string;
+    expires_in_hours?: number | null;
+    visibility_config: ShareVisibilityConfig;
+    revision_summary: string;
+  }): Promise<CreateShareLinkResponse | null> => {
+    const syncedState = await ensureCollabSynced();
+    if (!syncedState) return null;
+    try {
+      const res = await createShareLinkApi(authToken, syncedState.project_id, payload);
+      setLatestShareResult(res);
+      const updated = await fetchCollabStateApi(authToken, syncedState.project_id);
+      setCollabState(updated);
+      if (payload.share_kind !== 'brief_review' && analysis) {
+        handleMarkAllQuestionsSent();
+      }
+      recordActivity('Shared client link', `${res.share_link.title} (v${res.published_version.version_number})`, 'client_review');
+      pushToast('Client link generated', 'Copy and share the unique link — no client signup needed.', 'success');
+      return res;
+    } catch (err) {
+      pushToast('Share link failed', err instanceof Error ? err.message : 'Could not create share link.', 'error');
+      return null;
+    }
+  };
+
+  const handleRevokeShareLink = async (shareId: string) => {
+    if (!collabProjectId) return;
+    try {
+      await revokeShareLinkApi(authToken, collabProjectId, shareId);
+      const updated = await fetchCollabStateApi(authToken, collabProjectId);
+      setCollabState(updated);
+      recordActivity('Revoked share link', shareId, 'client_review');
+      pushToast('Share link revoked', 'Client access via that link is now disabled.', 'info');
+    } catch (err) {
+      pushToast('Revoke failed', err instanceof Error ? err.message : 'Could not revoke link.', 'error');
+    }
+  };
+
+  const handleReviewClientAnswer = async (payload: {
+    question_id: string;
+    decision: 'accept' | 'edit_and_accept' | 'decline';
+    final_selected_options: string[];
+    final_custom_answer: string;
+    review_note: string;
+    promote_related_finding: boolean;
+  }) => {
+    if (!collabProjectId) return;
+    try {
+      const state = await reviewClientQuestionAnswerApi(authToken, collabProjectId, payload);
+      setCollabState(state);
+      if (state.latest_analysis) {
+        const synced = syncAnalysisFromCollabState(state.latest_analysis);
+        setAnalysis(synced);
+        void syncRecommendations({
+          archId: archetypeId,
+          featureIds: selectedFeatureIds,
+          customs: customFeatures,
+          dismissed: dismissedFeatureIds,
+          qs: synced.questions,
+          rateUsd: dayRateUsd,
+        });
+      }
+      recordActivity('Reviewed client answer', `${payload.decision} on ${payload.question_id}`, 'client_questions');
+      pushToast('Client answer processed', 'Readiness & clarification status updated explicitly.', 'success');
+    } catch (err) {
+      pushToast('Review failed', err instanceof Error ? err.message : 'Could not update client answer.', 'error');
+    }
+  };
+
+  const handleResolveFeedbackDecision = async (payload: {
+    finding_id: string;
+    decision: 'accept_change' | 'reject_feedback' | 'mark_approved' | 'reset_pending';
+    updated_title?: string | null;
+    updated_explanation?: string | null;
+    updated_status?: FindingStatus | null;
+    freelancer_note: string;
+  }) => {
+    if (!collabProjectId) return;
+    try {
+      const state = await resolveFreelancerFeedbackApi(authToken, collabProjectId, payload);
+      setCollabState(state);
+      if (state.latest_analysis) {
+        setAnalysis(syncAnalysisFromCollabState(state.latest_analysis));
+      }
+      recordActivity('Updated approval status', `${payload.decision} on ${payload.finding_id}`, 'client_review');
+      pushToast('Approval decision saved', 'Requirement collaboration state updated cleanly.', 'success');
+    } catch (err) {
+      pushToast('Update failed', err instanceof Error ? err.message : 'Could not save decision.', 'error');
+    }
+  };
+
+  const handleRunScopeComparison = async (baseVersionId: string, targetVersionId: string) => {
+    const syncedState = await ensureCollabSynced();
+    if (!syncedState) return null;
+    setComparingVersions(true);
+    try {
+      const workingSnap =
+        baseVersionId === 'current' || targetVersionId === 'current'
+          ? {
+              version: syncedState.current_version,
+              name: projectName.trim() || archetypeLabel,
+              selected_feature_ids: selectedFeatureIds,
+              custom_features: customFeatures,
+              completeness_percent: completeness?.overall_percent ?? 0,
+              readiness_score: readinessInsights.overallScore,
+              analysis,
+              scope_estimation: scopeEstimation,
+            }
+          : null;
+      const result = await compareVersionsApi(authToken, syncedState.project_id, {
+        base_version_id: baseVersionId,
+        target_version_id: targetVersionId,
+        working_snapshot: workingSnap,
+      });
+      setCompareResult(result);
+      recordActivity(
+        'Compared brief versions',
+        `v${result.base_version_number} vs v${result.target_version_number} (+${result.counts.added} / -${result.counts.removed} / ~${result.counts.modified})`,
+        'scope_comparison',
+      );
+      return result;
+    } catch (err) {
+      pushToast('Comparison failed', err instanceof Error ? err.message : 'Could not compare versions.', 'error');
+      return null;
+    } finally {
+      setComparingVersions(false);
+    }
+  };
+
+  const handleExportScopeComparisonPdf = async (report: ScopeCompareResponse) => {
+    try {
+      const blob = await exportScopeComparisonPdfApi(report);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `briefready-scope-diff-v${report.base_version_number}-v${report.target_version_number}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      pushToast('Comparison PDF exported', 'Downloaded scope comparison report.', 'success');
+    } catch (err) {
+      pushToast('Export failed', err instanceof Error ? err.message : 'Could not export scope PDF.', 'error');
     }
   };
 
@@ -1173,11 +1800,19 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
     setCommentsByFinding(target.comments || {});
     setDocuments(target.documents || []);
     setDiscoveryReport(null);
+    setCompareResult(null);
+    setLatestShareResult(null);
+    setGeneratedQuestionsResult(null);
+    setCollabProjectId(target.sourceMode === 'cloud' ? target.id : null);
+    setCollabState(null);
 
     if (isAuthenticated && authToken && target.sourceMode === 'cloud') {
       fetchProjectVersions(authToken, target.id)
         .then(setActiveProjectVersions)
         .catch(() => setActiveProjectVersions([]));
+      fetchCollabStateApi(authToken, target.id)
+        .then(setCollabState)
+        .catch(() => setCollabState(null));
     } else {
       setActiveProjectVersions([]);
     }
@@ -1457,6 +2092,11 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
     documents,
     catalog,
     catalogLoading,
+    catalogError,
+    catalogUsingCache,
+    retryCatalog: () => void loadCatalog(true),
+    retryHealth,
+    recommendError,
     archetypeId,
     archetypeLabel,
     featureById,
@@ -1482,6 +2122,14 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
     cloudLoading,
     activeProjectVersions,
     activityLog,
+    collabProjectId,
+    collabState,
+    collabLoading,
+    generatedQuestionsResult,
+    generatingSmartQuestions,
+    latestShareResult,
+    compareResult,
+    comparingVersions,
     clarificationStats,
     readinessInsights,
     dashboardStats,
@@ -1525,5 +2173,20 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
     handleDeleteSavedProject,
     handleClearAllSavedProjects,
     handleSaveDocumentVersion,
+    ensureCollabSynced,
+    refreshCollabState,
+    handleGenerateSmartQuestions,
+    handleAcceptGeneratedQuestions,
+    handleUpdateQuestionMeta,
+    handleMarkAllQuestionsSent,
+    handleExportQuestionnairePdf,
+    handlePublishVersion,
+    handleRestoreVersion,
+    handleCreateShareLink,
+    handleRevokeShareLink,
+    handleReviewClientAnswer,
+    handleResolveFeedbackDecision,
+    handleRunScopeComparison,
+    handleExportScopeComparisonPdf,
   };
 }

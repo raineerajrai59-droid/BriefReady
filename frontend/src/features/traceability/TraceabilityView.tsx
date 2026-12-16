@@ -45,7 +45,7 @@ export function TraceabilityView({
         <h2 className="mt-3 font-display text-base font-bold text-[#181826]">
           No Active Analysis for Traceability
         </h2>
-        <p className="mx-auto mt-1 max-w-md text-xs text-[#64748B]">
+        <p className="mx-auto mt-1 max-w-md text-xs text-[#475569]">
           Analyse a client request first to inspect character-offset source quotes, AI inference reasoning, and dependency traceability.
         </p>
         <button
@@ -71,7 +71,7 @@ export function TraceabilityView({
           <h2 className="font-display text-base font-bold text-[#181826]">
             Requirement Traceability Matrix
           </h2>
-          <p className="mt-0.5 text-xs text-[#64748B]">
+          <p className="mt-0.5 text-xs text-[#475569]">
             Every extracted or inferred requirement traced back to verified client text offsets, deterministic rule matches, and upstream dependencies.
           </p>
         </div>
@@ -90,7 +90,7 @@ export function TraceabilityView({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-white px-4 py-3 shadow-card">
         <div className="relative">
           <Search
-            className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#94A3B8]"
+            className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#475569]"
             aria-hidden="true"
           />
           <input
@@ -119,7 +119,7 @@ export function TraceabilityView({
               className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                 sourceFilter === val
                   ? 'bg-[#6D4AFF] text-white'
-                  : 'bg-[#F8F8FB] text-[#64748B] hover:text-[#181826]'
+                  : 'bg-[#F8F8FB] text-[#475569] hover:text-[#181826]'
               }`}
             >
               {label}
@@ -132,7 +132,7 @@ export function TraceabilityView({
       <div className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-card">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[#E5E7EB] text-left text-xs">
-            <thead className="bg-[#F8F8FB] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+            <thead className="bg-[#F8F8FB] text-[11px] font-bold uppercase tracking-wider text-[#475569]">
               <tr>
                 <th className="px-4 py-3">ID &amp; Requirement</th>
                 <th className="px-4 py-3">Status &amp; Priority</th>
@@ -148,7 +148,7 @@ export function TraceabilityView({
                   <td className="max-w-[220px] px-4 py-3 align-top">
                     <div className="flex items-center gap-1.5">
                       <span className="font-mono text-[10px] font-bold text-[#6D4AFF]">{f.id}</span>
-                      <span className="rounded bg-[#F8F8FB] px-1.5 py-0.5 text-[10px] capitalize text-[#64748B]">
+                      <span className="rounded bg-[#F8F8FB] px-1.5 py-0.5 text-[10px] capitalize text-[#475569]">
                         {f.category}
                       </span>
                     </div>
@@ -186,7 +186,7 @@ export function TraceabilityView({
 
                   <td className="px-4 py-3 align-top">
                     {(f.depends_on?.length ?? 0) === 0 && (f.related_finding_ids?.length ?? 0) === 0 ? (
-                      <span className="text-[#94A3B8]">Root / standalone</span>
+                      <span className="text-[#475569]">Root / standalone</span>
                     ) : (
                       <div className="space-y-1 text-[11px]">
                         {(f.depends_on?.length ?? 0) > 0 && (
@@ -195,7 +195,7 @@ export function TraceabilityView({
                           </p>
                         )}
                         {(f.related_finding_ids?.length ?? 0) > 0 && (
-                          <p className="text-[#64748B]">
+                          <p className="text-[#475569]">
                             Related: {f.related_finding_ids?.slice(0, 4).join(', ')}
                           </p>
                         )}

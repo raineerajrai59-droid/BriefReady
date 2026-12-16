@@ -1,21 +1,97 @@
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { ToastContainer } from './components/ToastContainer';
 import { AuthScreen } from './features/auth/AuthScreen';
 import { DashboardView } from './features/dashboard/DashboardView';
-import { WorkspacesView } from './features/workspaces/WorkspacesView';
 import { NewProjectView } from './features/projects/NewProjectView';
-import { ProjectHistoryView } from './features/projects/ProjectHistoryView';
-import { RequirementAnalysisView } from './features/analysis/RequirementAnalysisView';
-import { FeatureDiscoveryView } from './features/discovery/FeatureDiscoveryView';
-import { TraceabilityView } from './features/traceability/TraceabilityView';
-import { DocumentsView } from './features/documents/DocumentsView';
-import { SettingsView } from './features/settings/SettingsView';
-import { HelpSupportView } from './features/help/HelpSupportView';
 import { useAuth } from './hooks/useAuth';
 import { MAX_CHARS, useBriefReadyWorkspace } from './hooks/useBriefReadyWorkspace';
 
+const WorkspacesView = lazy(() =>
+  import('./features/workspaces/WorkspacesView').then((m) => ({ default: m.WorkspacesView })),
+);
+const ProjectHistoryView = lazy(() =>
+  import('./features/projects/ProjectHistoryView').then((m) => ({
+    default: m.ProjectHistoryView,
+  })),
+);
+const RequirementAnalysisView = lazy(() =>
+  import('./features/analysis/RequirementAnalysisView').then((m) => ({
+    default: m.RequirementAnalysisView,
+  })),
+);
+const ClientQuestionsHubView = lazy(() =>
+  import('./features/collaboration/ClientQuestionsHubView').then((m) => ({
+    default: m.ClientQuestionsHubView,
+  })),
+);
+const ClientReviewApprovalView = lazy(() =>
+  import('./features/collaboration/ClientReviewApprovalView').then((m) => ({
+    default: m.ClientReviewApprovalView,
+  })),
+);
+const VersionHistoryView = lazy(() =>
+  import('./features/collaboration/VersionHistoryView').then((m) => ({
+    default: m.VersionHistoryView,
+  })),
+);
+const ScopeComparisonView = lazy(() =>
+  import('./features/collaboration/ScopeComparisonView').then((m) => ({
+    default: m.ScopeComparisonView,
+  })),
+);
+const ClientPortalView = lazy(() =>
+  import('./features/portal/ClientPortalView').then((m) => ({ default: m.ClientPortalView })),
+);
+const FeatureDiscoveryView = lazy(() =>
+  import('./features/discovery/FeatureDiscoveryView').then((m) => ({
+    default: m.FeatureDiscoveryView,
+  })),
+);
+const TraceabilityView = lazy(() =>
+  import('./features/traceability/TraceabilityView').then((m) => ({
+    default: m.TraceabilityView,
+  })),
+);
+const DocumentsView = lazy(() =>
+  import('./features/documents/DocumentsView').then((m) => ({ default: m.DocumentsView })),
+);
+const SettingsView = lazy(() =>
+  import('./features/settings/SettingsView').then((m) => ({ default: m.SettingsView })),
+);
+const HelpSupportView = lazy(() =>
+  import('./features/help/HelpSupportView').then((m) => ({ default: m.HelpSupportView })),
+);
+
+function ViewLoadingFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex min-h-[240px] items-center justify-center rounded-xl border border-[#E5E7EB] bg-white p-8 text-sm font-medium text-[#475569]"
+    >
+      Loading workspace module...
+    </div>
+  );
+}
+
+function extractShareTokenFromLocation(): string | null {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const qToken = params.get('share');
+    if (qToken && qToken.trim()) return qToken.trim();
+    const hashMatch = window.location.hash.match(/^#\/?share\/([^/?#]+)/);
+    if (hashMatch?.[1]) return decodeURIComponent(hashMatch[1]);
+  } catch {
+    // ignore URL parsing errors
+  }
+  return null;
+}
+
 export default function App() {
+  const [shareToken, setShareToken] = useState<string | null>(() => extractShareTokenFromLocation());
+  const [comparePreselect, setComparePreselect] = useState<{ baseId?: string; targetId?: string }>({});
   const auth = useAuth();
   const ws = useBriefReadyWorkspace({
     authToken: auth.token,
@@ -24,9 +100,49 @@ export default function App() {
     userName: auth.user?.full_name,
   });
 
+  useEffect(() => {
+    const syncToken = () => setShareToken(extractShareTokenFromLocation());
+    window.addEventListener('popstate', syncToken);
+    window.addEventListener('hashchange', syncToken);
+    return () => {
+      window.removeEventListener('popstate', syncToken);
+      window.removeEventListener('hashchange', syncToken);
+    };
+  }, []);
+
+  // Automatically sync/refresh live collaboration state when navigating into Round 3 hubs
+  useEffect(() => {
+    const isCollabPage =
+      ws.activePage === 'client_questions' ||
+      ws.activePage === 'client_review' ||
+      ws.activePage === 'version_history' ||
+      ws.activePage === 'scope_comparison';
+    if (!isCollabPage || !ws.analysis) return;
+    if (ws.collabProjectId) {
+      void ws.refreshCollabState();
+    } else {
+      void ws.ensureCollabSynced();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ws.activePage]);
+
+  if (shareToken) {
+    return (
+      <Suspense fallback={<ViewLoadingFallback />}>
+        <ClientPortalView
+          shareToken={shareToken}
+          onExitToWorkspace={() => {
+            window.history.replaceState({}, '', '/');
+            setShareToken(null);
+          }}
+        />
+      </Suspense>
+    );
+  }
+
   if (auth.restoring) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8F8FB] text-sm font-medium text-[#64748B]">
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F8FB] text-sm font-medium text-[#475569]">
         Restoring BriefReady workspace...
       </div>
     );
@@ -55,6 +171,12 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen bg-[#F8F8FB] text-[#181826]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#4E31D4] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       {/* Persistent Collapsible Navigation Sidebar */}
       <Sidebar
         activePage={ws.activePage}
@@ -89,7 +211,12 @@ export default function App() {
           onSignOut={() => void auth.signOut()}
         />
 
-        <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 focus:outline-none sm:px-6 lg:px-8"
+        >
+          <Suspense fallback={<ViewLoadingFallback />}>
           {ws.activePage === 'dashboard' && (
             <DashboardView
               workspaceName={activeWorkspaceName}
@@ -196,6 +323,9 @@ export default function App() {
               featureNameById={ws.featureNameById}
               suggestedFeatures={ws.suggestedFeatures}
               onGoToFeatureLibrary={() => ws.navigateTo('feature_library')}
+              onOpenQuestionsStudio={() => ws.navigateTo('client_questions')}
+              onOpenClientReview={() => ws.navigateTo('client_review')}
+              onOpenScopeCompare={() => ws.navigateTo('scope_comparison')}
             />
           )}
 
@@ -207,6 +337,9 @@ export default function App() {
               onChangeArchetype={ws.handleChangeArchetype}
               catalog={ws.catalog}
               catalogLoading={ws.catalogLoading}
+              catalogError={ws.catalogError}
+              catalogUsingCache={ws.catalogUsingCache}
+              onRetryCatalog={ws.retryCatalog}
               selectedFeatureIds={ws.selectedFeatureIds}
               customFeatures={ws.customFeatures}
               recommendations={ws.recommendations}
@@ -240,6 +373,83 @@ export default function App() {
                 ws.navigateTo('requirement_analysis');
               }}
               onStartNewProject={ws.startNewProject}
+            />
+          )}
+
+          {ws.activePage === 'client_questions' && (
+            <ClientQuestionsHubView
+              analysis={ws.analysis}
+              projectName={ws.projectName}
+              collabState={ws.collabState}
+              collabLoading={ws.collabLoading}
+              generatedQuestionsResult={ws.generatedQuestionsResult}
+              generatingSmartQuestions={ws.generatingSmartQuestions}
+              latestShareResult={ws.latestShareResult}
+              onGenerateSmartQuestions={() => void ws.handleGenerateSmartQuestions()}
+              onAcceptGeneratedQuestions={ws.handleAcceptGeneratedQuestions}
+              onUpdateQuestionMeta={ws.handleUpdateQuestionMeta}
+              onMoveQuestion={ws.handleMoveQuestion}
+              onDeleteQuestion={ws.handleDeleteQuestion}
+              onAddQuestion={ws.handleAddQuestion}
+              onMarkAllSent={ws.handleMarkAllQuestionsSent}
+              onExportQuestionnairePdf={() => void ws.handleExportQuestionnairePdf()}
+              onCreateShareLink={ws.handleCreateShareLink}
+              onRevokeShareLink={(sid) => void ws.handleRevokeShareLink(sid)}
+              onRefreshCollabState={() => void ws.refreshCollabState()}
+              onReviewClientAnswer={(payload) => void ws.handleReviewClientAnswer(payload)}
+              onGoToAnalysis={() => ws.navigateTo('requirement_analysis')}
+              onOpenBriefPreview={() => {
+                ws.setAnalysisSubTab('brief');
+                ws.navigateTo('requirement_analysis');
+              }}
+            />
+          )}
+
+          {ws.activePage === 'client_review' && (
+            <ClientReviewApprovalView
+              analysis={ws.analysis}
+              projectName={ws.projectName}
+              collabState={ws.collabState}
+              collabLoading={ws.collabLoading}
+              latestShareResult={ws.latestShareResult}
+              onCreateShareLink={ws.handleCreateShareLink}
+              onRevokeShareLink={(sid) => void ws.handleRevokeShareLink(sid)}
+              onRefreshCollabState={() => void ws.refreshCollabState()}
+              onResolveFeedbackDecision={(payload) => void ws.handleResolveFeedbackDecision(payload)}
+              onGoToAnalysis={() => ws.navigateTo('requirement_analysis')}
+              onGoToVersions={() => ws.navigateTo('version_history')}
+            />
+          )}
+
+          {ws.activePage === 'version_history' && (
+            <VersionHistoryView
+              analysis={ws.analysis}
+              projectName={ws.projectName}
+              collabState={ws.collabState}
+              collabLoading={ws.collabLoading}
+              onSyncCollab={() => void ws.ensureCollabSynced()}
+              onPublishVersion={ws.handlePublishVersion}
+              onRestoreVersion={(vid) => void ws.handleRestoreVersion(vid)}
+              onOpenScopeCompare={(baseId, targetId) => {
+                setComparePreselect({ baseId, targetId });
+                ws.navigateTo('scope_comparison');
+              }}
+              onGoToAnalysis={() => ws.navigateTo('requirement_analysis')}
+            />
+          )}
+
+          {ws.activePage === 'scope_comparison' && (
+            <ScopeComparisonView
+              analysis={ws.analysis}
+              collabState={ws.collabState}
+              compareResult={ws.compareResult}
+              comparingVersions={ws.comparingVersions}
+              preselectedBaseId={comparePreselect.baseId}
+              preselectedTargetId={comparePreselect.targetId}
+              onSyncCollab={() => ws.ensureCollabSynced()}
+              onRunCompare={ws.handleRunScopeComparison}
+              onExportComparisonPdf={(rep) => void ws.handleExportScopeComparisonPdf(rep)}
+              onGoToAnalysis={() => ws.navigateTo('requirement_analysis')}
             />
           )}
 
@@ -311,6 +521,7 @@ export default function App() {
           {ws.activePage === 'help_support' && (
             <HelpSupportView health={ws.health} onNavigate={ws.navigateTo} />
           )}
+          </Suspense>
         </main>
       </div>
 

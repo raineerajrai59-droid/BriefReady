@@ -130,12 +130,12 @@ export const CATEGORY_THEMES: Record<SidebarCategory, CategoryVisualTheme> = {
     borderClass: 'border-[#E99A42]/25',
     selectedBorder: 'border-[#E99A42]',
     iconBg: 'bg-[#FFF2E2]',
-    iconText: 'text-[#C87922]',
+    iconText: 'text-[#9A4D00]',
     badgeBg: 'bg-[#FFF2E2]',
-    badgeText: 'text-[#C87922]',
+    badgeText: 'text-[#9A4D00]',
     dotBg: 'bg-[#E99A42]',
     addBtn: 'bg-[#4F6BED] text-white hover:bg-[#3F59D4]',
-    selectedBtn: 'bg-[#FFF2E2] text-[#C87922] border border-[#E99A42]/40',
+    selectedBtn: 'bg-[#FFF2E2] text-[#9A4D00] border border-[#E99A42]/40',
   },
   Communication: {
     icon: MessageSquare,
@@ -146,12 +146,12 @@ export const CATEGORY_THEMES: Record<SidebarCategory, CategoryVisualTheme> = {
     borderClass: 'border-[#D96B9B]/25',
     selectedBorder: 'border-[#D96B9B]',
     iconBg: 'bg-[#FCEBF3]',
-    iconText: 'text-[#C24D81]',
+    iconText: 'text-[#9D2F61]',
     badgeBg: 'bg-[#FCEBF3]',
-    badgeText: 'text-[#C24D81]',
+    badgeText: 'text-[#9D2F61]',
     dotBg: 'bg-[#D96B9B]',
     addBtn: 'bg-[#D96B9B] text-white hover:bg-[#C25484]',
-    selectedBtn: 'bg-[#FCEBF3] text-[#C24D81] border border-[#D96B9B]/35',
+    selectedBtn: 'bg-[#FCEBF3] text-[#9D2F61] border border-[#D96B9B]/35',
   },
   'AI & Automation': {
     icon: Sparkles,
@@ -210,12 +210,12 @@ export const CATEGORY_THEMES: Record<SidebarCategory, CategoryVisualTheme> = {
     borderClass: 'border-[#E99A42]/25',
     selectedBorder: 'border-[#E99A42]',
     iconBg: 'bg-[#FFF2E2]',
-    iconText: 'text-[#C87922]',
+    iconText: 'text-[#9A4D00]',
     badgeBg: 'bg-[#FFF2E2]',
-    badgeText: 'text-[#C87922]',
+    badgeText: 'text-[#9A4D00]',
     dotBg: 'bg-[#E99A42]',
     addBtn: 'bg-[#4F6BED] text-white hover:bg-[#3F59D4]',
-    selectedBtn: 'bg-[#FFF2E2] text-[#C87922] border border-[#E99A42]/40',
+    selectedBtn: 'bg-[#FFF2E2] text-[#9A4D00] border border-[#E99A42]/40',
   },
   Notifications: {
     icon: Bell,
@@ -226,12 +226,12 @@ export const CATEGORY_THEMES: Record<SidebarCategory, CategoryVisualTheme> = {
     borderClass: 'border-[#D96B9B]/25',
     selectedBorder: 'border-[#D96B9B]',
     iconBg: 'bg-[#FCEBF3]',
-    iconText: 'text-[#C24D81]',
+    iconText: 'text-[#9D2F61]',
     badgeBg: 'bg-[#FCEBF3]',
-    badgeText: 'text-[#C24D81]',
+    badgeText: 'text-[#9D2F61]',
     dotBg: 'bg-[#D96B9B]',
     addBtn: 'bg-[#D96B9B] text-white hover:bg-[#C25484]',
-    selectedBtn: 'bg-[#FCEBF3] text-[#C24D81] border border-[#D96B9B]/35',
+    selectedBtn: 'bg-[#FCEBF3] text-[#9D2F61] border border-[#D96B9B]/35',
   },
   'Other Features': {
     icon: Layers,
@@ -257,10 +257,10 @@ export function getArchetypeVisual(archetypeId: string): {
   iconText: string;
 } {
   if (archetypeId.includes('ecommerce') || archetypeId.includes('fashion')) {
-    return { icon: Store, iconBg: 'bg-[#FFF2E2]', iconText: 'text-[#C87922]' };
+    return { icon: Store, iconBg: 'bg-[#FFF2E2]', iconText: 'text-[#9A4D00]' };
   }
   if (archetypeId.includes('restaurant') || archetypeId.includes('food')) {
-    return { icon: UtensilsCrossed, iconBg: 'bg-[#FCEBF3]', iconText: 'text-[#C24D81]' };
+    return { icon: UtensilsCrossed, iconBg: 'bg-[#FCEBF3]', iconText: 'text-[#9D2F61]' };
   }
   if (archetypeId.includes('learning') || archetypeId.includes('education')) {
     return { icon: GraduationCap, iconBg: 'bg-[#F1EBFF]', iconText: 'text-[#8064D8]' };

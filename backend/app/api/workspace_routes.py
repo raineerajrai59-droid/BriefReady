@@ -29,7 +29,7 @@ router = APIRouter(prefix="/api/v1", tags=["Workspaces & Projects"])
 
 
 @router.get("/workspaces", response_model=List[WorkspaceResponse])
-async def list_workspaces_endpoint(
+def list_workspaces_endpoint(
     request: Request,
     ctx: Tuple[UserProfile, list[WorkspaceResponse], str] = Depends(get_current_user_context),
 ) -> List[WorkspaceResponse]:
@@ -38,7 +38,7 @@ async def list_workspaces_endpoint(
 
 
 @router.post("/workspaces", response_model=WorkspaceResponse, status_code=201)
-async def create_workspace_endpoint(
+def create_workspace_endpoint(
     payload: WorkspaceCreateRequest,
     request: Request,
     ctx: Tuple[UserProfile, list[WorkspaceResponse], str] = Depends(get_current_user_context),
@@ -51,7 +51,7 @@ async def create_workspace_endpoint(
 
 
 @router.put("/workspaces/{workspace_id}", response_model=WorkspaceResponse)
-async def update_workspace_endpoint(
+def update_workspace_endpoint(
     workspace_id: str,
     payload: WorkspaceUpdateRequest,
     request: Request,
@@ -67,7 +67,7 @@ async def update_workspace_endpoint(
 
 
 @router.get("/projects", response_model=List[ProjectRecordResponse])
-async def list_projects_endpoint(
+def list_projects_endpoint(
     request: Request,
     workspace_id: Optional[str] = Query(default=None),
     ctx: Tuple[UserProfile, list[WorkspaceResponse], str] = Depends(get_current_user_context),
@@ -77,7 +77,7 @@ async def list_projects_endpoint(
 
 
 @router.post("/projects", response_model=ProjectRecordResponse, status_code=201)
-async def save_project_endpoint(
+def save_project_endpoint(
     payload: ProjectSaveRequest,
     request: Request,
     ctx: Tuple[UserProfile, list[WorkspaceResponse], str] = Depends(get_current_user_context),
@@ -90,7 +90,7 @@ async def save_project_endpoint(
 
 
 @router.post("/projects/import", response_model=List[ProjectRecordResponse])
-async def import_guest_projects_endpoint(
+def import_guest_projects_endpoint(
     payload: ProjectImportRequest,
     request: Request,
     ctx: Tuple[UserProfile, list[WorkspaceResponse], str] = Depends(get_current_user_context),
@@ -116,7 +116,7 @@ async def import_guest_projects_endpoint(
 
 
 @router.get("/projects/{project_id}", response_model=ProjectRecordResponse)
-async def get_project_endpoint(
+def get_project_endpoint(
     project_id: str,
     request: Request,
     ctx: Tuple[UserProfile, list[WorkspaceResponse], str] = Depends(get_current_user_context),
@@ -129,7 +129,7 @@ async def get_project_endpoint(
 
 
 @router.put("/projects/{project_id}", response_model=ProjectRecordResponse)
-async def update_project_endpoint(
+def update_project_endpoint(
     project_id: str,
     payload: ProjectSaveRequest,
     request: Request,
@@ -144,7 +144,7 @@ async def update_project_endpoint(
 
 
 @router.delete("/projects/{project_id}")
-async def delete_project_endpoint(
+def delete_project_endpoint(
     project_id: str,
     request: Request,
     ctx: Tuple[UserProfile, list[WorkspaceResponse], str] = Depends(get_current_user_context),
@@ -158,7 +158,7 @@ async def delete_project_endpoint(
 
 
 @router.get("/projects/{project_id}/versions", response_model=List[ProjectVersionResponse])
-async def project_versions_endpoint(
+def project_versions_endpoint(
     project_id: str,
     request: Request,
     ctx: Tuple[UserProfile, list[WorkspaceResponse], str] = Depends(get_current_user_context),

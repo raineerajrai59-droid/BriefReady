@@ -122,7 +122,7 @@ export function RequirementGraphWorkspace({
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition ${
                 viewMode === 'graph'
                   ? 'bg-white text-[#6D4AFF] shadow-sm'
-                  : 'text-[#64748B] hover:text-[#181826]'
+                  : 'text-[#475569] hover:text-[#181826]'
               }`}
             >
               <GitFork className="h-3.5 w-3.5" aria-hidden="true" />
@@ -134,14 +134,14 @@ export function RequirementGraphWorkspace({
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition ${
                 viewMode === 'list'
                   ? 'bg-white text-[#6D4AFF] shadow-sm'
-                  : 'text-[#64748B] hover:text-[#181826]'
+                  : 'text-[#475569] hover:text-[#181826]'
               }`}
             >
               <List className="h-3.5 w-3.5" aria-hidden="true" />
               Structured List View
             </button>
           </div>
-          <span className="hidden text-xs text-[#64748B] sm:inline">
+          <span className="hidden text-xs text-[#475569] sm:inline">
             Showing {filtered.length} of {findings.length} requirement node(s)
           </span>
         </div>
@@ -230,7 +230,7 @@ export function RequirementGraphWorkspace({
           <div className="space-y-2.5 border-b border-[#E5E7EB] pb-3">
             <div className="relative">
               <Search
-                className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#94A3B8]"
+                className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#475569]"
                 aria-hidden="true"
               />
               <input
@@ -239,7 +239,7 @@ export function RequirementGraphWorkspace({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search requirements..."
                 aria-label="Filter requirement collection by search"
-                className="w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] py-1.5 pl-8 pr-2.5 text-xs text-[#181826] placeholder:text-[#94A3B8] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
+                className="w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] py-1.5 pl-8 pr-2.5 text-xs text-[#181826] placeholder:text-[#525C6B] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -253,7 +253,7 @@ export function RequirementGraphWorkspace({
                   className={`rounded-md px-2 py-1 text-[10px] font-semibold capitalize transition ${
                     statusFilter === st
                       ? 'bg-[#6D4AFF] text-white'
-                      : 'bg-[#F8F8FB] text-[#64748B] hover:text-[#181826]'
+                      : 'bg-[#F8F8FB] text-[#475569] hover:text-[#181826]'
                   }`}
                 >
                   {st}
@@ -293,7 +293,7 @@ export function RequirementGraphWorkspace({
 
           <ul className="thin-scroll mt-3 max-h-[420px] flex-1 space-y-1.5 overflow-y-auto pr-1">
             {filtered.length === 0 ? (
-              <li className="py-6 text-center text-xs text-[#64748B]">
+              <li className="py-6 text-center text-xs text-[#475569]">
                 No requirements match these filters.
               </li>
             ) : (
@@ -317,11 +317,11 @@ export function RequirementGraphWorkspace({
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[#64748B]">
+                        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[#475569]">
                           <span className={`h-2 w-2 rounded-full ${dotColor}`} />
                           {f.id}
                         </span>
-                        <span className="text-[10px] font-semibold text-[#64748B]">
+                        <span className="text-[10px] font-semibold text-[#475569]">
                           {f.priority}
                         </span>
                       </div>

@@ -25,6 +25,8 @@ interface BriefTabProps {
   generatingBrief: boolean;
   finalBriefGenerated: boolean;
   answeredCount: number;
+  onOpenClientReview?: () => void;
+  onOpenScopeCompare?: () => void;
 }
 
 export function BriefTab({
@@ -37,6 +39,8 @@ export function BriefTab({
   generatingBrief,
   finalBriefGenerated,
   answeredCount,
+  onOpenClientReview,
+  onOpenScopeCompare,
 }: BriefTabProps) {
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [draftLines, setDraftLines] = useState('');
@@ -80,14 +84,14 @@ export function BriefTab({
     }
     if (tag === 'to_be_clarified') {
       return (
-        <span className="rounded-full bg-[#FFF2E2] px-2.5 py-0.5 text-[11px] font-semibold text-[#C87922]">
+        <span className="rounded-full bg-[#FFF2E2] px-2.5 py-0.5 text-[11px] font-semibold text-[#9A4D00]">
           To be clarified
         </span>
       );
     }
     if (tag === 'to_be_confirmed') {
       return (
-        <span className="rounded-full bg-[#FCEBF3] px-2.5 py-0.5 text-[11px] font-semibold text-[#C24D81]">
+        <span className="rounded-full bg-[#FCEBF3] px-2.5 py-0.5 text-[11px] font-semibold text-[#9D2F61]">
           To be confirmed
         </span>
       );
@@ -103,12 +107,12 @@ export function BriefTab({
     <div className="space-y-4">
       <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#E99A42]/30 bg-[#FFF2E2]/70 p-4 sm:flex-row sm:items-center">
         <div className="flex items-start gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-[#C87922] shadow-sm">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-[#9A4D00] shadow-sm">
             <FileWarning className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-xs font-bold tracking-wide text-[#C87922]">{brief.banner}</p>
-            <p className="mt-0.5 text-xs text-[#73798C]">
+            <p className="text-xs font-bold tracking-wide text-[#9A4D00]">{brief.banner}</p>
+            <p className="mt-0.5 text-xs text-[#475569]">
               Only verified Confirmed items appear as settled facts. Unclear items stay labelled
               &ldquo;To be clarified.&rdquo; and Missing items &ldquo;To be confirmed.&rdquo;
             </p>
@@ -162,6 +166,26 @@ export function BriefTab({
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             {exporting ? 'Exporting PDF...' : 'Export PDF'}
           </button>
+
+          {onOpenClientReview && (
+            <button
+              type="button"
+              onClick={onOpenClientReview}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#6D4AFF] bg-[#F4F1FF] px-3.5 py-2 text-xs font-semibold text-[#5B35F5] hover:bg-violet-100"
+            >
+              Share for Client Review
+            </button>
+          )}
+
+          {onOpenScopeCompare && (
+            <button
+              type="button"
+              onClick={onOpenScopeCompare}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#EAECF2] bg-white px-3.5 py-2 text-xs font-semibold text-[#20243A] hover:bg-[#F8F8FB]"
+            >
+              Compare Versions
+            </button>
+          )}
         </div>
       </div>
 
@@ -176,7 +200,7 @@ export function BriefTab({
       )}
 
       {exportError && (
-        <div role="alert" className="rounded-xl border border-[#D96B9B]/35 bg-[#FCEBF3] px-3 py-2 text-xs text-[#C24D81]">
+        <div role="alert" className="rounded-xl border border-[#D96B9B]/35 bg-[#FCEBF3] px-3 py-2 text-xs text-[#9D2F61]">
           {exportError}
         </div>
       )}
@@ -208,7 +232,7 @@ export function BriefTab({
                       type="button"
                       onClick={() => onResetSection(section.key)}
                       title="Re-sync from findings"
-                      className="rounded-lg bg-white p-1.5 text-[#73798C] shadow-sm hover:text-[#4F6BED]"
+                      className="rounded-lg bg-white p-1.5 text-[#475569] shadow-sm hover:text-[#4F6BED]"
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -260,7 +284,7 @@ export function BriefTab({
                     <button
                       type="button"
                       onClick={() => setEditingKey(null)}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#EAECF2] bg-white px-3 py-1.5 text-xs font-semibold text-[#73798C]"
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#EAECF2] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569]"
                     >
                       <X className="h-3.5 w-3.5" aria-hidden="true" />
                       Cancel

@@ -175,14 +175,14 @@ export function InteractiveQuestionCard({
     }
     if (q.answer_status === 'not_decided') {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-[#EAECF2] bg-[#F6F7FB] px-2.5 py-0.5 text-[11px] font-semibold text-[#73798C]">
+        <span className="inline-flex items-center gap-1 rounded-full border border-[#EAECF2] bg-[#F6F7FB] px-2.5 py-0.5 text-[11px] font-semibold text-[#475569]">
           <Clock className="h-3 w-3" aria-hidden="true" />
           Not decided yet
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-[#E99A42]/30 bg-[#FFF2E2] px-2.5 py-0.5 text-[11px] font-semibold text-[#C87922]">
+      <span className="inline-flex items-center gap-1 rounded-full border border-[#E99A42]/30 bg-[#FFF2E2] px-2.5 py-0.5 text-[11px] font-semibold text-[#9A4D00]">
         <HelpCircle className="h-3 w-3 text-[#E99A42]" aria-hidden="true" />
         Needs Answer
       </span>
@@ -205,13 +205,13 @@ export function InteractiveQuestionCard({
             <span
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${
                 q.status_context === 'missing'
-                  ? 'bg-[#FCEBF3] text-[#C24D81]'
-                  : 'bg-[#FFF2E2] text-[#C87922]'
+                  ? 'bg-[#FCEBF3] text-[#9D2F61]'
+                  : 'bg-[#FFF2E2] text-[#9A4D00]'
               }`}
             >
               {q.status_context === 'missing' ? 'Missing decision' : 'Unclear wording'}
             </span>
-            <span className="text-xs font-semibold text-[#73798C]">· {q.related_topic}</span>
+            <span className="text-xs font-semibold text-[#475569]">· {q.related_topic}</span>
             {q.user_edited && (
               <span className="rounded-full bg-[#EAF0FF] px-2 py-0.5 text-[11px] font-semibold text-[#4F6BED]">
                 User-edited
@@ -245,7 +245,7 @@ export function InteractiveQuestionCard({
                 <button
                   type="button"
                   onClick={() => setEditingText(false)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[#EAECF2] bg-white px-3 py-1 text-xs font-semibold text-[#73798C]"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#EAECF2] bg-white px-3 py-1 text-xs font-semibold text-[#475569]"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                   Cancel
@@ -257,7 +257,7 @@ export function InteractiveQuestionCard({
           )}
 
           {q.why_needed && (
-            <p className="text-xs leading-relaxed text-[#73798C]">
+            <p className="text-xs leading-relaxed text-[#475569]">
               <strong className="font-semibold text-[#20243A]">Why this is needed:</strong>{' '}
               {q.why_needed}
             </p>
@@ -265,7 +265,7 @@ export function InteractiveQuestionCard({
 
           {q.source_evidence_phrase && (
             <p className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-[#E99A42]/30 bg-[#FFF2E2] px-2.5 py-1 text-xs text-[#20243A]">
-              <span className="font-semibold text-[#C87922]">Original client phrase:</span>
+              <span className="font-semibold text-[#9A4D00]">Original client phrase:</span>
               <span className="font-mono">&ldquo;{q.source_evidence_phrase}&rdquo;</span>
             </p>
           )}
@@ -285,7 +285,7 @@ export function InteractiveQuestionCard({
               </>
             ) : (
               <>
-                <Copy className="h-3 w-3 text-[#73798C]" aria-hidden="true" />
+                <Copy className="h-3 w-3 text-[#475569]" aria-hidden="true" />
                 Copy
               </>
             )}
@@ -301,7 +301,7 @@ export function InteractiveQuestionCard({
               aria-label="Edit question"
               className="inline-flex items-center gap-1 rounded-lg border border-[#EAECF2] bg-[#F6F7FB] px-2 py-1 text-xs font-semibold text-[#20243A] hover:bg-[#EAF0FF] hover:text-[#4F6BED]"
             >
-              <Edit3 className="h-3 w-3 text-[#73798C]" aria-hidden="true" />
+              <Edit3 className="h-3 w-3 text-[#475569]" aria-hidden="true" />
               Edit
             </button>
           )}
@@ -313,7 +313,7 @@ export function InteractiveQuestionCard({
                 disabled={index === 0}
                 onClick={() => onMoveQuestion(q.id, 'up')}
                 aria-label="Move question up"
-                className="rounded-lg border border-[#EAECF2] bg-[#F6F7FB] p-1 text-[#73798C] hover:text-[#4F6BED] disabled:opacity-40"
+                className="rounded-lg border border-[#EAECF2] bg-[#F6F7FB] p-1 text-[#475569] hover:text-[#4F6BED] disabled:opacity-40"
               >
                 <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -322,7 +322,7 @@ export function InteractiveQuestionCard({
                 disabled={index === totalVisible - 1}
                 onClick={() => onMoveQuestion(q.id, 'down')}
                 aria-label="Move question down"
-                className="rounded-lg border border-[#EAECF2] bg-[#F6F7FB] p-1 text-[#73798C] hover:text-[#4F6BED] disabled:opacity-40"
+                className="rounded-lg border border-[#EAECF2] bg-[#F6F7FB] p-1 text-[#475569] hover:text-[#4F6BED] disabled:opacity-40"
               >
                 <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -333,7 +333,7 @@ export function InteractiveQuestionCard({
             type="button"
             onClick={() => onDeleteQuestion(q.id)}
             aria-label="Delete question"
-            className="rounded-lg border border-[#EAECF2] bg-[#F6F7FB] p-1 text-[#73798C] hover:bg-[#FCEBF3] hover:text-[#C24D81]"
+            className="rounded-lg border border-[#EAECF2] bg-[#F6F7FB] p-1 text-[#475569] hover:bg-[#FCEBF3] hover:text-[#9D2F61]"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -401,8 +401,8 @@ export function InteractiveQuestionCard({
               <label
                 className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-xs font-medium transition ${
                   notDecidedChoice
-                    ? 'border-[#E99A42] bg-[#FFF2E2] text-[#C87922]'
-                    : 'border-[#EAECF2] bg-white text-[#73798C] hover:border-[#E99A42]/45'
+                    ? 'border-[#E99A42] bg-[#FFF2E2] text-[#9A4D00]'
+                    : 'border-[#EAECF2] bg-white text-[#475569] hover:border-[#E99A42]/45'
                 }`}
               >
                 <input
@@ -440,7 +440,7 @@ export function InteractiveQuestionCard({
           {validationError && (
             <div
               role="alert"
-              className="mt-2.5 flex items-center gap-1.5 rounded-xl border border-[#D96B9B]/35 bg-[#FCEBF3] px-3 py-1.5 text-xs font-medium text-[#C24D81]"
+              className="mt-2.5 flex items-center gap-1.5 rounded-xl border border-[#D96B9B]/35 bg-[#FCEBF3] px-3 py-1.5 text-xs font-medium text-[#9D2F61]"
             >
               <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{validationError}</span>
@@ -468,7 +468,7 @@ export function InteractiveQuestionCard({
                   setValidationError(null);
                   setEditingAnswer(false);
                 }}
-                className="inline-flex items-center gap-1 rounded-xl border border-[#EAECF2] bg-white px-3 py-1.5 text-xs font-semibold text-[#73798C]"
+                className="inline-flex items-center gap-1 rounded-xl border border-[#EAECF2] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569]"
               >
                 Cancel
               </button>
@@ -482,7 +482,7 @@ export function InteractiveQuestionCard({
               {q.answer_status === 'not_decided' ? 'Status Saved' : 'Client Answer'}
             </p>
             {q.answer_status === 'not_decided' ? (
-              <p className="mt-0.5 text-xs font-medium text-[#73798C]">
+              <p className="mt-0.5 text-xs font-medium text-[#475569]">
                 Not decided yet — will remain marked &ldquo;To be confirmed&rdquo; in the brief.
               </p>
             ) : (
@@ -509,7 +509,7 @@ export function InteractiveQuestionCard({
                 setNotDecidedChoice(false);
                 setEditingAnswer(true);
               }}
-              className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-[#73798C] shadow-sm hover:text-[#20243A]"
+              className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-[#475569] shadow-sm hover:text-[#20243A]"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
               Reopen

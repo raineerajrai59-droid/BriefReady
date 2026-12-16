@@ -16,7 +16,7 @@ export function ReadinessInsightsCard({
     insights.overallScore >= 75
       ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
       : insights.overallScore >= 45
-        ? 'text-[#6D4AFF] bg-[#F3F0FF] border-[#DDD6FE]'
+        ? 'text-[#4E31D4] bg-[#F3F0FF] border-[#DDD6FE]'
         : 'text-amber-800 bg-amber-50 border-amber-200';
 
   return (
@@ -40,7 +40,7 @@ export function ReadinessInsightsCard({
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
         <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-3">
           <div className="flex items-center justify-between">
-            <span className="font-medium text-[#64748B]">Clarification Progress (50%)</span>
+            <span className="font-medium text-[#475569]">Clarification Progress (50%)</span>
             <span className="font-mono font-bold text-[#181826]">{insights.clarificationRatio}%</span>
           </div>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white">
@@ -49,14 +49,14 @@ export function ReadinessInsightsCard({
               style={{ width: `${insights.clarificationRatio}%` }}
             />
           </div>
-          <p className="mt-1.5 text-[11px] text-[#64748B]">
+          <p className="mt-1.5 text-[11px] text-[#475569]">
             {insights.unresolvedQuestionsCount} open question(s) · {insights.missingCount} missing decision(s)
           </p>
         </div>
 
         <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-3">
           <div className="flex items-center justify-between">
-            <span className="font-medium text-[#64748B]">Architecture Coverage (30%)</span>
+            <span className="font-medium text-[#475569]">Architecture Coverage (30%)</span>
             <span className="font-mono font-bold text-[#181826]">{insights.architecturePercent}%</span>
           </div>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white">
@@ -65,14 +65,14 @@ export function ReadinessInsightsCard({
               style={{ width: `${insights.architecturePercent}%` }}
             />
           </div>
-          <p className="mt-1.5 text-[11px] text-[#64748B]">
+          <p className="mt-1.5 text-[11px] text-[#475569]">
             Measured across domain essentials
           </p>
         </div>
 
         <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-3">
           <div className="flex items-center justify-between">
-            <span className="font-medium text-[#64748B]">Dependency Health (20%)</span>
+            <span className="font-medium text-[#475569]">Dependency Health (20%)</span>
             <span className="font-mono font-bold text-[#181826]">{insights.dependencyHealthPercent}%</span>
           </div>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white">
@@ -81,7 +81,7 @@ export function ReadinessInsightsCard({
               style={{ width: `${insights.dependencyHealthPercent}%` }}
             />
           </div>
-          <p className="mt-1.5 text-[11px] text-[#64748B]">
+          <p className="mt-1.5 text-[11px] text-[#475569]">
             {insights.highPriorityOpenCount} HIGH-priority decision(s) open
           </p>
         </div>
@@ -157,8 +157,8 @@ export function ReadinessInsightsCard({
       </div>
 
       {/* Explicit Estimate Disclaimer */}
-      <p className="mt-3.5 flex items-start gap-1.5 text-[11px] text-[#64748B]">
-        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#94A3B8]" aria-hidden="true" />
+      <p className="mt-3.5 flex items-start gap-1.5 text-[11px] text-[#475569]">
+        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#475569]" aria-hidden="true" />
         <span>{insights.disclaimer}</span>
       </p>
     </section>

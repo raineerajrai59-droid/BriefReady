@@ -47,7 +47,7 @@ export function ProjectHistoryView({
             <h2 className="font-display text-base font-bold text-[#181826]">
               Project History &amp; Snapshots
             </h2>
-            <span className="inline-flex items-center gap-1 rounded-md bg-[#F3F0FF] px-2 py-0.5 text-[11px] font-semibold text-[#6D4AFF]">
+            <span className="inline-flex items-center gap-1 rounded-md bg-[#F3F0FF] px-2 py-0.5 text-[11px] font-semibold text-[#4E31D4]">
               {isAuthenticated ? (
                 <>
                   <Cloud className="h-3 w-3" aria-hidden="true" /> Cloud Synced
@@ -59,7 +59,7 @@ export function ProjectHistoryView({
               )}
             </span>
           </div>
-          <p className="mt-0.5 text-xs text-[#64748B]">
+          <p className="mt-0.5 text-xs text-[#475569]">
             Resume previous requirement analyses, compare version readiness, or open saved documents.
           </p>
         </div>
@@ -67,7 +67,7 @@ export function ProjectHistoryView({
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
             <Search
-              className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#94A3B8]"
+              className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#475569]"
               aria-hidden="true"
             />
             <input
@@ -111,7 +111,7 @@ export function ProjectHistoryView({
               <p className="mt-3 font-display text-sm font-bold text-[#181826]">
                 {savedProjects.length === 0 ? 'No saved projects yet' : 'No matching projects found'}
               </p>
-              <p className="mx-auto mt-1 max-w-md text-xs text-[#64748B]">
+              <p className="mx-auto mt-1 max-w-md text-xs text-[#475569]">
                 Run a client request analysis and save your snapshot from Documents or Project Summary to track version history here.
               </p>
             </div>
@@ -128,7 +128,7 @@ export function ProjectHistoryView({
                         <h3 className="truncate font-display text-sm font-bold text-[#181826]">
                           {proj.name}
                         </h3>
-                        <p className="text-[11px] font-medium text-[#64748B]">
+                        <p className="text-[11px] font-medium text-[#475569]">
                           {proj.archetypeLabel} · v{proj.version ?? 1}.0
                         </p>
                       </div>
@@ -151,12 +151,12 @@ export function ProjectHistoryView({
                       <span className="rounded bg-rose-50 px-2 py-0.5 text-rose-700">
                         {proj.missingCount} Missing
                       </span>
-                      <span className="rounded bg-[#F8F8FB] px-2 py-0.5 text-[#64748B]">
+                      <span className="rounded bg-[#F8F8FB] px-2 py-0.5 text-[#475569]">
                         {proj.selectedFeatureIds.length + proj.customFeatures.length} Features
                       </span>
                     </div>
 
-                    <p className="mt-2.5 flex items-center gap-1 text-[10px] text-[#94A3B8]">
+                    <p className="mt-2.5 flex items-center gap-1 text-[10px] text-[#475569]">
                       <Clock className="h-3 w-3" aria-hidden="true" />
                       Updated {new Date(proj.updatedAt || proj.savedAt).toLocaleString()}
                     </p>
@@ -184,7 +184,7 @@ export function ProjectHistoryView({
                       type="button"
                       onClick={() => onDeleteProject(proj.id)}
                       aria-label={`Delete project ${proj.name}`}
-                      className="rounded-md p-1.5 text-[#64748B] hover:bg-rose-50 hover:text-rose-600"
+                      className="rounded-md p-1.5 text-[#475569] hover:bg-rose-50 hover:text-rose-600"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -197,11 +197,11 @@ export function ProjectHistoryView({
 
         {/* Activity Timeline */}
         <aside className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card lg:col-span-4">
-          <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[#64748B]">
+          <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[#475569]">
             Recent Session Activity ({activityLog.length})
           </h3>
           {activityLog.length === 0 ? (
-            <p className="mt-3 text-xs text-[#64748B]">
+            <p className="mt-3 text-xs text-[#475569]">
               Actions taken during requirement analysis, clarification, and PDF export appear here automatically.
             </p>
           ) : (
@@ -210,11 +210,11 @@ export function ProjectHistoryView({
                 <li key={act.id} className="rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-2.5 text-xs">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-[#181826]">{act.action}</span>
-                    <span className="text-[10px] text-[#94A3B8]">
+                    <span className="text-[10px] text-[#475569]">
                       {new Date(act.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
-                  <p className="mt-0.5 truncate text-[11px] text-[#64748B]">{act.detail}</p>
+                  <p className="mt-0.5 truncate text-[11px] text-[#475569]">{act.detail}</p>
                 </li>
               ))}
             </ul>

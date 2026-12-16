@@ -11,6 +11,9 @@ export type SourceOriginType =
   | 'user_added';
 export type SelectionMode = 'single' | 'multiple';
 export type AnswerStatus = 'unanswered' | 'answered' | 'not_decided';
+export type CollaborationStatus = 'pending_review' | 'approved' | 'changes_requested' | 'rejected';
+export type QuestionIssueType = 'missing' | 'unclear' | 'incomplete' | 'conflict' | 'technical_decision';
+export type QuestionSentStatus = 'draft' | 'sent' | 'responded' | 'accepted' | 'declined';
 
 export interface EvidenceSpan {
   phrase: string;
@@ -47,6 +50,11 @@ export interface FindingItem {
   related_finding_ids?: string[];
   source_type?: SourceOriginType;
   reasoning?: string;
+  collaboration_status?: CollaborationStatus;
+  client_feedback_note?: string;
+  suggested_change_text?: string;
+  last_updated_by?: string;
+  last_updated_at?: string | null;
 }
 
 export interface ClarificationQuestion {
@@ -54,9 +62,11 @@ export interface ClarificationQuestion {
   finding_id: string;
   priority: PriorityLevel;
   question: string;
+  question_title?: string;
   related_topic: string;
   status_context: 'unclear' | 'missing';
   why_needed: string;
+  issue_type?: QuestionIssueType;
   selection_mode: SelectionMode;
   options: string[];
   allow_other: boolean;
@@ -68,6 +78,12 @@ export interface ClarificationQuestion {
   brief_category: string;
   source_evidence_phrase?: string | null;
   user_edited: boolean;
+  sent_status?: QuestionSentStatus;
+  client_selected_options?: string[];
+  client_custom_answer?: string;
+  client_not_decided?: boolean;
+  client_submitted_at?: string | null;
+  freelancer_review_note?: string;
 }
 
 export interface BriefSection {
@@ -346,6 +362,10 @@ export type AppPage =
   | 'workspaces'
   | 'new_project'
   | 'requirement_analysis'
+  | 'client_questions'
+  | 'client_review'
+  | 'version_history'
+  | 'scope_comparison'
   | 'feature_library'
   | 'traceability'
   | 'documents'
@@ -456,4 +476,230 @@ export interface ReadinessInsights {
   scopeRisks: string[];
   dependencyWarnings: string[];
   disclaimer: string;
+}
+
+// --- Round 3 Collaboration, Question Generator, Versions & Scope Comparison Types ---
+
+export type ShareKind = 'questionnaire' | 'brief_review' | 'both';
+export type DiffChangeType = 'added' | 'removed' | 'modified' | 'unchanged';
+
+export interface GenerateQuestionsResponse {
+  generated_questions: ClarificationQuestion[];
+  detected_conflicts: string[];
+  mode: 'llm+rules' | 'rules_only';
+  notice: string;
+  fallback_reason: string | null;
+}
+
+export interface ShareVisibilityConfig {
+  show_original_request: boolean;
+  show_confirmed: boolean;
+  show_unclear: boolean;
+  show_missing: boolean;
+  show_deliverables: boolean;
+  show_scope_estimate: boolean;
+  visible_brief_sections: string[];
+  allow_comments: boolean;
+  allow_requirement_approval: boolean;
+}
+
+export interface ApprovalSummary {
+  pending_review: number;
+  approved: number;
+  changes_requested: number;
+  rejected: number;
+  total: number;
+}
+
+export interface CollabVersionRecord {
+  id: string;
+  project_id: string;
+  version_number: number;
+  label: string;
+  summary: string;
+  created_by: string;
+  author_type: string;
+  is_published: boolean;
+  approval_snapshot: ApprovalSummary;
+  client_feedback_summary: string;
+  snapshot: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface ShareLinkSummary {
+  id: string;
+  project_id: string;
+  share_kind: ShareKind;
+  title: string;
+  share_token_preview: string;
+  visibility_config: ShareVisibilityConfig;
+  published_version_id: string;
+  published_version_number: number;
+  expires_at: string | null;
+  revoked_at: string | null;
+  last_client_access_at: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface ClientSubmissionRecord {
+  id: string;
+  share_id: string;
+  project_id: string;
+  version_number: number;
+  submission_kind: 'questionnaire' | 'brief_review';
+  client_name: string;
+  client_email: string;
+  payload: Record<string, unknown>;
+  review_status: 'pending_freelancer_review' | 'reviewed' | 'partially_accepted';
+  submitted_at: string;
+}
+
+export interface AuditLogRecord {
+  id: string;
+  project_id: string;
+  actor_type: 'freelancer' | 'client' | 'system';
+  actor_name: string;
+  event_type: string;
+  summary: string;
+  details: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface CollaborationStateResponse {
+  project_id: string;
+  owner_type: 'user' | 'guest';
+  guest_owner_key?: string | null;
+  project_name: string;
+  current_version: number;
+  versions: CollabVersionRecord[];
+  share_links: ShareLinkSummary[];
+  submissions: ClientSubmissionRecord[];
+  audit_logs: AuditLogRecord[];
+  approval_summary: ApprovalSummary;
+  latest_analysis?: AnalyzeResponse | null;
+  comments: Record<string, RequirementComment[]>;
+}
+
+export interface CreateShareLinkResponse {
+  share_link: ShareLinkSummary;
+  share_token: string;
+  published_version: CollabVersionRecord;
+}
+
+export interface PublicSharePortalResponse {
+  share_id: string;
+  project_id: string;
+  project_name: string;
+  project_description: string;
+  archetype_label: string;
+  share_kind: ShareKind;
+  title: string;
+  version_number: number;
+  version_label: string;
+  published_at: string;
+  expires_at: string | null;
+  visibility_config: ShareVisibilityConfig;
+  request_text: string | null;
+  brief: ProjectBrief | null;
+  findings: FindingItem[];
+  questions: ClarificationQuestion[];
+  deliverables: DeliverableItem[];
+  scope_estimation: ScopeEstimation | null;
+  comments: Record<string, RequirementComment[]>;
+  existing_questionnaire_submitted: boolean;
+  existing_review_submitted: boolean;
+}
+
+export interface RequirementDiffItem {
+  key: string;
+  requirement_id: string;
+  title: string;
+  change_type: DiffChangeType;
+  category: string;
+  original_content: string | null;
+  updated_content: string | null;
+  original_status: string | null;
+  updated_status: string | null;
+  original_priority: string | null;
+  updated_priority: string | null;
+  original_collaboration_status: string | null;
+  updated_collaboration_status: string | null;
+  was_previously_approved: boolean;
+  requires_client_reapproval: boolean;
+  related_deliverables: string[];
+  dependencies_affected: string[];
+  changed_fields: string[];
+  explanation: string;
+}
+
+export interface DeliverableDiffItem {
+  name: string;
+  change_type: DiffChangeType;
+  original_status: string | null;
+  updated_status: string | null;
+  original_description: string | null;
+  updated_description: string | null;
+  explanation: string;
+}
+
+export interface DependencyDiffItem {
+  description: string;
+  change_type: 'added' | 'removed' | 'modified';
+}
+
+export interface TechnicalSpecDiff {
+  added_features: string[];
+  removed_features: string[];
+  added_custom_features: string[];
+  removed_custom_features: string[];
+  added_stack_items: string[];
+  removed_stack_items: string[];
+  added_integrations: string[];
+  removed_integrations: string[];
+  added_security: string[];
+  removed_security: string[];
+  complexity_before: string | null;
+  complexity_after: string | null;
+}
+
+export interface ScopeImpactAnalysis {
+  impact_level: 'Minimal' | 'Moderate' | 'Significant' | 'Major';
+  summary_mode: 'llm+rules' | 'rules_only';
+  executive_summary: string;
+  scope_impact: string[];
+  deliverable_impacts: string[];
+  complexity_impact: string;
+  dependency_impacts: string[];
+  approximate_effort_note: string;
+  readiness_delta: number | null;
+  readiness_before: number | null;
+  readiness_after: number | null;
+  items_requiring_client_approval: string[];
+}
+
+export interface ScopeCompareResponse {
+  project_id: string;
+  project_name: string;
+  base_version_number: number;
+  base_version_label: string;
+  target_version_number: number;
+  target_version_label: string;
+  counts: {
+    added: number;
+    removed: number;
+    modified: number;
+    unchanged: number;
+    changed_deliverables: number;
+    changed_dependencies: number;
+  };
+  added_requirements: RequirementDiffItem[];
+  removed_requirements: RequirementDiffItem[];
+  modified_requirements: RequirementDiffItem[];
+  unchanged_requirements: RequirementDiffItem[];
+  changed_deliverables: DeliverableDiffItem[];
+  changed_dependencies: DependencyDiffItem[];
+  technical_spec_diff: TechnicalSpecDiff;
+  impact_analysis: ScopeImpactAnalysis;
+  markdown_report: string;
 }

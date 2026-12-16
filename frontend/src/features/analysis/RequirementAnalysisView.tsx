@@ -120,6 +120,9 @@ interface RequirementAnalysisViewProps {
   featureNameById: Record<string, string>;
   suggestedFeatures: FeatureCatalogItem[];
   onGoToFeatureLibrary: () => void;
+  onOpenQuestionsStudio?: () => void;
+  onOpenClientReview?: () => void;
+  onOpenScopeCompare?: () => void;
 }
 
 export function RequirementAnalysisView({
@@ -164,6 +167,9 @@ export function RequirementAnalysisView({
   featureNameById,
   suggestedFeatures,
   onGoToFeatureLibrary,
+  onOpenQuestionsStudio,
+  onOpenClientReview,
+  onOpenScopeCompare,
 }: RequirementAnalysisViewProps) {
   const [inputExpanded, setInputExpanded] = useState(!analysis);
   const charCount = requestText.length;
@@ -195,12 +201,12 @@ export function RequirementAnalysisView({
       {/* Client Requirement Input Card */}
       <section className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
+          <div className="min-w-0 flex-1">
             <h2 className="font-display text-sm font-bold text-[#181826]">
               Client Requirement Input
             </h2>
             {!inputExpanded && analysis && (
-              <p className="mt-0.5 max-w-2xl truncate text-xs text-[#64748B]">
+              <p className="mt-0.5 max-w-full break-words text-xs text-[#475569] sm:truncate">
                 &ldquo;{analysis.request_text}&rdquo;
               </p>
             )}
@@ -288,7 +294,7 @@ export function RequirementAnalysisView({
                 </label>
                 <span
                   className={`font-mono text-[11px] ${
-                    isOverLimit ? 'font-semibold text-rose-600' : 'text-[#64748B]'
+                    isOverLimit ? 'font-semibold text-rose-600' : 'text-[#475569]'
                   }`}
                 >
                   {charCount.toLocaleString()} / {maxChars.toLocaleString()} chars
@@ -306,12 +312,12 @@ export function RequirementAnalysisView({
                   }
                 }}
                 placeholder="Paste a client message (e.g., 'Build a modern website for my restaurant quickly.')"
-                className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-3 text-sm leading-relaxed text-[#181826] placeholder:text-[#94A3B8] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-3 text-sm leading-relaxed text-[#181826] placeholder:text-[#525C6B] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-xs font-semibold text-[#64748B]">Examples:</span>
+              <span className="mr-1 text-xs font-semibold text-[#475569]">Examples:</span>
               {[...DEMO_EXAMPLES, ...EXTRA_SCENARIOS].map((ex) => (
                 <button
                   key={ex.id}
@@ -347,7 +353,7 @@ export function RequirementAnalysisView({
               </div>
             )}
 
-            <div className="flex items-center gap-2 text-xs text-[#64748B]">
+            <div className="flex items-center gap-2 text-xs text-[#475569]">
               <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
               <span>
                 {health?.ai_configured
@@ -401,7 +407,7 @@ export function RequirementAnalysisView({
                   {analysis.meta.notice}
                 </span>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-[#64748B]">
+              <p className="mt-2 text-xs leading-relaxed text-[#475569]">
                 {analysis.project_type_reason}
               </p>
               <div className="mt-3 flex flex-wrap gap-2 text-xs">
@@ -452,7 +458,7 @@ export function RequirementAnalysisView({
               </div>
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E7EB] pt-3">
-                <span className="text-xs text-[#64748B]">
+                <span className="text-xs text-[#475569]">
                   Configure dependencies &amp; custom features
                 </span>
                 <button
@@ -482,7 +488,7 @@ export function RequirementAnalysisView({
                 </button>
               </div>
               {detectedFindings.length === 0 ? (
-                <p className="mt-2 text-xs text-[#64748B]">
+                <p className="mt-2 text-xs text-[#475569]">
                   No explicit functional phrase verified yet — review Missing decisions.
                 </p>
               ) : (
@@ -573,7 +579,7 @@ export function RequirementAnalysisView({
                     className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition sm:text-[13px] ${
                       selected
                         ? 'bg-[#6D4AFF] text-white shadow-sm'
-                        : 'text-[#64748B] hover:bg-white hover:text-[#181826]'
+                        : 'text-[#475569] hover:bg-white hover:text-[#181826]'
                     }`}
                   >
                     <span>{tab.label}</span>
@@ -582,7 +588,7 @@ export function RequirementAnalysisView({
                         className={`rounded-full px-1.5 py-0.5 font-mono text-[11px] ${
                           selected
                             ? 'bg-white/20 text-white'
-                            : 'bg-white text-[#64748B]'
+                            : 'bg-white text-[#475569]'
                         }`}
                       >
                         {tab.badge}
@@ -657,6 +663,7 @@ export function RequirementAnalysisView({
                   onAddQuestion={onAddQuestion}
                   onGenerateFinalBrief={onGenerateFinalBrief}
                   generatingBrief={generatingBrief}
+                  onOpenQuestionsStudio={onOpenQuestionsStudio}
                 />
               )}
 
@@ -671,6 +678,8 @@ export function RequirementAnalysisView({
                   generatingBrief={generatingBrief}
                   finalBriefGenerated={finalBriefGenerated}
                   answeredCount={clarificationStats?.answeredQuestions ?? 0}
+                  onOpenClientReview={onOpenClientReview}
+                  onOpenScopeCompare={onOpenScopeCompare}
                 />
               )}
 

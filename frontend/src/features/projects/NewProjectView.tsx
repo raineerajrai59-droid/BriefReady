@@ -91,7 +91,7 @@ export function NewProjectView({
           <h2 className="font-display text-lg font-bold text-[#181826]">
             Start a New Requirement Discovery Project
           </h2>
-          <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
+          <p className="mt-1 text-xs leading-relaxed text-[#475569]">
             Paste an email, chat snippet, or single sentence from a client. BriefReady extracts evidence-linked facts, flags subjective wording, builds requirement dependencies, and recommends missing features.
           </p>
         </div>
@@ -100,7 +100,7 @@ export function NewProjectView({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="block">
               <span className="block text-xs font-semibold text-[#181826]">
-                Project Name <span className="font-normal text-[#64748B]">(Optional)</span>
+                Project Name <span className="font-normal text-[#475569]">(Optional)</span>
               </span>
               <input
                 type="text"
@@ -108,7 +108,7 @@ export function NewProjectView({
                 onChange={(e) => onChangeProjectName(e.target.value)}
                 placeholder="e.g., Bistro Online Ordering Portal"
                 maxLength={120}
-                className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3.5 py-2 text-sm text-[#181826] placeholder:text-[#94A3B8] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3.5 py-2 text-sm text-[#181826] placeholder:text-[#525C6B] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
               />
             </label>
 
@@ -161,7 +161,7 @@ export function NewProjectView({
                     ? 'font-semibold text-rose-600'
                     : charCount > maxChars * 0.9
                       ? 'text-amber-600'
-                      : 'text-[#64748B]'
+                      : 'text-[#475569]'
                 }`}
               >
                 {charCount.toLocaleString()} / {maxChars.toLocaleString()} chars
@@ -179,7 +179,7 @@ export function NewProjectView({
                 }
               }}
               placeholder="Paste an email, WhatsApp note, or chat message (e.g., 'I want to create an online shopping application for clothes.')"
-              className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-3.5 text-sm leading-relaxed text-[#181826] placeholder:text-[#94A3B8] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-3.5 text-sm leading-relaxed text-[#181826] placeholder:text-[#525C6B] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -239,7 +239,7 @@ export function NewProjectView({
           )}
 
           <div className="flex flex-col justify-between gap-3 border-t border-[#E5E7EB] pt-4 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-2 text-xs text-[#64748B]">
+            <div className="flex items-center gap-2 text-xs text-[#475569]">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               </span>

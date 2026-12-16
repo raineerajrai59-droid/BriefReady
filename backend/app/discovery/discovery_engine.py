@@ -1,3 +1,4 @@
+import hashlib
 import json
 import math
 import re
@@ -205,6 +206,21 @@ def build_catalog_response() -> FeatureCatalogResponse:
             for a in archs
         ],
     )
+
+
+@lru_cache
+def get_cached_catalog_json_and_etag() -> Tuple[bytes, str]:
+    """Pre-serialize and cache FeatureCatalogResponse bytes and weak/strong ETag once per process."""
+    payload = build_catalog_response().model_dump_json().encode("utf-8")
+    etag = f'"{hashlib.sha256(payload).hexdigest()[:20]}"'
+    return payload, etag
+
+
+def warm_discovery_caches() -> None:
+    """Eagerly warm catalog and archetype caches at startup to eliminate first-request latency."""
+    load_feature_library()
+    load_archetypes_config()
+    get_cached_catalog_json_and_etag()
 
 
 def compute_next_level_recommendations(

@@ -42,7 +42,7 @@ export function DeliverablesTab({
       title: 'Unresolved Deliverables',
       subtitle: 'Mentioned vaguely or missing critical scope details — clarify before committing.',
       cardCls: 'border-[#E99A42]/25 bg-[#FFF2E2]/50',
-      badgeCls: 'bg-[#FFF2E2] text-[#C87922]',
+      badgeCls: 'bg-[#FFF2E2] text-[#9A4D00]',
     },
     {
       key: 'optional_suggestion',
@@ -76,7 +76,7 @@ export function DeliverablesTab({
                 <h3 className="font-display text-sm font-bold text-[#20243A]">
                   {grp.title} ({items.length})
                 </h3>
-                <p className="text-xs text-[#73798C]">{grp.subtitle}</p>
+                <p className="text-xs text-[#475569]">{grp.subtitle}</p>
               </div>
               <span className={`rounded-full bg-white px-3 py-0.5 text-xs font-semibold shadow-sm ${grp.badgeCls}`}>
                 {grp.key === 'optional_suggestion' ? 'Optional' : grp.key}
@@ -84,7 +84,7 @@ export function DeliverablesTab({
             </div>
 
             {items.length === 0 ? (
-              <p className="mt-2 text-xs text-[#73798C]">No items in this section.</p>
+              <p className="mt-2 text-xs text-[#475569]">No items in this section.</p>
             ) : (
               <div className="mt-2 space-y-2.5">
                 {items.map((d) => {
@@ -108,13 +108,13 @@ export function DeliverablesTab({
                             <div className="flex flex-wrap items-center gap-2">
                               <span
                                 className={`text-sm font-semibold ${
-                                  d.completed ? 'text-[#73798C] line-through' : 'text-[#20243A]'
+                                  d.completed ? 'text-[#475569] line-through' : 'text-[#20243A]'
                                 }`}
                               >
                                 {d.name}
                               </span>
                               {d.source_finding_id && (
-                                <span className="font-mono text-[11px] text-[#73798C]">
+                                <span className="font-mono text-[11px] text-[#475569]">
                                   [{d.source_finding_id}]
                                 </span>
                               )}
@@ -147,14 +147,14 @@ export function DeliverablesTab({
                                   <button
                                     type="button"
                                     onClick={() => setEditingId(null)}
-                                    className="inline-flex items-center gap-1 rounded-xl border border-[#EAECF2] bg-white px-3 py-1 text-xs font-semibold text-[#73798C]"
+                                    className="inline-flex items-center gap-1 rounded-xl border border-[#EAECF2] bg-white px-3 py-1 text-xs font-semibold text-[#475569]"
                                   >
                                     <X className="h-3 w-3" /> Cancel
                                   </button>
                                 </div>
                               </div>
                             ) : (
-                              <p className="text-xs text-[#73798C]">{d.description}</p>
+                              <p className="text-xs text-[#475569]">{d.description}</p>
                             )}
 
                             <input
@@ -165,7 +165,7 @@ export function DeliverablesTab({
                               onChange={(e) =>
                                 onUpdateDeliverable(d.id, { notes: e.target.value })
                               }
-                              className="w-full rounded-xl border border-[#EAECF2] bg-[#F6F7FB] px-3 py-1.5 text-xs text-[#20243A] placeholder:text-[#73798C] focus:border-[#4F6BED] focus:bg-white focus:outline-none"
+                              className="w-full rounded-xl border border-[#EAECF2] bg-[#F6F7FB] px-3 py-1.5 text-xs text-[#20243A] placeholder:text-[#475569] focus:border-[#4F6BED] focus:bg-white focus:outline-none"
                             />
                           </div>
                         </div>
@@ -179,7 +179,7 @@ export function DeliverablesTab({
                                 setDraftDesc(d.description);
                               }}
                               aria-label={`Edit description for ${d.name}`}
-                              className="rounded-lg bg-[#F6F7FB] p-1.5 text-[#73798C] hover:bg-[#EAF0FF] hover:text-[#4F6BED]"
+                              className="rounded-lg bg-[#F6F7FB] p-1.5 text-[#475569] hover:bg-[#EAF0FF] hover:text-[#4F6BED]"
                             >
                               <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
@@ -189,7 +189,7 @@ export function DeliverablesTab({
                               type="button"
                               onClick={() => onRemoveOptional(d.id)}
                               aria-label={`Remove optional deliverable ${d.name}`}
-                              className="rounded-lg bg-[#F6F7FB] p-1.5 text-[#73798C] hover:bg-[#FCEBF3] hover:text-[#C24D81]"
+                              className="rounded-lg bg-[#F6F7FB] p-1.5 text-[#475569] hover:bg-[#FCEBF3] hover:text-[#9D2F61]"
                             >
                               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
@@ -228,14 +228,14 @@ export function DeliverablesTab({
             placeholder="Deliverable name"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            className="rounded-xl border border-[#EAECF2] bg-white px-3 py-2 text-sm text-[#20243A] placeholder:text-[#73798C] focus:border-[#4F6BED] focus:outline-none sm:col-span-3"
+            className="rounded-xl border border-[#EAECF2] bg-white px-3 py-2 text-sm text-[#20243A] placeholder:text-[#475569] focus:border-[#4F6BED] focus:outline-none sm:col-span-3"
           />
           <input
             type="text"
             placeholder="Short description..."
             value={newDesc}
             onChange={(e) => setNewDesc(e.target.value)}
-            className="rounded-xl border border-[#EAECF2] bg-white px-3 py-2 text-sm text-[#20243A] placeholder:text-[#73798C] focus:border-[#4F6BED] focus:outline-none sm:col-span-4"
+            className="rounded-xl border border-[#EAECF2] bg-white px-3 py-2 text-sm text-[#20243A] placeholder:text-[#475569] focus:border-[#4F6BED] focus:outline-none sm:col-span-4"
           />
           <button
             type="submit"

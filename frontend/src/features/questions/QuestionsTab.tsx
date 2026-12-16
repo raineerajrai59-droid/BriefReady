@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, FileCheck2, Loader2, Plus } from 'lucide-react';
+import { Check, Copy, FileCheck2, Loader2, Plus, Sparkles } from 'lucide-react';
 import {
   AnswerStatus,
   ClarificationQuestion,
@@ -33,6 +33,7 @@ interface QuestionsTabProps {
   ) => void;
   onGenerateFinalBrief: () => void;
   generatingBrief: boolean;
+  onOpenQuestionsStudio?: () => void;
 }
 
 type QuestionViewFilter = 'all' | 'needs_answer' | 'missing' | 'unclear' | 'answered';
@@ -47,6 +48,7 @@ export function QuestionsTab({
   onAddQuestion,
   onGenerateFinalBrief,
   generatingBrief,
+  onOpenQuestionsStudio,
 }: QuestionsTabProps) {
   const [viewFilter, setViewFilter] = useState<QuestionViewFilter>('all');
   const [priorityFilter, setPriorityFilter] = useState<'ALL' | PriorityLevel>('ALL');
@@ -124,7 +126,7 @@ export function QuestionsTab({
                 className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
                   viewFilter === key
                     ? 'border-[#4F6BED] bg-[#4F6BED] text-white'
-                    : 'border-[#EAECF2] bg-[#F6F7FB] text-[#73798C] hover:bg-[#EAF0FF] hover:text-[#4F6BED]'
+                    : 'border-[#EAECF2] bg-[#F6F7FB] text-[#475569] hover:bg-[#EAF0FF] hover:text-[#4F6BED]'
                 }`}
               >
                 {label} ({counts[key]})
@@ -146,7 +148,7 @@ export function QuestionsTab({
                   className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition ${
                     priorityFilter === p
                       ? 'border-[#8064D8] bg-[#8064D8] text-white'
-                      : 'border-[#EAECF2] bg-white text-[#73798C] hover:border-[#8064D8]/40 hover:text-[#8064D8]'
+                      : 'border-[#EAECF2] bg-white text-[#475569] hover:border-[#8064D8]/40 hover:text-[#8064D8]'
                   }`}
                 >
                   {p} ({count})
@@ -193,11 +195,22 @@ export function QuestionsTab({
               </>
             )}
           </button>
+
+          {onOpenQuestionsStudio && (
+            <button
+              type="button"
+              onClick={onOpenQuestionsStudio}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#6D4AFF] bg-[#F4F1FF] px-3.5 py-2 text-xs font-semibold text-[#5B35F5] hover:bg-violet-100"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              AI Studio &amp; Share Link
+            </button>
+          )}
         </div>
       </div>
 
       {visible.length === 0 ? (
-        <div className="rounded-2xl border border-[#EAECF2] bg-[#F6F7FB] p-6 text-center text-sm text-[#73798C]">
+        <div className="rounded-2xl border border-[#EAECF2] bg-[#F6F7FB] p-6 text-center text-sm text-[#475569]">
           No clarification questions match the current filter.
         </div>
       ) : (
@@ -242,21 +255,21 @@ export function QuestionsTab({
             placeholder="Topic (e.g. Hosting)"
             value={newTopic}
             onChange={(e) => setNewTopic(e.target.value)}
-            className="min-w-0 rounded-xl border border-[#EAECF2] bg-white px-3 py-2 text-sm text-[#20243A] placeholder:text-[#73798C] focus:border-[#4F6BED] focus:outline-none sm:col-span-3"
+            className="min-w-0 rounded-xl border border-[#EAECF2] bg-white px-3 py-2 text-sm text-[#20243A] placeholder:text-[#475569] focus:border-[#4F6BED] focus:outline-none sm:col-span-3"
           />
           <input
             type="text"
             placeholder="Write a short, polite client question..."
             value={newQuestion}
             onChange={(e) => setNewQuestion(e.target.value)}
-            className="min-w-0 rounded-xl border border-[#EAECF2] bg-white px-3 py-2 text-sm text-[#20243A] placeholder:text-[#73798C] focus:border-[#4F6BED] focus:outline-none sm:col-span-4"
+            className="min-w-0 rounded-xl border border-[#EAECF2] bg-white px-3 py-2 text-sm text-[#20243A] placeholder:text-[#475569] focus:border-[#4F6BED] focus:outline-none sm:col-span-4"
           />
           <input
             type="text"
             placeholder="Options (comma-separated)"
             value={newOptionsText}
             onChange={(e) => setNewOptionsText(e.target.value)}
-            className="min-w-0 rounded-xl border border-[#EAECF2] bg-white px-3 py-2 text-sm text-[#20243A] placeholder:text-[#73798C] focus:border-[#4F6BED] focus:outline-none sm:col-span-2"
+            className="min-w-0 rounded-xl border border-[#EAECF2] bg-white px-3 py-2 text-sm text-[#20243A] placeholder:text-[#475569] focus:border-[#4F6BED] focus:outline-none sm:col-span-2"
           />
           <button
             type="submit"

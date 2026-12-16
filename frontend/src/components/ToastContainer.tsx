@@ -10,6 +10,8 @@ interface ToastContainerProps {
 export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
   return (
     <div
+      role="region"
+      aria-label="Status notifications"
       aria-live="polite"
       className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2.5 px-4 sm:px-0"
     >
@@ -23,12 +25,12 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
             },
             warning: {
               border: 'border-[#E99A42]/30',
-              iconBg: 'bg-[#FFF2E2] text-[#C87922]',
+              iconBg: 'bg-[#FFF2E2] text-[#9A4D00]',
               Icon: AlertTriangle,
             },
             error: {
               border: 'border-[#D96B9B]/35',
-              iconBg: 'bg-[#FCEBF3] text-[#C24D81]',
+              iconBg: 'bg-[#FCEBF3] text-[#9D2F61]',
               Icon: AlertCircle,
             },
             info: {
@@ -58,14 +60,14 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
               <div className="min-w-0 flex-1">
                 <p className="text-[13px] font-semibold text-[#20243A]">{toast.title}</p>
                 {toast.description && (
-                  <p className="mt-0.5 text-xs text-[#73798C]">{toast.description}</p>
+                  <p className="mt-0.5 text-xs text-[#475569]">{toast.description}</p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => onDismiss(toast.id)}
                 aria-label="Dismiss notification"
-                className="rounded-lg p-1 text-[#73798C] transition hover:bg-[#F6F7FB] hover:text-[#20243A]"
+                className="rounded-lg p-1 text-[#475569] transition hover:bg-[#F6F7FB] hover:text-[#20243A]"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>

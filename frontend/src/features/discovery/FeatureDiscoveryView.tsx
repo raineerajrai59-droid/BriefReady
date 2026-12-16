@@ -9,6 +9,7 @@ import {
   ChevronUp,
   GitBranch,
   Plus,
+  RefreshCw,
   RotateCcw,
   Search,
   Sparkles,
@@ -44,6 +45,9 @@ interface FeatureDiscoveryViewProps {
   onChangeArchetype: (archetypeId: string) => void;
   catalog: FeatureCatalogResponse | null;
   catalogLoading: boolean;
+  catalogError?: string | null;
+  catalogUsingCache?: boolean;
+  onRetryCatalog?: () => void;
   selectedFeatureIds: string[];
   customFeatures: CustomFeatureItem[];
   recommendations: FeatureRecommendationItem[];
@@ -67,9 +71,9 @@ interface FeatureDiscoveryViewProps {
 }
 
 const REC_PRIORITY_BADGE: Record<FeatureRecommendationItem['priority'], string> = {
-  required: 'bg-[#FCEBF3] text-[#C24D81] border-[#D96B9B]/30',
-  recommended: 'bg-[#FFF2E2] text-[#C87922] border-[#E99A42]/30',
-  optional: 'bg-white text-[#73798C] border-[#EAECF2]',
+  required: 'bg-[#FCEBF3] text-[#9D2F61] border-[#D96B9B]/30',
+  recommended: 'bg-[#FFF2E2] text-[#9A4D00] border-[#E99A42]/30',
+  optional: 'bg-white text-[#475569] border-[#EAECF2]',
 };
 
 export function FeatureDiscoveryView({
@@ -79,6 +83,9 @@ export function FeatureDiscoveryView({
   onChangeArchetype,
   catalog,
   catalogLoading,
+  catalogError,
+  catalogUsingCache = false,
+  onRetryCatalog,
   selectedFeatureIds,
   customFeatures,
   recommendations,
@@ -193,10 +200,42 @@ export function FeatureDiscoveryView({
 
   if (catalogLoading && !catalog) {
     return (
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div
+        role="status"
+        aria-live="polite"
+        aria-label="Loading feature catalog"
+        className="grid grid-cols-1 gap-5 lg:grid-cols-12"
+      >
         <div className="h-64 animate-pulse rounded-2xl border border-[#EAECF2] bg-white lg:col-span-3" />
         <div className="h-64 animate-pulse rounded-2xl border border-[#EAECF2] bg-white lg:col-span-6" />
         <div className="h-64 animate-pulse rounded-2xl border border-[#EAF0FF] bg-[#EAF0FF]/60 lg:col-span-3" />
+      </div>
+    );
+  }
+
+  if (!catalog && catalogError) {
+    return (
+      <div
+        role="alert"
+        className="mx-auto max-w-xl rounded-2xl border border-rose-200 bg-white p-8 text-center shadow-sm"
+      >
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-rose-700">
+          <AlertTriangle className="h-6 w-6" aria-hidden="true" />
+        </div>
+        <h2 className="text-base font-bold text-[#181826]">
+          Feature Catalog Unavailable
+        </h2>
+        <p className="mt-1.5 text-sm text-[#475569]">{catalogError}</p>
+        {onRetryCatalog && (
+          <button
+            type="button"
+            onClick={onRetryCatalog}
+            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#6D4AFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B39E6]"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            Retry Loading Catalog
+          </button>
+        )}
       </div>
     );
   }
@@ -205,13 +244,33 @@ export function FeatureDiscoveryView({
 
   return (
     <div className="space-y-5">
+      {(catalogUsingCache || catalogError) && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900"
+        >
+          <span>
+            Showing previously synced feature catalog while reconnecting to the backend server.
+          </span>
+          {onRetryCatalog && (
+            <button
+              type="button"
+              onClick={onRetryCatalog}
+              className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100"
+            >
+              <RefreshCw className="h-3 w-3" aria-hidden="true" />
+              Reconnect Now
+            </button>
+          )}
+        </div>
+      )}
       {/* Top Toolbar */}
       <div className="rounded-2xl border border-[#EAECF2] bg-white p-4 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             {archetypes.length > 0 && (
               <label className="flex items-center gap-1.5 text-xs">
-                <span className="font-semibold text-[#73798C]">Blueprint:</span>
+                <span className="font-semibold text-[#475569]">Blueprint:</span>
                 <select
                   aria-label="Project Blueprint Template"
                   value={archetypeId}
@@ -229,7 +288,7 @@ export function FeatureDiscoveryView({
 
             <div className="relative">
               <Search
-                className="pointer-events-none absolute left-3 top-2 h-3.5 w-3.5 text-[#73798C]"
+                className="pointer-events-none absolute left-3 top-2 h-3.5 w-3.5 text-[#475569]"
                 aria-hidden="true"
               />
               <input
@@ -238,7 +297,7 @@ export function FeatureDiscoveryView({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search features..."
                 aria-label="Search features in library"
-                className="w-48 rounded-xl border border-[#EAECF2] bg-[#F6F7FB] py-1.5 pl-8 pr-3 text-xs text-[#20243A] placeholder:text-[#73798C] focus:border-[#4F6BED] focus:bg-white focus:outline-none sm:w-56"
+                className="w-48 rounded-xl border border-[#EAECF2] bg-[#F6F7FB] py-1.5 pl-8 pr-3 text-xs text-[#20243A] placeholder:text-[#475569] focus:border-[#4F6BED] focus:bg-white focus:outline-none sm:w-56"
               />
             </div>
 
@@ -258,7 +317,7 @@ export function FeatureDiscoveryView({
                   className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
                     badgeFilter === mode
                       ? 'bg-[#4F6BED] text-white'
-                      : 'bg-[#F6F7FB] text-[#73798C] hover:bg-[#EAF0FF] hover:text-[#4F6BED]'
+                      : 'bg-[#F6F7FB] text-[#475569] hover:bg-[#EAF0FF] hover:text-[#4F6BED]'
                   }`}
                 >
                   {label}
@@ -290,7 +349,7 @@ export function FeatureDiscoveryView({
               type="button"
               onClick={onClearSelections}
               disabled={totalSelected === 0}
-              className="rounded-xl border border-[#EAECF2] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#73798C] hover:text-[#C24D81] disabled:opacity-40"
+              className="rounded-xl border border-[#EAECF2] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#475569] hover:text-[#9D2F61] disabled:opacity-40"
             >
               Clear
             </button>
@@ -311,7 +370,7 @@ export function FeatureDiscoveryView({
         {/* LEFT: Color-Coded Category Navigation */}
         <aside className="min-w-0 lg:col-span-3">
           <div className="rounded-2xl border border-[#EAECF2] bg-white p-3.5 shadow-card lg:sticky lg:top-20">
-            <p className="px-2 pb-2.5 text-[11px] font-bold uppercase tracking-wider text-[#73798C]">
+            <p className="px-2 pb-2.5 text-[11px] font-bold uppercase tracking-wider text-[#475569]">
               Color Categories
             </p>
             <div className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-x-visible lg:pb-0">
@@ -354,7 +413,7 @@ export function FeatureDiscoveryView({
                   <span className="h-2.5 w-2.5 rounded-full bg-[#4F6BED]" />
                   All Library Features
                 </span>
-                <span className="font-mono text-[11px] text-[#73798C]">{features.length}</span>
+                <span className="font-mono text-[11px] text-[#475569]">{features.length}</span>
               </button>
 
               <div className="my-1.5 hidden border-t border-[#EAECF2] lg:block" />
@@ -387,7 +446,7 @@ export function FeatureDiscoveryView({
                       </span>
                       <span className="truncate">{category}</span>
                     </span>
-                    <span className="font-mono text-[11px] text-[#73798C]">
+                    <span className="font-mono text-[11px] text-[#475569]">
                       {categoryCounts[category]}
                     </span>
                   </button>
@@ -404,7 +463,7 @@ export function FeatureDiscoveryView({
             <div className="space-y-2.5">
               {missingDependencies.length > 0 && (
                 <div className="rounded-2xl border border-[#E99A42]/30 bg-[#FFF2E2] p-4 shadow-sm">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#C87922]">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#9A4D00]">
                     <AlertTriangle className="h-4 w-4 text-[#E99A42]" aria-hidden="true" />
                     Missing Prerequisite Dependencies ({missingDependencies.length})
                   </div>
@@ -434,7 +493,7 @@ export function FeatureDiscoveryView({
 
               {incompatibilities.length > 0 && (
                 <div className="rounded-2xl border border-[#D96B9B]/35 bg-[#FCEBF3] p-4 shadow-sm">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#C24D81]">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#9D2F61]">
                     <AlertTriangle className="h-4 w-4" aria-hidden="true" />
                     Incompatible Feature Combination
                   </div>
@@ -449,14 +508,14 @@ export function FeatureDiscoveryView({
                           <button
                             type="button"
                             onClick={() => onToggleFeature(inc.feature_a_id)}
-                            className="rounded-lg bg-[#FCEBF3] px-2 py-0.5 text-[11px] font-semibold text-[#C24D81]"
+                            className="rounded-lg bg-[#FCEBF3] px-2 py-0.5 text-[11px] font-semibold text-[#9D2F61]"
                           >
                             Remove {inc.feature_a_name}
                           </button>
                           <button
                             type="button"
                             onClick={() => onToggleFeature(inc.feature_b_id)}
-                            className="rounded-lg bg-[#FCEBF3] px-2 py-0.5 text-[11px] font-semibold text-[#C24D81]"
+                            className="rounded-lg bg-[#FCEBF3] px-2 py-0.5 text-[11px] font-semibold text-[#9D2F61]"
                           >
                             Remove {inc.feature_b_name}
                           </button>
@@ -486,7 +545,7 @@ export function FeatureDiscoveryView({
                     <h3 className="font-display text-sm font-bold text-[#20243A]">
                       Smart Next-Level Recommendations ({recommendations.length})
                     </h3>
-                    <p className="text-xs text-[#73798C]">
+                    <p className="text-xs text-[#475569]">
                       Contextual follow-up capabilities unlocked by your selections
                     </p>
                   </div>
@@ -532,14 +591,14 @@ export function FeatureDiscoveryView({
                                     Triggered by: {rec.source_feature_name}
                                   </span>
                                 </div>
-                                <p className="mt-1.5 text-xs text-[#73798C]">
+                                <p className="mt-1.5 text-xs text-[#475569]">
                                   <strong className="font-semibold text-[#20243A]">
                                     Why we recommend it:
                                   </strong>{' '}
                                   {rec.reason}
                                 </p>
                                 {rec.dependencies.length > 0 && (
-                                  <p className="mt-1 text-[11px] text-[#73798C]">
+                                  <p className="mt-1 text-[11px] text-[#475569]">
                                     <strong className="font-semibold text-[#20243A]">
                                       Dependencies:
                                     </strong>{' '}
@@ -576,7 +635,7 @@ export function FeatureDiscoveryView({
                                   type="button"
                                   onClick={() => onDismissRecommendation(rec.feature_id)}
                                   aria-label={`Hide ${rec.feature_name}`}
-                                  className="rounded-lg p-1 text-[#73798C] hover:bg-[#F6F7FB] hover:text-[#20243A]"
+                                  className="rounded-lg p-1 text-[#475569] hover:bg-[#F6F7FB] hover:text-[#20243A]"
                                 >
                                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                                 </button>
@@ -608,7 +667,7 @@ export function FeatureDiscoveryView({
           {/* Responsive Colorful Feature Cards Grid */}
           <div>
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#73798C]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#475569]">
                 {searchQuery
                   ? `Search Results (${visibleFeatures.length})`
                   : selectedCategory === 'RECOMMENDED_BLUEPRINT'
@@ -625,7 +684,7 @@ export function FeatureDiscoveryView({
             </div>
 
             {visibleFeatures.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#EAECF2] bg-white p-8 text-center text-xs text-[#73798C]">
+              <div className="rounded-2xl border border-dashed border-[#EAECF2] bg-white p-8 text-center text-xs text-[#475569]">
                 No features matched this filter. Try switching category or clearing your search query.
               </div>
             ) : (
@@ -655,7 +714,7 @@ export function FeatureDiscoveryView({
                   <h3 className="font-display text-sm font-bold text-[#20243A]">
                     Selected Features
                   </h3>
-                  <p className="text-[11px] text-[#73798C]">Ready for project scope</p>
+                  <p className="text-[11px] text-[#475569]">Ready for project scope</p>
                 </div>
                 <span className="rounded-full bg-[#4F6BED] px-2.5 py-0.5 font-mono text-xs font-bold text-white shadow-sm">
                   {totalSelected}
@@ -674,7 +733,7 @@ export function FeatureDiscoveryView({
                     <p className="font-bold text-[#20243A]">
                       {completeness.overall_percent}% Complete
                     </p>
-                    <p className="mt-0.5 truncate text-[11px] text-[#73798C]">
+                    <p className="mt-0.5 truncate text-[11px] text-[#475569]">
                       {completeness.critical_missing.length > 0
                         ? `${completeness.critical_missing.length} critical missing`
                         : 'Core coverage strong'}
@@ -684,7 +743,7 @@ export function FeatureDiscoveryView({
               )}
 
               {totalSelected === 0 ? (
-                <p className="mt-3 rounded-xl bg-white/80 p-3 text-xs text-[#73798C]">
+                <p className="mt-3 rounded-xl bg-white/80 p-3 text-xs text-[#475569]">
                   Click <strong>Add Feature</strong> on any card to include it in your scope.
                 </p>
               ) : (
@@ -708,7 +767,7 @@ export function FeatureDiscoveryView({
                           type="button"
                           onClick={() => onToggleFeature(fid)}
                           aria-label={`Remove ${name}`}
-                          className="shrink-0 rounded-md p-0.5 text-[#73798C] hover:bg-[#FCEBF3] hover:text-[#C24D81]"
+                          className="shrink-0 rounded-md p-0.5 text-[#475569] hover:bg-[#FCEBF3] hover:text-[#9D2F61]"
                         >
                           <X className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -727,7 +786,7 @@ export function FeatureDiscoveryView({
                           type="button"
                           onClick={() => onRemoveCustomFeature(cf.id)}
                           aria-label={`Remove custom feature ${cf.name}`}
-                          className="shrink-0 rounded-md p-0.5 text-[#73798C] hover:bg-[#FCEBF3] hover:text-[#C24D81]"
+                          className="shrink-0 rounded-md p-0.5 text-[#475569] hover:bg-[#FCEBF3] hover:text-[#9D2F61]"
                         >
                           <X className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>

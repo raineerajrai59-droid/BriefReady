@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Bell,
   ChevronDown,
@@ -53,6 +53,10 @@ const PAGE_LABELS: Record<AppPage, string> = {
   workspaces: 'Workspaces',
   new_project: 'New Project',
   requirement_analysis: 'Requirement Analysis',
+  client_questions: 'Client Questions',
+  client_review: 'Client Review & Approval',
+  version_history: 'Version History',
+  scope_comparison: 'Scope Comparison',
   feature_library: 'Feature Library',
   traceability: 'Traceability',
   documents: 'Documents',
@@ -82,6 +86,19 @@ export function TopBar({
   const [searchFocused, setSearchFocused] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+
+  useEffect(() => {
+    if (!notifOpen && !accountOpen && !searchFocused) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setNotifOpen(false);
+        setAccountOpen(false);
+        setSearchFocused(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [notifOpen, accountOpen, searchFocused]);
 
   const searchResults = searchText.trim() ? onSearchGlobal(searchText) : [];
   const unreadCount = notifications.filter((n) => !n.read).length;
@@ -113,11 +130,11 @@ export function TopBar({
             <button
               type="button"
               onClick={() => onNavigate('workspaces')}
-              className="hidden max-w-[130px] shrink-0 truncate font-medium text-[#64748B] hover:text-[#6D4AFF] xl:inline-block"
+              className="hidden max-w-[130px] shrink-0 truncate font-medium text-[#475569] hover:text-[#6D4AFF] xl:inline-block"
             >
               {workspaceName}
             </button>
-            <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-[#94A3B8] xl:inline" aria-hidden="true" />
+            <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-[#475569] xl:inline" aria-hidden="true" />
             {projectName && (
               <>
                 <button
@@ -127,10 +144,10 @@ export function TopBar({
                 >
                   {projectName}
                 </button>
-                <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-[#94A3B8] md:inline" aria-hidden="true" />
+                <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-[#475569] md:inline" aria-hidden="true" />
               </>
             )}
-            <span className="shrink-0 whitespace-nowrap font-display text-sm font-bold text-[#181826]">
+            <span className="min-w-0 truncate font-display text-xs font-bold text-[#181826] sm:text-sm">
               {PAGE_LABELS[activePage]}
             </span>
             {completenessPercent !== null && (
@@ -146,7 +163,7 @@ export function TopBar({
           {/* Global Search */}
           <div className="relative hidden md:block">
             <Search
-              className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#94A3B8]"
+              className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#475569]"
               aria-hidden="true"
             />
             <input
@@ -157,13 +174,13 @@ export function TopBar({
               onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
               placeholder="Search requirements, projects..."
               aria-label="Global workspace search"
-              className="w-40 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] py-1.5 pl-8 pr-3 text-xs text-[#181826] placeholder:text-[#94A3B8] focus:border-[#6D4AFF] focus:bg-white focus:outline-none lg:w-48"
+              className="w-40 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] py-1.5 pl-8 pr-3 text-xs text-[#181826] placeholder:text-[#525C6B] focus:border-[#6D4AFF] focus:bg-white focus:outline-none lg:w-48"
             />
 
             {searchFocused && searchText.trim().length > 0 && (
               <div className="absolute right-0 mt-1.5 w-80 overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-popover">
                 {searchResults.length === 0 ? (
-                  <p className="px-3.5 py-3 text-xs text-[#64748B]">
+                  <p className="px-3.5 py-3 text-xs text-[#475569]">
                     No matching requirements, features, or projects.
                   </p>
                 ) : (
@@ -182,7 +199,7 @@ export function TopBar({
                         >
                           <div className="min-w-0">
                             <p className="truncate text-xs font-semibold text-[#181826]">{res.title}</p>
-                            <p className="truncate text-[11px] text-[#64748B]">{res.subtitle}</p>
+                            <p className="truncate text-[11px] text-[#475569]">{res.subtitle}</p>
                           </div>
                           <span className="shrink-0 rounded bg-[#F8F8FB] px-1.5 py-0.5 text-[10px] font-semibold text-[#6D4AFF]">
                             {res.kind}
@@ -244,7 +261,7 @@ export function TopBar({
                   )}
                 </div>
                 {notifications.length === 0 ? (
-                  <p className="px-3.5 py-4 text-xs text-[#64748B]">
+                  <p className="px-3.5 py-4 text-xs text-[#475569]">
                     No active risk or clarification alerts.
                   </p>
                 ) : (
@@ -262,7 +279,7 @@ export function TopBar({
                           }`}
                         >
                           <p className="text-xs font-semibold text-[#181826]">{n.title}</p>
-                          <p className="mt-0.5 text-[11px] text-[#64748B]">{n.description}</p>
+                          <p className="mt-0.5 text-[11px] text-[#475569]">{n.description}</p>
                         </button>
                       </li>
                     ))}
@@ -296,7 +313,7 @@ export function TopBar({
               <span className="hidden max-w-[110px] truncate sm:inline">
                 {isAuthenticated ? user?.full_name : 'Guest'}
               </span>
-              <ChevronDown className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+              <ChevronDown className="h-3.5 w-3.5 text-[#475569]" aria-hidden="true" />
             </button>
 
             {accountOpen && (
@@ -305,7 +322,7 @@ export function TopBar({
                   <p className="truncate text-xs font-bold text-[#181826]">
                     {isAuthenticated ? user?.full_name : 'Guest Session'}
                   </p>
-                  <p className="truncate text-[11px] text-[#64748B]">
+                  <p className="truncate text-[11px] text-[#475569]">
                     {isAuthenticated ? user?.email : 'Browser-local temporary persistence'}
                   </p>
                 </div>

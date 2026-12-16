@@ -145,7 +145,7 @@ export function AuthScreen({
               <h1 className="font-display text-lg font-bold tracking-tight text-[#181826]">
                 BriefReady
               </h1>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#475569]">
                 Never Assume. Always Clarify.
               </p>
             </div>
@@ -175,7 +175,7 @@ export function AuthScreen({
                       ? 'Create Your BriefReady Account'
                       : 'Reset Account Password'}
                 </h2>
-                <p className="mt-0.5 text-xs text-[#64748B]">
+                <p className="mt-0.5 text-xs text-[#475569]">
                   Sync multi-workspace briefs, requirement graphs, and version history across sessions.
                 </p>
               </div>
@@ -194,7 +194,7 @@ export function AuthScreen({
                     setError(null);
                   }}
                   className={`rounded-md px-3 py-1.5 transition ${
-                    tab === 'login' ? 'bg-white text-[#6D4AFF] shadow-sm' : 'text-[#64748B]'
+                    tab === 'login' ? 'bg-white text-[#6D4AFF] shadow-sm' : 'text-[#475569]'
                   }`}
                 >
                   Sign In
@@ -208,7 +208,7 @@ export function AuthScreen({
                     setError(null);
                   }}
                   className={`rounded-md px-3 py-1.5 transition ${
-                    tab === 'register' ? 'bg-white text-[#6D4AFF] shadow-sm' : 'text-[#64748B]'
+                    tab === 'register' ? 'bg-white text-[#6D4AFF] shadow-sm' : 'text-[#475569]'
                   }`}
                 >
                   Create Account
@@ -235,7 +235,7 @@ export function AuthScreen({
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
                     placeholder="you@company.com"
-                    className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3.5 py-2 text-sm text-[#181826] placeholder:text-[#94A3B8] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3.5 py-2 text-sm text-[#181826] placeholder:text-[#525C6B] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
                   />
                 </label>
 
@@ -251,13 +251,13 @@ export function AuthScreen({
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
                       placeholder="Enter your password"
-                      className="w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] py-2 pl-3.5 pr-10 text-sm text-[#181826] placeholder:text-[#94A3B8] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
+                      className="w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] py-2 pl-3.5 pr-10 text-sm text-[#181826] placeholder:text-[#525C6B] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setShowLoginPw((v) => !v)}
                       aria-label={showLoginPw ? 'Hide password' : 'Show password'}
-                      className="absolute right-2.5 top-2.5 text-[#64748B] hover:text-[#181826]"
+                      className="absolute right-2.5 top-2.5 text-[#475569] hover:text-[#181826]"
                     >
                       {showLoginPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -297,7 +297,7 @@ export function AuthScreen({
                   {submitting ? 'Signing In...' : 'Sign In'}
                 </button>
 
-                <p className="text-center text-xs text-[#64748B]">
+                <p className="text-center text-xs text-[#475569]">
                   New to BriefReady?{' '}
                   <button
                     type="button"
@@ -323,7 +323,7 @@ export function AuthScreen({
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Alex Morgan"
-                    className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3.5 py-2 text-sm text-[#181826] placeholder:text-[#94A3B8] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3.5 py-2 text-sm text-[#181826] placeholder:text-[#525C6B] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
                   />
                 </label>
 
@@ -335,7 +335,7 @@ export function AuthScreen({
                     value={regEmail}
                     onChange={(e) => setRegEmail(e.target.value)}
                     placeholder="you@company.com"
-                    className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3.5 py-2 text-sm text-[#181826] placeholder:text-[#94A3B8] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3.5 py-2 text-sm text-[#181826] placeholder:text-[#525C6B] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
                   />
                 </label>
 
@@ -352,13 +352,13 @@ export function AuthScreen({
                         value={regPassword}
                         onChange={(e) => setRegPassword(e.target.value)}
                         placeholder="Min 8 chars (letter + digit)"
-                        className="w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] py-2 pl-3 pr-9 text-sm text-[#181826] placeholder:text-[#94A3B8] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
+                        className="w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] py-2 pl-3 pr-9 text-sm text-[#181826] placeholder:text-[#525C6B] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => setShowRegPw((v) => !v)}
                         aria-label={showRegPw ? 'Hide registration password' : 'Show registration password'}
-                        className="absolute right-2.5 top-2.5 text-[#64748B] hover:text-[#181826]"
+                        className="absolute right-2.5 top-2.5 text-[#475569] hover:text-[#181826]"
                       >
                         {showRegPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
@@ -375,7 +375,7 @@ export function AuthScreen({
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Re-enter password"
-                      className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3 py-2 text-sm text-[#181826] placeholder:text-[#94A3B8] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3 py-2 text-sm text-[#181826] placeholder:text-[#525C6B] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
                     />
                   </label>
                 </div>
@@ -405,7 +405,7 @@ export function AuthScreen({
 
             {tab === 'forgot' && (
               <form onSubmit={handleForgotSubmit} className="mt-5 space-y-4">
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[#475569]">
                   Enter your email address to check reset availability and dispatch instructions when SMTP is enabled on the server.
                 </p>
                 <label className="block">
@@ -432,7 +432,7 @@ export function AuthScreen({
                       setTab('login');
                       setError(null);
                     }}
-                    className="text-xs font-semibold text-[#64748B] hover:text-[#181826]"
+                    className="text-xs font-semibold text-[#475569] hover:text-[#181826]"
                   >
                     ← Back to Sign In
                   </button>
@@ -459,7 +459,7 @@ export function AuthScreen({
               <h2 className="mt-3 font-display text-lg font-bold text-[#181826]">
                 Continue as Guest
               </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#64748B]">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
                 Start analysing client requests right away without registering. All core BriefReady capabilities are unlocked immediately.
               </p>
 
@@ -492,7 +492,7 @@ export function AuthScreen({
                 Continue as Guest
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
-              <p className="flex items-center justify-center gap-1.5 text-[11px] text-[#64748B]">
+              <p className="flex items-center justify-center gap-1.5 text-[11px] text-[#475569]">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
                 API keys stay protected server-side at all times
               </p>

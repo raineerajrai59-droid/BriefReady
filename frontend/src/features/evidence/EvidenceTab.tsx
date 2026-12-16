@@ -147,7 +147,7 @@ export function EvidenceTab({
             })}
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-[#73798C]">
+          <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-[#475569]">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-[#399B70]" />
               Confirmed Span
@@ -166,7 +166,7 @@ export function EvidenceTab({
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={selectedFinding.status} />
                 <PriorityBadge priority={selectedFinding.priority} />
-                <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium capitalize text-[#73798C]">
+                <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium capitalize text-[#475569]">
                   Category: {selectedFinding.category}
                 </span>
               </div>
@@ -182,7 +182,7 @@ export function EvidenceTab({
             </h4>
 
             <div className="mt-2 rounded-xl border border-[#EAECF2] bg-white p-3 text-xs">
-              <p className="font-semibold text-[#73798C]">Source Phrase:</p>
+              <p className="font-semibold text-[#475569]">Source Phrase:</p>
               <p className="mt-0.5 font-mono text-sm text-[#20243A]">
                 {selectedFinding.evidence
                   ? `"${selectedFinding.source_phrase}"`
@@ -191,7 +191,7 @@ export function EvidenceTab({
             </div>
 
             <div className="mt-3">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#73798C]">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
                 Why It Received This Status
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#20243A]">
@@ -238,12 +238,12 @@ export function EvidenceTab({
               >
                 <div className="flex items-center justify-between gap-2">
                   <StatusBadge status={f.status} />
-                  <span className="text-[11px] font-medium capitalize text-[#73798C]">
+                  <span className="text-[11px] font-medium capitalize text-[#475569]">
                     {f.category}
                   </span>
                 </div>
                 <p className="mt-1.5 text-sm font-semibold text-[#20243A]">{f.title}</p>
-                <p className="mt-0.5 truncate font-mono text-xs text-[#73798C]">
+                <p className="mt-0.5 truncate font-mono text-xs text-[#475569]">
                   {f.evidence ? `"${f.source_phrase}"` : f.source_phrase}
                 </p>
               </button>

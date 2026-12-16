@@ -8,7 +8,7 @@ export default {
         surface: '#FFFFFF',
         ink: {
           DEFAULT: '#181826',
-          muted: '#64748B',
+          muted: '#475569',
         },
         hairline: '#E5E7EB',
         violet: {

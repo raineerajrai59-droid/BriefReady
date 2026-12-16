@@ -15,7 +15,7 @@ export function HelpSupportView({ health, onNavigate }: HelpSupportViewProps) {
             <h2 className="font-display text-lg font-bold text-[#181826]">
               BriefReady Help &amp; Support
             </h2>
-            <p className="mt-1 text-xs text-[#64748B]">
+            <p className="mt-1 text-xs text-[#475569]">
               Documentation for requirement classification, interactive graph controls, guest vs cloud persistence, and verification architecture.
             </p>
           </div>
