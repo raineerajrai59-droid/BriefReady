@@ -5,7 +5,6 @@ import {
   Eye,
   EyeOff,
   FileCheck2,
-  GitFork,
   Loader2,
   Lock,
   ShieldCheck,
@@ -176,7 +175,7 @@ export function AuthScreen({
                       : 'Reset Account Password'}
                 </h2>
                 <p className="mt-0.5 text-xs text-[#475569]">
-                  Sync multi-workspace briefs, requirement graphs, and version history across sessions.
+                  Save projects and keep your briefs synced across devices.
                 </p>
               </div>
 
@@ -388,7 +387,7 @@ export function AuthScreen({
                     className="mt-0.5 h-4 w-4 rounded border-[#E5E7EB] accent-[#6D4AFF]"
                   />
                   <span>
-                    I agree to the Workspace Terms and acknowledge that only explicitly saved cloud projects are stored on this instance; ad-hoc AI extraction remains stateless.
+                    I agree to the Terms and Privacy Policy. Only projects you save are stored in your account.
                   </span>
                 </label>
 
@@ -451,25 +450,20 @@ export function AuthScreen({
           {/* Option 2: Continue as Guest — Equal Non-Blocked Option */}
           <section className="flex flex-col justify-between rounded-2xl border border-[#DDD6FE] bg-white p-6 shadow-card lg:col-span-5">
             <div>
-              <div className="inline-flex items-center gap-1.5 rounded-md bg-[#F3F0FF] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#6D4AFF]">
-                <GitFork className="h-3.5 w-3.5" aria-hidden="true" />
-                No Mandatory Signup
-              </div>
-
-              <h2 className="mt-3 font-display text-lg font-bold text-[#181826]">
+              <h2 className="font-display text-lg font-bold text-[#181826]">
                 Continue as Guest
               </h2>
               <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
-                Start analysing client requests right away without registering. All core BriefReady capabilities are unlocked immediately.
+                Start analysing client requests right away with no account needed.
               </p>
 
               <ul className="mt-4 space-y-2.5 text-xs text-[#475569]">
                 {[
-                  'Full AI & rule-verified requirement extraction',
-                  'Interactive Requirement Graph, traceability & evidence highlights',
-                  'Clarification questions, custom features & completeness score',
-                  'Editable 10-section brief, 19-section report & PDF export',
-                  'Migrate guest drafts safely if you create an account later',
+                  'Extract confirmed, unclear, and missing requirements',
+                  'Visual requirement map and highlighted request quotes',
+                  'Ready-to-share client questions and feature recommendations',
+                  'Editable project brief and PDF / Markdown export',
+                  'Move drafts to an account later anytime',
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
@@ -479,7 +473,7 @@ export function AuthScreen({
               </ul>
 
               <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-[11px] leading-relaxed text-amber-900">
-                <strong className="font-semibold">Guest Persistence Notice:</strong> Temporary guest projects are saved only inside your browser&apos;s local storage and may be cleared if you clear browser data.
+                <strong className="font-semibold">Note:</strong> Guest drafts stay saved in this browser and may be lost if browser data is cleared.
               </div>
             </div>
 
@@ -494,7 +488,7 @@ export function AuthScreen({
               </button>
               <p className="flex items-center justify-center gap-1.5 text-[11px] text-[#475569]">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                API keys stay protected server-side at all times
+                Private by default
               </p>
             </div>
           </section>

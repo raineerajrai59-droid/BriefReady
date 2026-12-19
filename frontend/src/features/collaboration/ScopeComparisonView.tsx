@@ -141,11 +141,10 @@ export function ScopeComparisonView({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h1 className="text-lg font-semibold text-[#1E2235]">
-              Smart Scope Change &amp; Version Comparison
+              Scope Comparison
             </h1>
             <p className="mt-1 text-sm text-[#4B5563]">
-              Compare any two saved project brief versions (or a saved version against your live
-              working draft) to track requirement changes, deliverables, dependencies, and impact.
+              Compare any two versions to see added, changed, or removed requirements.
             </p>
           </div>
           {!collabState && (
@@ -154,7 +153,7 @@ export function ScopeComparisonView({
               onClick={() => void onSyncCollab()}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#6D4AFF] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#5B35F5]"
             >
-              Initialize Baseline Version
+              Create Baseline Version
             </button>
           )}
         </div>

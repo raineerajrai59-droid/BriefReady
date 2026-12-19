@@ -610,7 +610,14 @@ describe('BriefReady Enterprise Application', () => {
       }
 
       if (url.includes('/api/v1/analyze')) {
-        return new Response(JSON.stringify(MOCK_ANALYSIS), { status: 200 });
+        const body = init?.body ? (JSON.parse(String(init.body)) as { request_text?: string }) : {};
+        return new Response(
+          JSON.stringify({
+            ...MOCK_ANALYSIS,
+            request_text: body.request_text || MOCK_ANALYSIS.request_text,
+          }),
+          { status: 200 },
+        );
       }
 
       if (url.includes('/api/v1/brief/generate')) {
@@ -1106,7 +1113,7 @@ describe('BriefReady Enterprise Application', () => {
     // New sidebar destinations present
     const nav = screen.getByRole('navigation', { name: 'Workspace navigation' });
     expect(within(nav).getByRole('button', { name: /Workspaces/i })).toBeInTheDocument();
-    expect(within(nav).getByRole('button', { name: /Traceability/i })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: /Requirement Tracking/i })).toBeInTheDocument();
     expect(within(nav).getByRole('button', { name: /Documents/i })).toBeInTheDocument();
     expect(within(nav).getByRole('button', { name: /Project History/i })).toBeInTheDocument();
 
@@ -1191,10 +1198,12 @@ describe('BriefReady Enterprise Application', () => {
       expect(screen.getByRole('button', { name: /Explore Feature Library/i })).toBeInTheDocument();
     });
 
-    // Traceability view shows verified source spans and inferred gaps honestly
-    await user.click(screen.getByRole('button', { name: /^Traceability$/i }));
-    expect(await screen.findByText('Requirement Traceability Matrix')).toBeInTheDocument();
-    expect(screen.getByText(/Not explicitly stated — inferred checklist gap/i)).toBeInTheDocument();
+    // Requirement Tracking
+    await user.click(screen.getByRole('button', { name: /^Requirement Tracking$/i }));
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Requirement Tracking' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Suggested based on project type/i)).toBeInTheDocument();
 
     // Feature Library + Custom Feature + Continue to Documents
     await user.click(screen.getByRole('button', { name: /^Feature Library/i }));
@@ -1268,7 +1277,7 @@ describe('BriefReady Enterprise Application', () => {
     // 1. Navigate to Client Questions Hub & run AI Question Generator
     await user.click(screen.getByRole('button', { name: /Client Questions/i }));
     await waitFor(() => {
-      expect(screen.getByText(/Client Questions & AI Questionnaire Studio/i)).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1, name: 'Client Questions' })).toBeInTheDocument();
     });
     await user.click(screen.getByRole('button', { name: /AI Question Generator/i }));
     await waitFor(() => {
@@ -1280,7 +1289,9 @@ describe('BriefReady Enterprise Application', () => {
     // 2. Navigate to Client Review & Approval & publish shareable client link
     await user.click(screen.getByRole('button', { name: /Client Review & Approval/i }));
     await waitFor(() => {
-      expect(screen.getByText(/Client Review & Approval Workspace/i)).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { level: 1, name: /Client Review & Approval/i }),
+      ).toBeInTheDocument();
     });
     await user.click(
       screen.getByRole('button', { name: /Publish New Version & Generate Client Link/i }),
@@ -1302,7 +1313,7 @@ describe('BriefReady Enterprise Application', () => {
     // 4. Smart Scope Comparison
     await user.click(screen.getByRole('button', { name: /^Scope Comparison$/i }));
     await waitFor(() => {
-      expect(screen.getByText(/Smart Scope Change & Version Comparison/i)).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1, name: 'Scope Comparison' })).toBeInTheDocument();
     });
     await user.click(screen.getByRole('button', { name: /Run Scope Comparison/i }));
     await waitFor(() => {
@@ -1384,4 +1395,76 @@ describe('BriefReady Enterprise Application', () => {
       expect(screen.getAllByText('Payment Gateway Integration').length).toBeGreaterThanOrEqual(1);
     });
   }, 15000);
+
+  it('uses New Project as single submission entry, removes duplicate input from Requirement Analysis, displays all 6 result dimensions, and switches between previously created projects', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Continue as Guest' }));
+
+    // 1. Navigating to Requirement Analysis before creating any project shows clean empty state with NO duplicate input form
+    await user.click(screen.getByRole('button', { name: /^Requirement Analysis/i }));
+    expect(await screen.findByText(/No analysis results loaded yet/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Client Request$/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Analyse Request/i })).not.toBeInTheDocument();
+
+    // 2. Click Create New Project -> lands cleanly on New Project single submission view
+    const mainEl = document.getElementById('main-content')!;
+    await user.click(within(mainEl).getByRole('button', { name: /Create New Project/i }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Start Analysis' })).toBeInTheDocument();
+
+    await user.type(screen.getByPlaceholderText(/Bistro Online Ordering Portal/i), 'Alpha Bistro Portal');
+    await user.type(
+      screen.getByLabelText(/^Client Request$/i),
+      'Build a modern website for my restaurant quickly.',
+    );
+    await user.click(screen.getByRole('button', { name: /Analyse Request/i }));
+
+    // 3. Automatically navigates to Requirement Analysis & renders all 6 required sections without duplicate input form
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Alpha Bistro Portal' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Client Request$/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Analyse Request/i })).not.toBeInTheDocument();
+
+    const confirmedCard = screen.getByRole('region', { name: 'Confirmed Requirements' });
+    expect(confirmedCard).toBeInTheDocument();
+    expect(within(confirmedCard).getByText(/website for my restaurant/i)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Unclear Requirements' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Missing Requirements' })).toBeInTheDocument();
+    expect(screen.getByText(/Requirement Dependencies/i)).toBeInTheDocument();
+    expect(screen.getByText(/Recommended Missing Features/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Payment Gateway Integration/i).length).toBeGreaterThanOrEqual(1);
+
+    // 4. Create a second project via New Project button -> resets form cleanly and analyses Beta Storefront
+    await user.click(within(mainEl).getByRole('button', { name: /^New Project$/i }));
+    const projectNameInput = await screen.findByPlaceholderText(/Bistro Online Ordering Portal/i);
+    expect(projectNameInput).toHaveValue('');
+    await user.type(projectNameInput, 'Beta Storefront');
+    await user.type(
+      screen.getByLabelText(/^Client Request$/i),
+      'Build an online storefront with checkout for boutique clothing.',
+    );
+    await user.click(screen.getByRole('button', { name: /Analyse Request/i }));
+
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Beta Storefront' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/online storefront with checkout for boutique clothing/i)).toBeInTheDocument();
+
+    // 5. Select previously created project (Alpha Bistro Portal) from Requirement Analysis selector
+    const selector = screen.getByLabelText(/Select previously created project/i) as HTMLSelectElement;
+    const alphaOption = Array.from(selector.options).find((o) =>
+      o.text.includes('Alpha Bistro Portal'),
+    );
+    expect(alphaOption).toBeTruthy();
+    await user.selectOptions(selector, alphaOption!.value);
+
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Alpha Bistro Portal' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Build a modern website for my restaurant quickly\./i),
+    ).toBeInTheDocument();
+  });
 });

@@ -71,11 +71,8 @@ export function CompletenessScoreCard({
             label="Ready"
           />
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
-              Requirement Completeness
-            </p>
-            <h3 className="mt-0.5 font-display text-sm font-bold text-[#20243A] sm:text-base">
-              Project Requirement Completeness: {completeness.overall_percent}%
+            <h3 className="font-display text-sm font-bold text-[#20243A] sm:text-base">
+              Feature Coverage: {completeness.overall_percent}%
             </h3>
             <span
               className={`mt-1.5 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeTone}`}
@@ -85,7 +82,7 @@ export function CompletenessScoreCard({
               ) : (
                 <AlertTriangle className="h-3 w-3" aria-hidden="true" />
               )}
-              {completeness.overall_percent}% Coverage
+              {completeness.overall_percent}% Complete
             </span>
           </div>
         </div>
@@ -133,7 +130,7 @@ export function CompletenessScoreCard({
                     />
                   </div>
                   <p className="mt-1.5 text-[11px] font-medium text-[#475569]">
-                    {domain.covered}/{domain.target} expected signals
+                    {domain.covered} of {domain.target} covered
                   </p>
                   {!compact && domain.missing_items.length > 0 && (
                     <p

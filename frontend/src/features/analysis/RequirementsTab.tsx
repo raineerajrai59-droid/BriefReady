@@ -153,15 +153,10 @@ export function RequirementsTab({
                     <>
                       <h4 className="font-display text-sm font-bold text-[#20243A]">{f.title}</h4>
                       <div className="rounded-xl border border-[#EAECF2] bg-white px-3 py-2 text-xs text-[#20243A]">
-                        <span className="font-semibold text-[#475569]">Evidence: </span>
-                        <span className="font-mono">
+                        <span className="font-semibold text-[#475569]">Quote: </span>
+                        <span>
                           {f.evidence ? `"${f.source_phrase}"` : f.source_phrase}
                         </span>
-                        {f.evidence && (
-                          <span className="ml-2 text-[#475569]">
-                            [chars {f.evidence.start_char}–{f.evidence.end_char}]
-                          </span>
-                        )}
                       </div>
                       <p className="text-xs leading-relaxed text-[#475569]">{f.explanation}</p>
                       {f.why_needed && f.status !== 'confirmed' && (

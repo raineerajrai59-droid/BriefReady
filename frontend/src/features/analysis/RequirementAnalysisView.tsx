@@ -1,16 +1,15 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
+  FilePlus2,
+  FolderOpen,
+  GitFork,
   HelpCircle,
   Layers,
-  Loader2,
-  RefreshCw,
-  ShieldCheck,
+  Quote,
   Sparkles,
 } from 'lucide-react';
 import {
@@ -18,20 +17,18 @@ import {
   AnswerStatus,
   DeliverableItem,
   FeatureCatalogItem,
+  FeatureDependencyAlert,
+  FeatureRecommendationItem,
   FindingItem,
   FindingStatus,
-  HealthResponse,
   PriorityLevel,
-  ProjectTypeHint,
   ReadinessInsights,
   RequirementComment,
+  SavedProjectRecord,
   SelectionMode,
 } from '../../types/analysis';
 import { ClarificationStats } from '../../utils/briefSync';
-import { DEMO_EXAMPLES } from '../../utils/examples';
-import { EXTRA_SCENARIOS } from '../projects/NewProjectView';
 import { ClarificationProgressBar } from '../../components/ClarificationProgressBar';
-import { StatusBadge } from '../../components/StatusBadge';
 import { OverviewTab } from './OverviewTab';
 import { RequirementGraphWorkspace } from './RequirementGraphWorkspace';
 import { EvidenceTab } from '../evidence/EvidenceTab';
@@ -49,16 +46,13 @@ export type AnalysisSubTab =
   | 'deliverables';
 
 interface RequirementAnalysisViewProps {
+  activeProjectId: string | null;
   projectName: string;
-  onChangeProjectName: (name: string) => void;
-  requestText: string;
-  onChangeRequestText: (text: string) => void;
-  projectTypeHint: ProjectTypeHint;
-  onChangeProjectTypeHint: (hint: ProjectTypeHint) => void;
-  maxChars: number;
+  savedProjects: SavedProjectRecord[];
+  onSelectSavedProject: (projectId: string) => void;
+  onCreateNewProject: () => void;
   loading: boolean;
   error: string | null;
-  health: HealthResponse | null;
   analysis: AnalyzeResponse | null;
   clarificationStats: ClarificationStats | null;
   readinessInsights: ReadinessInsights;
@@ -68,7 +62,6 @@ interface RequirementAnalysisViewProps {
   onSelectFinding: (id: string | null) => void;
   commentsByFinding: Record<string, RequirementComment[]>;
   onAddComment: (findingId: string, text: string) => void;
-  onAnalyse: () => void;
   onUpdateFinding: (
     findingId: string,
     updates: Partial<Pick<FindingItem, 'title' | 'explanation' | 'status' | 'priority' | 'category'>>,
@@ -119,23 +112,30 @@ interface RequirementAnalysisViewProps {
   ) => void;
   featureNameById: Record<string, string>;
   suggestedFeatures: FeatureCatalogItem[];
+  recommendations: FeatureRecommendationItem[];
+  missingDependencies: FeatureDependencyAlert[];
   onGoToFeatureLibrary: () => void;
   onOpenQuestionsStudio?: () => void;
   onOpenClientReview?: () => void;
   onOpenScopeCompare?: () => void;
 }
 
+interface DependencyPreview {
+  id: string;
+  targetFindingId: string | null;
+  sourceLabel: string;
+  relation: 'depends on' | 'sub-requirement of' | 'requires feature';
+  targetLabel: string;
+}
+
 export function RequirementAnalysisView({
+  activeProjectId,
   projectName,
-  onChangeProjectName,
-  requestText,
-  onChangeRequestText,
-  projectTypeHint,
-  onChangeProjectTypeHint,
-  maxChars,
+  savedProjects,
+  onSelectSavedProject,
+  onCreateNewProject,
   loading,
   error,
-  health,
   analysis,
   clarificationStats,
   readinessInsights,
@@ -145,7 +145,6 @@ export function RequirementAnalysisView({
   onSelectFinding,
   commentsByFinding,
   onAddComment,
-  onAnalyse,
   onUpdateFinding,
   onAddRequirement,
   onSaveQuestionAnswer,
@@ -166,21 +165,122 @@ export function RequirementAnalysisView({
   onAddDeliverable,
   featureNameById,
   suggestedFeatures,
+  recommendations,
+  missingDependencies,
   onGoToFeatureLibrary,
   onOpenQuestionsStudio,
   onOpenClientReview,
   onOpenScopeCompare,
 }: RequirementAnalysisViewProps) {
-  const [inputExpanded, setInputExpanded] = useState(!analysis);
-  const charCount = requestText.length;
-  const isOverLimit = charCount > maxChars;
+  const [showFullSource, setShowFullSource] = useState(false);
+  const [showAllConfirmed, setShowAllConfirmed] = useState(false);
+  const [showAllUnclear, setShowAllUnclear] = useState(false);
+  const [showAllMissing, setShowAllMissing] = useState(false);
 
-  const detectedFindings = analysis
-    ? analysis.findings.filter((f) => f.status !== 'missing')
-    : [];
-  const missingFindings = analysis
-    ? analysis.findings.filter((f) => f.status === 'missing')
-    : [];
+  const confirmedFindings = useMemo(
+    () => (analysis ? analysis.findings.filter((f) => f.status === 'confirmed') : []),
+    [analysis],
+  );
+  const unclearFindings = useMemo(
+    () => (analysis ? analysis.findings.filter((f) => f.status === 'unclear') : []),
+    [analysis],
+  );
+  const missingFindings = useMemo(
+    () => (analysis ? analysis.findings.filter((f) => f.status === 'missing') : []),
+    [analysis],
+  );
+
+  // Extract real requirement dependencies (explicit depends_on, hierarchy parent_id, and missing catalog links)
+  const dependencyPreviews = useMemo<DependencyPreview[]>(() => {
+    if (!analysis) return [];
+    const byId = new Map(analysis.findings.map((f) => [f.id, f]));
+    const items: DependencyPreview[] = [];
+    const seen = new Set<string>();
+
+    analysis.findings.forEach((f) => {
+      (f.depends_on ?? []).forEach((depId) => {
+        const dep = byId.get(depId);
+        if (!dep) return;
+        const key = `dep:${f.id}->${dep.id}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          items.push({
+            id: key,
+            targetFindingId: f.id,
+            sourceLabel: f.title,
+            relation: 'depends on',
+            targetLabel: dep.title,
+          });
+        }
+      });
+
+      if (f.parent_id && byId.has(f.parent_id)) {
+        const parent = byId.get(f.parent_id)!;
+        const key = `par:${f.id}->${parent.id}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          items.push({
+            id: key,
+            targetFindingId: f.id,
+            sourceLabel: f.title,
+            relation: 'sub-requirement of',
+            targetLabel: parent.title,
+          });
+        }
+      }
+    });
+
+    missingDependencies.forEach((alert) => {
+      const key = `feat:${alert.required_by_id}->${alert.feature_id}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        items.push({
+          id: key,
+          targetFindingId: null,
+          sourceLabel: alert.required_by_name,
+          relation: 'requires feature',
+          targetLabel: alert.feature_name,
+        });
+      }
+    });
+
+    return items;
+  }, [analysis, missingDependencies]);
+
+  // Combine suggested missing features & contextual next-level recommendations without duplicates
+  const recommendedFeatureCards = useMemo(() => {
+    const merged: Array<{
+      id: string;
+      name: string;
+      reason: string;
+      priority: string;
+    }> = [];
+    const seen = new Set<string>();
+
+    recommendations.forEach((rec) => {
+      if (seen.has(rec.feature_id)) return;
+      seen.add(rec.feature_id);
+      merged.push({
+        id: rec.feature_id,
+        name: rec.feature_name,
+        reason: rec.reason || `Recommended based on ${rec.source_feature_name}`,
+        priority: rec.priority,
+      });
+    });
+
+    suggestedFeatures.forEach((feat) => {
+      if (seen.has(feat.id)) return;
+      seen.add(feat.id);
+      merged.push({
+        id: feat.id,
+        name: feat.name,
+        reason: feat.why_useful || feat.description,
+        priority: feat.priority,
+      });
+    });
+
+    return merged;
+  }, [recommendations, suggestedFeatures]);
 
   const subTabs: Array<{ id: AnalysisSubTab; label: string; badge?: number }> = [
     { id: 'overview', label: 'Overview' },
@@ -196,178 +296,189 @@ export function RequirementAnalysisView({
     onChangeSubTab('evidence');
   };
 
+  const handleInspectDependency = (targetFindingId: string | null) => {
+    if (targetFindingId) {
+      onSelectFinding(targetFindingId);
+    }
+    onChangeSubTab('requirements');
+  };
+
+  const activeTitle =
+    projectName.trim() ||
+    analysis?.discovery?.archetype_label ||
+    analysis?.brief.project_type_label ||
+    'Requirement Analysis Workspace';
+
+  const currentSelectorValue =
+    activeProjectId && savedProjects.some((p) => p.id === activeProjectId)
+      ? activeProjectId
+      : savedProjects[0]?.id ?? '';
+
   return (
     <div className="space-y-5">
-      {/* Client Requirement Input Card */}
+      {/* Results Workspace Header & Saved Project Switcher */}
       <section className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="min-w-0 flex-1">
-            <h2 className="font-display text-sm font-bold text-[#181826]">
-              Client Requirement Input
-            </h2>
-            {!inputExpanded && analysis && (
-              <p className="mt-0.5 max-w-full break-words text-xs text-[#475569] sm:truncate">
-                &ldquo;{analysis.request_text}&rdquo;
-              </p>
-            )}
-          </div>
-
-          {analysis && (
-            <button
-              type="button"
-              onClick={() => setInputExpanded((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3 py-1.5 text-xs font-semibold text-[#181826] transition hover:border-[#6D4AFF] hover:text-[#6D4AFF]"
-            >
-              {inputExpanded ? (
-                <>
-                  Collapse Input <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                </>
-              ) : (
-                <>
-                  Edit Request <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                </>
-              )}
-            </button>
-          )}
-        </div>
-
-        {(inputExpanded || !analysis) && (
-          <div className="mt-4 space-y-3 border-t border-[#E5E7EB] pt-4">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-              <label className="block sm:col-span-5">
-                <span className="block text-xs font-semibold text-[#181826]">Project Name</span>
-                <input
-                  type="text"
-                  value={projectName}
-                  onChange={(e) => onChangeProjectName(e.target.value)}
-                  placeholder="Optional project title..."
-                  maxLength={120}
-                  className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3 py-2 text-sm text-[#181826] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
-                />
-              </label>
-
-              <label className="block sm:col-span-4">
-                <span className="block text-xs font-semibold text-[#181826]">Project Type</span>
-                <select
-                  aria-label="Project Type"
-                  value={projectTypeHint}
-                  onChange={(e) => onChangeProjectTypeHint(e.target.value as ProjectTypeHint)}
-                  className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3 py-2 text-sm font-medium text-[#181826] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
-                >
-                  <option value="auto">Auto-detect from request</option>
-                  <option value="website">Website</option>
-                  <option value="ecommerce">E-Commerce</option>
-                  <option value="mobile_app">Mobile Application</option>
-                  <option value="general_software">General Software</option>
-                </select>
-              </label>
-
-              <div className="flex items-end sm:col-span-3">
-                <button
-                  type="button"
-                  onClick={onAnalyse}
-                  disabled={loading || isOverLimit}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#6D4AFF] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#5B39E6] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {loading ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      Analysing...
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="h-4 w-4" aria-hidden="true" />
-                      Analyse Request
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor="client-request-input"
-                  className="text-xs font-semibold text-[#181826]"
-                >
-                  Client Request Message
-                </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-display text-lg font-bold tracking-tight text-[#181826] sm:text-xl">
+                {activeTitle}
+              </h2>
+              {analysis && (
                 <span
-                  className={`font-mono text-[11px] ${
-                    isOverLimit ? 'font-semibold text-rose-600' : 'text-[#475569]'
+                  className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
+                    analysis.meta.mode === 'llm+rules'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                      : 'border-amber-200 bg-amber-50 text-amber-800'
                   }`}
                 >
-                  {charCount.toLocaleString()} / {maxChars.toLocaleString()} chars
+                  {analysis.meta.notice}
                 </span>
-              </div>
-              <textarea
-                id="client-request-input"
-                rows={4}
-                value={requestText}
-                onChange={(e) => onChangeRequestText(e.target.value)}
-                onKeyDown={(e) => {
-                  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                    e.preventDefault();
-                    onAnalyse();
+              )}
+            </div>
+            <p className="mt-0.5 text-xs text-[#475569]">
+              Review confirmed requirements, unclear wording, missing details, dependencies, and suggested features.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
+            <div className="min-w-[230px]">
+              <label
+                htmlFor="analysis-project-selector"
+                className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-[#475569]"
+              >
+                <FolderOpen className="h-3.5 w-3.5 text-[#6D4AFF]" aria-hidden="true" />
+                Created Projects ({savedProjects.length})
+              </label>
+              <select
+                id="analysis-project-selector"
+                aria-label="Select previously created project"
+                value={currentSelectorValue}
+                disabled={savedProjects.length === 0 || loading}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    onSelectSavedProject(e.target.value);
                   }
                 }}
-                placeholder="Paste a client message (e.g., 'Build a modern website for my restaurant quickly.')"
-                className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-3 text-sm leading-relaxed text-[#181826] placeholder:text-[#525C6B] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-xs font-semibold text-[#475569]">Examples:</span>
-              {[...DEMO_EXAMPLES, ...EXTRA_SCENARIOS].map((ex) => (
-                <button
-                  key={ex.id}
-                  type="button"
-                  onClick={() => {
-                    onChangeRequestText(ex.text);
-                    onChangeProjectTypeHint(ex.projectTypeHint);
-                  }}
-                  className="rounded-md border border-[#E5E7EB] bg-[#F8F8FB] px-2.5 py-1 text-xs font-medium text-[#181826] transition hover:border-[#6D4AFF] hover:bg-[#F3F0FF] hover:text-[#6D4AFF]"
-                >
-                  {ex.label}
-                </button>
-              ))}
-            </div>
-
-            {error && (
-              <div
-                role="alert"
-                className="flex items-start justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700"
+                className="w-full rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3 py-2 text-xs font-medium text-[#181826] focus:border-[#6D4AFF] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <div className="flex items-start gap-2">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{error}</span>
-                </div>
+                {savedProjects.length === 0 ? (
+                  <option value="">No created projects yet</option>
+                ) : (
+                  savedProjects.map((proj) => (
+                    <option key={proj.id} value={proj.id}>
+                      {proj.name} · {proj.confirmedCount} Confirmed / {proj.unclearCount} Unclear /{' '}
+                      {proj.missingCount} Missing
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={onCreateNewProject}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#6D4AFF] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#5B39E6]"
+            >
+              <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
+              New Project
+            </button>
+          </div>
+        </div>
+
+        {/* Read-Only Source Request Banner (zero editable input box) */}
+        {analysis && (
+          <div className="mt-4 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#475569]">
+                <Quote className="h-3.5 w-3.5 text-[#6D4AFF]" aria-hidden="true" />
+                Client Request
+              </span>
+              {analysis.request_text.length > 220 && (
                 <button
                   type="button"
-                  onClick={onAnalyse}
-                  className="inline-flex shrink-0 items-center gap-1 rounded bg-white px-2.5 py-1 font-semibold text-rose-700 shadow-sm"
+                  onClick={() => setShowFullSource((v) => !v)}
+                  className="text-[11px] font-semibold text-[#6D4AFF] hover:underline"
                 >
-                  <RefreshCw className="h-3 w-3" aria-hidden="true" />
-                  Retry
+                  {showFullSource ? 'Show compact' : 'Show full message'}
                 </button>
-              </div>
-            )}
-
-            <div className="flex items-center gap-2 text-xs text-[#475569]">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-              <span>
-                {health?.ai_configured
-                  ? `Privacy Notice: Pasted requests are sent only to ${health.ai_provider} for extraction and never logged or stored during analysis.`
-                  : 'Privacy Notice: Analysis executes locally in deterministic rule-only fallback mode with zero server persistence.'}
-              </span>
+              )}
             </div>
+            <p
+              className={`mt-1.5 text-xs leading-relaxed text-[#181826] ${
+                !showFullSource && analysis.request_text.length > 220 ? 'line-clamp-2' : ''
+              }`}
+            >
+              &ldquo;{analysis.request_text}&rdquo;
+            </p>
+          </div>
+        )}
+
+        {error && (
+          <div
+            role="alert"
+            className="mt-3 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
           </div>
         )}
       </section>
 
+      {/* Empty State when no project has been analysed or selected */}
+      {!analysis && !loading && (
+        <section className="rounded-xl border border-dashed border-[#DDD6FE] bg-white p-8 text-center shadow-card">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#F3F0FF] text-[#6D4AFF]">
+            <Sparkles className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <h3 className="mt-3 font-display text-base font-bold text-[#181826]">
+            No analysis results loaded yet
+          </h3>
+          <p className="mx-auto mt-1.5 max-w-lg text-xs leading-relaxed text-[#475569]">
+            Create a project and paste your client&apos;s request to view analysed requirements, dependencies, and suggested features.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={onCreateNewProject}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#6D4AFF] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#5B39E6]"
+            >
+              <FilePlus2 className="h-4 w-4" aria-hidden="true" />
+              Create New Project
+            </button>
+          </div>
+
+          {savedProjects.length > 0 && (
+            <div className="mx-auto mt-6 max-w-2xl border-t border-[#E5E7EB] pt-5 text-left">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
+                Recently Created Projects
+              </p>
+              <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {savedProjects.slice(0, 4).map((proj) => (
+                  <button
+                    key={proj.id}
+                    type="button"
+                    onClick={() => onSelectSavedProject(proj.id)}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3 py-2 text-left text-xs transition hover:border-[#6D4AFF] hover:bg-[#F3F0FF]/40"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-[#181826]">{proj.name}</p>
+                      <p className="text-[11px] text-[#475569]">
+                        {proj.archetypeLabel} · {proj.confirmedCount} Confirmed · {proj.missingCount} Missing
+                      </p>
+                    </div>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#6D4AFF]" aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Loading Skeleton */}
       {loading && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-label="Analysing requirements">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-label="Loading analysis results">
           {[1, 2, 3, 4].map((idx) => (
             <div
               key={idx}
@@ -381,90 +492,142 @@ export function RequirementAnalysisView({
         </div>
       )}
 
-      {/* Results Breakdown */}
+      {/* Dedicated Analysis Results Display */}
       {analysis && !loading && (
         <div className="space-y-5">
-          {/* Structured 4-Card Summary */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {/* Top Intelligence Row: Project Type, Requirement Dependencies, Recommended Missing Features */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             {/* Project Type Identification */}
-            <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#6D4AFF]">
-                    Project Type Identification
-                  </p>
-                  <h3 className="mt-0.5 font-display text-base font-bold text-[#181826]">
-                    {analysis.discovery?.archetype_label || analysis.brief.project_type_label}
-                  </h3>
-                </div>
-                <span
-                  className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
-                    analysis.meta.mode === 'llm+rules'
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                      : 'border-amber-200 bg-amber-50 text-amber-800'
-                  }`}
-                >
-                  {analysis.meta.notice}
-                </span>
+            <div className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6D4AFF]">
+                  Project Type
+                </p>
+                <h3 className="mt-1 font-display text-base font-bold text-[#181826]">
+                  {analysis.discovery?.archetype_label || analysis.brief.project_type_label}
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
+                  {analysis.project_type_reason}
+                </p>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-[#475569]">
-                {analysis.project_type_reason}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2 text-xs">
-                <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700">
+              <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#E5E7EB] pt-3 text-xs">
+                <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   {analysis.counts.confirmed} Confirmed
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-0.5 font-semibold text-amber-800">
+                <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 font-semibold text-amber-800">
                   <AlertTriangle className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
                   {analysis.counts.unclear} Unclear
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-0.5 font-semibold text-rose-700">
+                <span className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-0.5 font-semibold text-rose-700">
                   <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
                   {analysis.counts.missing} Missing
                 </span>
               </div>
             </div>
 
-            {/* Suggested Features + Feature Library CTA */}
+            {/* Requirement Dependencies Overview */}
+            <div className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6D4AFF]">
+                    <GitFork className="h-3.5 w-3.5" aria-hidden="true" />
+                    Requirement Dependencies
+                  </p>
+                  <span className="shrink-0 whitespace-nowrap rounded bg-[#F3F0FF] px-2 py-0.5 font-mono text-[11px] font-bold text-[#4E31D4]">
+                    {dependencyPreviews.length} links
+                  </span>
+                </div>
+                {dependencyPreviews.length === 0 ? (
+                  <p className="mt-2 text-xs leading-relaxed text-[#475569]">
+                    All {analysis.findings.length} findings connect to the root project specification. Open the Dependency Graph to add or inspect custom links.
+                  </p>
+                ) : (
+                  <ul className="mt-2.5 space-y-1.5">
+                    {dependencyPreviews.slice(0, 3).map((dep) => (
+                      <li key={dep.id}>
+                        <button
+                          type="button"
+                          onClick={() => handleInspectDependency(dep.targetFindingId)}
+                          className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-2.5 py-1.5 text-left text-xs transition hover:border-[#6D4AFF]"
+                        >
+                          <span className="min-w-0 truncate text-[#181826]">
+                            <strong className="font-semibold">{dep.sourceLabel}</strong>{' '}
+                            <span className="text-[#475569]">{dep.relation}</span>{' '}
+                            <strong className="font-semibold text-[#4E31D4]">{dep.targetLabel}</strong>
+                          </span>
+                          <ArrowRight className="h-3 w-3 shrink-0 text-[#475569]" aria-hidden="true" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-[#E5E7EB] pt-3">
+                <button
+                  type="button"
+                  onClick={() => onChangeSubTab('requirements')}
+                  className="shrink-0 whitespace-nowrap text-xs font-semibold text-[#6D4AFF] hover:underline"
+                >
+                  Open Graph →
+                </button>
+              </div>
+            </div>
+
+            {/* Recommended Missing Features */}
             <div className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#6D4AFF]">
-                    Suggested Features &amp; Discovery
+                    Recommended Missing Features
                   </p>
-                  <span className="rounded bg-[#F3F0FF] px-2 py-0.5 font-mono text-[11px] font-bold text-[#6D4AFF]">
-                    {suggestedFeatures.length} suggested
+                  <span className="shrink-0 whitespace-nowrap rounded bg-[#F3F0FF] px-2 py-0.5 font-mono text-[11px] font-bold text-[#4E31D4]">
+                    {recommendedFeatureCards.length} suggested
                   </span>
                 </div>
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {(analysis.discovery?.detected_feature_ids || []).map((fid) => (
-                    <span
-                      key={fid}
-                      className="rounded-md border border-[#DDD6FE] bg-[#F3F0FF] px-2.5 py-0.5 text-xs font-semibold text-[#6D4AFF]"
-                    >
-                      {featureNameById[fid] || fid}
-                    </span>
-                  ))}
-                  {suggestedFeatures.slice(0, 5).map((feat) => (
-                    <span
-                      key={feat.id}
-                      className="rounded-md border border-[#E5E7EB] bg-[#F8F8FB] px-2.5 py-0.5 text-xs font-medium text-[#181826]"
-                    >
-                      + {feat.name}
-                    </span>
-                  ))}
-                </div>
+                {(analysis.discovery?.detected_feature_ids || []).length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {(analysis.discovery?.detected_feature_ids || []).slice(0, 3).map((fid) => (
+                      <span
+                        key={fid}
+                        className="rounded-md border border-[#DDD6FE] bg-[#F3F0FF] px-2 py-0.5 text-[11px] font-semibold text-[#4E31D4]"
+                      >
+                        ✓ {featureNameById[fid] || fid}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {recommendedFeatureCards.length === 0 ? (
+                  <p className="mt-2 text-xs text-[#475569]">
+                    No additional uncaptured features suggested. Open Feature Library to customise optional capabilities.
+                  </p>
+                ) : (
+                  <ul className="mt-2 space-y-1.5">
+                    {recommendedFeatureCards.slice(0, 3).map((feat) => (
+                      <li
+                        key={feat.id}
+                        className="rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-2.5 py-1.5 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate font-semibold text-[#181826]">
+                            + {feat.name}
+                          </span>
+                          <span className="shrink-0 rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold capitalize text-[#4E31D4]">
+                            {feat.priority}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 truncate text-[11px] text-[#475569]">{feat.reason}</p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E7EB] pt-3">
-                <span className="text-xs text-[#475569]">
-                  Configure dependencies &amp; custom features
-                </span>
+              <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-[#E5E7EB] pt-3">
                 <button
                   type="button"
                   onClick={onGoToFeatureLibrary}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#6D4AFF] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#5B39E6]"
+                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#6D4AFF] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#5B39E6]"
                 >
                   <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                   Explore Feature Library
@@ -472,71 +635,208 @@ export function RequirementAnalysisView({
                 </button>
               </div>
             </div>
+          </div>
 
-            {/* Detected Requirements */}
-            <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
-              <div className="flex items-center justify-between">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                  Detected Requirements ({detectedFindings.length})
-                </p>
-                <button
-                  type="button"
-                  onClick={() => onChangeSubTab('evidence')}
-                  className="text-xs font-semibold text-[#6D4AFF] hover:underline"
-                >
-                  Inspect evidence →
-                </button>
-              </div>
-              {detectedFindings.length === 0 ? (
-                <p className="mt-2 text-xs text-[#475569]">
-                  No explicit functional phrase verified yet — review Missing decisions.
-                </p>
-              ) : (
-                <ul className="mt-2.5 space-y-1.5">
-                  {detectedFindings.slice(0, 4).map((f) => (
-                    <li key={f.id}>
-                      <button
-                        type="button"
-                        onClick={() => handleInspectFinding(f.id)}
-                        className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3 py-1.5 text-left text-xs hover:border-[#6D4AFF]"
-                      >
-                        <span className="truncate font-semibold text-[#181826]">{f.title}</span>
-                        <StatusBadge status={f.status} />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            {/* Missing Requirements */}
-            <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
-              <div className="flex items-center justify-between">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-rose-700">
-                  Missing Requirements ({missingFindings.length})
-                </p>
-                <button
-                  type="button"
-                  onClick={() => onChangeSubTab('questions')}
-                  className="text-xs font-semibold text-[#6D4AFF] hover:underline"
-                >
-                  Answer questions →
-                </button>
-              </div>
-              <ul className="mt-2.5 space-y-1.5">
-                {missingFindings.slice(0, 4).map((f) => (
-                  <li
-                    key={f.id}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3 py-1.5 text-xs"
+          {/* 3-Column Evidence-Linked Breakdown: Confirmed, Unclear, Missing */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            {/* Confirmed Requirements + Evidence Explanations */}
+            <section
+              aria-label="Confirmed Requirements"
+              className="flex flex-col justify-between rounded-xl border border-emerald-200/80 bg-white p-4 shadow-card"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    Confirmed Requirements ({confirmedFindings.length})
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => onChangeSubTab('evidence')}
+                    className="text-xs font-semibold text-[#6D4AFF] hover:underline"
                   >
-                    <span className="truncate font-semibold text-[#181826]">{f.title}</span>
-                    <span className="shrink-0 rounded bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
-                      Not specified
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+                    Inspect evidence →
+                  </button>
+                </div>
+
+                {confirmedFindings.length === 0 ? (
+                  <p className="mt-3 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-3 text-xs text-[#475569]">
+                    No unambiguous confirmed requirement phrases verified yet. Review Unclear and Missing items below.
+                  </p>
+                ) : (
+                  <ul className="mt-2.5 space-y-2">
+                    {(showAllConfirmed ? confirmedFindings : confirmedFindings.slice(0, 4)).map(
+                      (f) => (
+                        <li key={f.id}>
+                          <button
+                            type="button"
+                            onClick={() => handleInspectFinding(f.id)}
+                            className="w-full rounded-lg border border-emerald-100 bg-emerald-50/40 p-2.5 text-left text-xs transition hover:border-emerald-300"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-semibold text-[#181826]">{f.title}</span>
+                              {f.evidence?.verified_by_code && (
+                                <span className="shrink-0 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
+                                  Verified
+                                </span>
+                              )}
+                            </div>
+                            {(f.evidence?.phrase || f.source_phrase) && (
+                              <p className="mt-1 text-[11px] font-medium text-emerald-800">
+                                Quote: &ldquo;{f.evidence?.phrase || f.source_phrase}&rdquo;
+                              </p>
+                            )}
+                            <p className="mt-1 text-[11px] leading-relaxed text-[#475569]">
+                              {f.explanation}
+                            </p>
+                          </button>
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                )}
+              </div>
+
+              {confirmedFindings.length > 4 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllConfirmed((v) => !v)}
+                  className="mt-2.5 text-left text-[11px] font-semibold text-[#6D4AFF] hover:underline"
+                >
+                  {showAllConfirmed
+                    ? 'Show fewer'
+                    : `Show all ${confirmedFindings.length} confirmed requirements`}
+                </button>
+              )}
+            </section>
+
+            {/* Unclear Requirements + Ambiguity Explanations */}
+            <section
+              aria-label="Unclear Requirements"
+              className="flex flex-col justify-between rounded-xl border border-amber-200/80 bg-white p-4 shadow-card"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                    <AlertTriangle className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+                    Unclear Requirements ({unclearFindings.length})
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => onChangeSubTab('questions')}
+                    className="text-xs font-semibold text-[#6D4AFF] hover:underline"
+                  >
+                    Clarify →
+                  </button>
+                </div>
+
+                {unclearFindings.length === 0 ? (
+                  <p className="mt-3 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-3 text-xs text-[#475569]">
+                    No ambiguous phrases flagged in the client request.
+                  </p>
+                ) : (
+                  <ul className="mt-2.5 space-y-2">
+                    {(showAllUnclear ? unclearFindings : unclearFindings.slice(0, 4)).map((f) => (
+                      <li key={f.id}>
+                        <button
+                          type="button"
+                          onClick={() => handleInspectFinding(f.id)}
+                          className="w-full rounded-lg border border-amber-100 bg-amber-50/45 p-2.5 text-left text-xs transition hover:border-amber-300"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold text-[#181826]">{f.title}</span>
+                            {f.vague_terms_detected.length > 0 && (
+                              <span className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+                                {f.vague_terms_detected[0]}
+                              </span>
+                            )}
+                          </div>
+                          {(f.evidence?.phrase || f.source_phrase) && (
+                            <p className="mt-1 text-[11px] font-medium text-amber-900">
+                              Quote: &ldquo;{f.evidence?.phrase || f.source_phrase}&rdquo;
+                            </p>
+                          )}
+                          <p className="mt-1 text-[11px] leading-relaxed text-[#475569]">
+                            {f.explanation}
+                          </p>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {unclearFindings.length > 4 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllUnclear((v) => !v)}
+                  className="mt-2.5 text-left text-[11px] font-semibold text-[#6D4AFF] hover:underline"
+                >
+                  {showAllUnclear
+                    ? 'Show fewer'
+                    : `Show all ${unclearFindings.length} unclear requirements`}
+                </button>
+              )}
+            </section>
+
+            {/* Missing Requirements + Decision Explanations */}
+            <section
+              aria-label="Missing Requirements"
+              className="flex flex-col justify-between rounded-xl border border-rose-200/80 bg-white p-4 shadow-card"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-rose-700">
+                    <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    Missing Requirements ({missingFindings.length})
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => onChangeSubTab('questions')}
+                    className="text-xs font-semibold text-[#6D4AFF] hover:underline"
+                  >
+                    Answer questions →
+                  </button>
+                </div>
+
+                {missingFindings.length === 0 ? (
+                  <p className="mt-3 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-3 text-xs text-[#475569]">
+                    All project-type checklist decisions are accounted for.
+                  </p>
+                ) : (
+                  <ul className="mt-2.5 space-y-2">
+                    {(showAllMissing ? missingFindings : missingFindings.slice(0, 4)).map((f) => (
+                      <li
+                        key={f.id}
+                        className="rounded-lg border border-rose-100 bg-rose-50/35 p-2.5 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-[#181826]">{f.title}</span>
+                          <span className="shrink-0 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-800">
+                            Not specified
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[11px] leading-relaxed text-[#475569]">
+                          {f.why_needed || f.explanation}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {missingFindings.length > 4 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllMissing((v) => !v)}
+                  className="mt-2.5 text-left text-[11px] font-semibold text-[#6D4AFF] hover:underline"
+                >
+                  {showAllMissing
+                    ? 'Show fewer'
+                    : `Show all ${missingFindings.length} missing requirements`}
+                </button>
+              )}
+            </section>
           </div>
 
           {/* Clarification Progress Bar */}
@@ -620,7 +920,6 @@ export function RequirementAnalysisView({
                         onChangeSubTab(t);
                       }
                     }}
-                    onInspectFinding={handleInspectFinding}
                   />
                 </div>
               )}

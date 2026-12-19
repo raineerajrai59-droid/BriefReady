@@ -270,9 +270,9 @@ export function FeatureDiscoveryView({
           <div className="flex flex-wrap items-center gap-2.5">
             {archetypes.length > 0 && (
               <label className="flex items-center gap-1.5 text-xs">
-                <span className="font-semibold text-[#475569]">Blueprint:</span>
+                <span className="font-semibold text-[#475569]">Template:</span>
                 <select
-                  aria-label="Project Blueprint Template"
+                  aria-label="Project Template"
                   value={archetypeId}
                   onChange={(e) => onChangeArchetype(e.target.value)}
                   className="max-w-[215px] truncate rounded-xl border border-[#EAECF2] bg-[#F6F7FB] px-3 py-1.5 text-xs font-semibold text-[#20243A] focus:border-[#4F6BED] focus:bg-white focus:outline-none"
@@ -371,7 +371,7 @@ export function FeatureDiscoveryView({
         <aside className="min-w-0 lg:col-span-3">
           <div className="rounded-2xl border border-[#EAECF2] bg-white p-3.5 shadow-card lg:sticky lg:top-20">
             <p className="px-2 pb-2.5 text-[11px] font-bold uppercase tracking-wider text-[#475569]">
-              Color Categories
+              Categories
             </p>
             <div className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-x-visible lg:pb-0">
               <button
@@ -390,7 +390,7 @@ export function FeatureDiscoveryView({
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white text-[#4F6BED] shadow-sm">
                     <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
-                  Recommended Blueprint
+                  Recommended
                 </span>
                 <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[11px] text-[#4F6BED]">
                   {blueprintFeatureSet.size}
@@ -411,7 +411,7 @@ export function FeatureDiscoveryView({
               >
                 <span className="inline-flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#4F6BED]" />
-                  All Library Features
+                  All Features
                 </span>
                 <span className="font-mono text-[11px] text-[#475569]">{features.length}</span>
               </button>
@@ -465,7 +465,7 @@ export function FeatureDiscoveryView({
                 <div className="rounded-2xl border border-[#E99A42]/30 bg-[#FFF2E2] p-4 shadow-sm">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#9A4D00]">
                     <AlertTriangle className="h-4 w-4 text-[#E99A42]" aria-hidden="true" />
-                    Missing Prerequisite Dependencies ({missingDependencies.length})
+                    Missing Required Features ({missingDependencies.length})
                   </div>
                   <div className="mt-2.5 space-y-2">
                     {missingDependencies.map((dep) => (

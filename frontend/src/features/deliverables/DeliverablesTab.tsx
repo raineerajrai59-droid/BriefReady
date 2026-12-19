@@ -33,21 +33,21 @@ export function DeliverablesTab({
     {
       key: 'confirmed',
       title: 'Confirmed Deliverables',
-      subtitle: 'Backed directly by verified phrases in the client request.',
+      subtitle: 'Confirmed from the client request.',
       cardCls: 'border-[#399B70]/25 bg-[#E7F6ED]/45',
       badgeCls: 'bg-[#E7F6ED] text-[#399B70]',
     },
     {
       key: 'unresolved',
-      title: 'Unresolved Deliverables',
-      subtitle: 'Mentioned vaguely or missing critical scope details — clarify before committing.',
+      title: 'Open Deliverables',
+      subtitle: 'Needs details before finalizing.',
       cardCls: 'border-[#E99A42]/25 bg-[#FFF2E2]/50',
       badgeCls: 'bg-[#FFF2E2] text-[#9A4D00]',
     },
     {
       key: 'optional_suggestion',
-      title: 'Optional Suggestions',
-      subtitle: 'Helpful recommendations only — never presented as confirmed client commitments.',
+      title: 'Suggested Add-Ons',
+      subtitle: 'Recommended options to discuss with your client.',
       cardCls: 'border-[#8064D8]/25 bg-[#F1EBFF]/45',
       badgeCls: 'bg-[#F1EBFF] text-[#8064D8]',
     },
@@ -113,14 +113,9 @@ export function DeliverablesTab({
                               >
                                 {d.name}
                               </span>
-                              {d.source_finding_id && (
-                                <span className="font-mono text-[11px] text-[#475569]">
-                                  [{d.source_finding_id}]
-                                </span>
-                              )}
                               {d.user_edited && (
                                 <span className="rounded-full bg-[#EAF0FF] px-2 py-0.5 text-[11px] font-semibold text-[#4F6BED]">
-                                  User-edited
+                                  Edited
                                 </span>
                               )}
                             </div>

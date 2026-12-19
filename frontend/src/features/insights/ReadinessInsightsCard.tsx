@@ -22,25 +22,20 @@ export function ReadinessInsightsCard({
   return (
     <section className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5E7EB] pb-4">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#6D4AFF]">
-            Project Intelligence
-          </p>
-          <h3 className="mt-0.5 font-display text-base font-bold text-[#181826]">
-            Project Readiness &amp; Risk Insights
-          </h3>
-        </div>
+        <h3 className="font-display text-base font-bold text-[#181826]">
+          Project Readiness
+        </h3>
 
         <span className={`rounded-lg border px-3 py-1 font-display text-sm font-bold ${scoreTone}`}>
-          Readiness Score: {insights.overallScore}%
+          {insights.overallScore}% Ready
         </span>
       </div>
 
-      {/* Explainable Score Factors */}
+      {/* Score Factors */}
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
         <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-3">
           <div className="flex items-center justify-between">
-            <span className="font-medium text-[#475569]">Clarification Progress (50%)</span>
+            <span className="font-medium text-[#475569]">Questions Answered</span>
             <span className="font-mono font-bold text-[#181826]">{insights.clarificationRatio}%</span>
           </div>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white">
@@ -50,13 +45,13 @@ export function ReadinessInsightsCard({
             />
           </div>
           <p className="mt-1.5 text-[11px] text-[#475569]">
-            {insights.unresolvedQuestionsCount} open question(s) · {insights.missingCount} missing decision(s)
+            {insights.unresolvedQuestionsCount} open question(s)
           </p>
         </div>
 
         <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-3">
           <div className="flex items-center justify-between">
-            <span className="font-medium text-[#475569]">Architecture Coverage (30%)</span>
+            <span className="font-medium text-[#475569]">Feature Coverage</span>
             <span className="font-mono font-bold text-[#181826]">{insights.architecturePercent}%</span>
           </div>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white">
@@ -66,13 +61,13 @@ export function ReadinessInsightsCard({
             />
           </div>
           <p className="mt-1.5 text-[11px] text-[#475569]">
-            Measured across domain essentials
+            Based on recommended features
           </p>
         </div>
 
         <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] p-3">
           <div className="flex items-center justify-between">
-            <span className="font-medium text-[#475569]">Dependency Health (20%)</span>
+            <span className="font-medium text-[#475569]">Priority Items</span>
             <span className="font-mono font-bold text-[#181826]">{insights.dependencyHealthPercent}%</span>
           </div>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white">
@@ -82,18 +77,18 @@ export function ReadinessInsightsCard({
             />
           </div>
           <p className="mt-1.5 text-[11px] text-[#475569]">
-            {insights.highPriorityOpenCount} HIGH-priority decision(s) open
+            {insights.highPriorityOpenCount} important decision(s) open
           </p>
         </div>
       </div>
 
-      {/* Risks & Dependency Warnings */}
+      {/* Risks & Missing Links */}
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F8FB]/70 p-3.5 text-xs">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-bold text-[#181826]">
               <ShieldAlert className="h-4 w-4 text-amber-600" aria-hidden="true" />
-              Potential Scope Risks ({insights.scopeRisks.length})
+              Project Risks ({insights.scopeRisks.length})
             </span>
             {onJumpToQuestions && insights.unresolvedQuestionsCount > 0 && (
               <button
@@ -101,14 +96,14 @@ export function ReadinessInsightsCard({
                 onClick={onJumpToQuestions}
                 className="font-semibold text-[#6D4AFF] hover:underline"
               >
-                Resolve Questions →
+                Answer Questions →
               </button>
             )}
           </div>
           {insights.scopeRisks.length === 0 ? (
             <p className="mt-2 inline-flex items-center gap-1.5 text-emerald-700">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-              No major ambiguity or scope risks currently flagged.
+              No major project risks flagged.
             </p>
           ) : (
             <ul className="mt-2 space-y-1.5 text-[#475569]">
@@ -126,7 +121,7 @@ export function ReadinessInsightsCard({
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-bold text-[#181826]">
               <AlertTriangle className="h-4 w-4 text-[#6D4AFF]" aria-hidden="true" />
-              Dependency Warnings ({insights.dependencyWarnings.length})
+              Missing Feature Links ({insights.dependencyWarnings.length})
             </span>
             {onJumpToFeatures && (
               <button
@@ -141,7 +136,7 @@ export function ReadinessInsightsCard({
           {insights.dependencyWarnings.length === 0 ? (
             <p className="mt-2 inline-flex items-center gap-1.5 text-emerald-700">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-              No unresolved prerequisite dependency warnings.
+              All required feature links are covered.
             </p>
           ) : (
             <ul className="mt-2 space-y-1.5 text-[#475569]">

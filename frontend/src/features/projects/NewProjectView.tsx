@@ -89,10 +89,10 @@ export function NewProjectView({
       <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
         <div className="border-b border-[#E5E7EB] pb-4">
           <h2 className="font-display text-lg font-bold text-[#181826]">
-            Start a New Requirement Discovery Project
+            Start Analysis
           </h2>
-          <p className="mt-1 text-xs leading-relaxed text-[#475569]">
-            Paste an email, chat snippet, or single sentence from a client. BriefReady extracts evidence-linked facts, flags subjective wording, builds requirement dependencies, and recommends missing features.
+          <p className="mt-1 text-xs text-[#475569]">
+            Paste your client&apos;s message to extract requirements, spot missing details, and build a clear brief.
           </p>
         </div>
 
@@ -153,7 +153,7 @@ export function NewProjectView({
                 htmlFor="new-project-request-input"
                 className="text-xs font-semibold text-[#181826]"
               >
-                Client Request Message
+                Client Request
               </label>
               <span
                 className={`font-mono text-[11px] font-medium ${
@@ -184,9 +184,9 @@ export function NewProjectView({
           </div>
 
           {/* Sample Request Quick-Fillers */}
-          <div className="space-y-2 rounded-xl border border-[#DDD6FE] bg-[#F3F0FF]/55 p-4">
-            <p className="text-xs font-semibold text-[#6D4AFF]">
-              Try a sample client request:
+          <div className="space-y-2 rounded-xl border border-[#E5E7EB] bg-[#F8F8FB] p-4">
+            <p className="text-xs font-semibold text-[#475569]">
+              Examples
             </p>
             <div className="flex flex-wrap gap-2">
               {DEMO_EXAMPLES.map((ex) => (
@@ -245,8 +245,8 @@ export function NewProjectView({
               </span>
               <span>
                 {health?.ai_configured
-                  ? `Requests processed statelessly via ${health.ai_provider} + deterministic verification.`
-                  : 'Running statelessly in local deterministic rule-only mode.'}
+                  ? `Private analysis (${health.ai_provider}).`
+                  : 'Private analysis — requests are processed safely without saving server logs.'}
               </span>
             </div>
 

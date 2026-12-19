@@ -62,21 +62,21 @@ export function OriginBadge({
     return (
       <span className="inline-flex items-center gap-1 rounded-md border border-violet-200 bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-700">
         <Cpu className="h-3 w-3" aria-hidden="true" />
-        AI / Checklist Inference
+        Suggested
       </span>
     );
   }
   const labels: Record<OriginType, { text: string; cls: string }> = {
     'ai+verified': {
-      text: 'Verified AI Extract',
+      text: 'Verified',
       cls: 'border-emerald-200 bg-emerald-50 text-emerald-700',
     },
     rule_detected: {
-      text: 'Rule-verified',
+      text: 'Detected',
       cls: 'border-slate-200 bg-slate-50 text-slate-700',
     },
     checklist_gap: {
-      text: 'Checklist inference',
+      text: 'Suggested',
       cls: 'border-violet-200 bg-violet-50 text-violet-700',
     },
     user_edited: {

@@ -78,27 +78,27 @@ export function BriefTab({
     if (tag === 'confirmed_only') {
       return (
         <span className="rounded-full bg-[#E7F6ED] px-2.5 py-0.5 text-[11px] font-semibold text-[#399B70]">
-          Confirmed Only
+          Confirmed
         </span>
       );
     }
     if (tag === 'to_be_clarified') {
       return (
         <span className="rounded-full bg-[#FFF2E2] px-2.5 py-0.5 text-[11px] font-semibold text-[#9A4D00]">
-          To be clarified
+          Needs clarification
         </span>
       );
     }
     if (tag === 'to_be_confirmed') {
       return (
         <span className="rounded-full bg-[#FCEBF3] px-2.5 py-0.5 text-[11px] font-semibold text-[#9D2F61]">
-          To be confirmed
+          Needs confirmation
         </span>
       );
     }
     return (
       <span className="rounded-full bg-[#EAF0FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#4F6BED]">
-        Mixed (Verified + Open)
+        Partially confirmed
       </span>
     );
   };
@@ -113,8 +113,7 @@ export function BriefTab({
           <div>
             <p className="text-xs font-bold tracking-wide text-[#9A4D00]">{brief.banner}</p>
             <p className="mt-0.5 text-xs text-[#475569]">
-              Only verified Confirmed items appear as settled facts. Unclear items stay labelled
-              &ldquo;To be clarified.&rdquo; and Missing items &ldquo;To be confirmed.&rdquo;
+              Confirmed items appear as agreed scope. Unanswered items stay marked as open.
             </p>
           </div>
         </div>
@@ -193,8 +192,7 @@ export function BriefTab({
         <div className="flex items-center gap-2 rounded-xl border border-[#399B70]/25 bg-[#E7F6ED] px-3.5 py-2.5 text-xs text-[#20243A]">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-[#399B70]" aria-hidden="true" />
           <span>
-            Final structured brief updated with <strong>{answeredCount}</strong> user-clarified
-            answer(s). Unanswered items remain marked &ldquo;To be confirmed&rdquo;.
+            Brief updated with <strong>{answeredCount}</strong> answered question(s). Open items remain marked &ldquo;To be confirmed&rdquo;.
           </span>
         </div>
       )}

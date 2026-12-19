@@ -198,7 +198,7 @@ export function RequirementDetailPanel({
             </div>
 
             <label className="block">
-              <span className="text-[11px] font-semibold text-[#181826]">Description &amp; Rationale</span>
+              <span className="text-[11px] font-semibold text-[#181826]">Description</span>
               <textarea
                 rows={3}
                 value={draftExplanation}
@@ -238,10 +238,10 @@ export function RequirementDetailPanel({
           </div>
         )}
 
-        {/* Quick Status Switcher */}
+        {/* Status Switcher */}
         <div className="space-y-1.5 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3 py-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-[#475569]">Classification Status</span>
+            <span className="text-[11px] font-semibold text-[#475569]">Status</span>
             <select
               aria-label={`Change classification for ${finding.title}`}
               value={finding.status}
@@ -262,11 +262,11 @@ export function RequirementDetailPanel({
           )}
         </div>
 
-        {/* Evidence Box */}
+        {/* Quote Box */}
         <div className="rounded-xl border border-[#E5E7EB] bg-white p-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
-              Original Request Evidence
+              Quoted Request Text
             </span>
             {finding.evidence && (
               <button

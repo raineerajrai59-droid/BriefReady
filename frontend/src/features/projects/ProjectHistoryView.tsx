@@ -45,7 +45,7 @@ export function ProjectHistoryView({
         <div>
           <div className="flex items-center gap-2">
             <h2 className="font-display text-base font-bold text-[#181826]">
-              Project History &amp; Snapshots
+              Project History
             </h2>
             <span className="inline-flex items-center gap-1 rounded-md bg-[#F3F0FF] px-2 py-0.5 text-[11px] font-semibold text-[#4E31D4]">
               {isAuthenticated ? (
@@ -54,13 +54,13 @@ export function ProjectHistoryView({
                 </>
               ) : (
                 <>
-                  <HardDrive className="h-3 w-3" aria-hidden="true" /> Browser Local (Guest)
+                  <HardDrive className="h-3 w-3" aria-hidden="true" /> Saved Locally
                 </>
               )}
             </span>
           </div>
           <p className="mt-0.5 text-xs text-[#475569]">
-            Resume previous requirement analyses, compare version readiness, or open saved documents.
+            Reopen past analyses, check readiness scores, or view documents.
           </p>
         </div>
 
@@ -112,7 +112,7 @@ export function ProjectHistoryView({
                 {savedProjects.length === 0 ? 'No saved projects yet' : 'No matching projects found'}
               </p>
               <p className="mx-auto mt-1 max-w-md text-xs text-[#475569]">
-                Run a client request analysis and save your snapshot from Documents or Project Summary to track version history here.
+                Analyse a client request to save and track your project history here.
               </p>
             </div>
           ) : (

@@ -47,7 +47,7 @@ const PRIMARY_NAV: Array<{
   { id: 'version_history', label: 'Version History', icon: History },
   { id: 'scope_comparison', label: 'Scope Comparison', icon: GitCompare },
   { id: 'feature_library', label: 'Feature Library', icon: Layers },
-  { id: 'traceability', label: 'Traceability', icon: GitFork },
+  { id: 'traceability', label: 'Requirement Tracking', icon: GitFork },
   { id: 'documents', label: 'Documents', icon: FileText },
   { id: 'project_history', label: 'Project History', icon: History },
 ];
@@ -166,7 +166,7 @@ export function Sidebar({
                   BriefReady
                 </span>
                 <span className="block text-[10px] font-medium text-[#475569]">
-                  Requirement Intelligence
+                  Clear Project Briefs
                 </span>
               </div>
             )}
@@ -237,20 +237,17 @@ export function Sidebar({
             <div className="rounded-xl border border-[#E5E7EB] bg-[#F8F8FB] p-3 text-[11px] leading-relaxed">
               {isAuthenticated ? (
                 <p className="text-[#475569]">
-                  <span className="font-semibold text-[#181826]">Cloud Workspace Synced.</span>{' '}
-                  Analyses remain verified by backend rules.
+                  <span className="font-semibold text-[#181826]">Cloud Workspace Synced.</span>
                 </p>
               ) : (
-                <div className="space-y-1.5">
-                  <p className="text-[#475569]">
-                    Stateless processing. Guest drafts stay in browser storage until you sign in.
-                  </p>
+                <div className="space-y-1">
+                  <p className="text-[#475569]">Drafts saved in this browser.</p>
                   <button
                     type="button"
                     onClick={onOpenAuth}
                     className="font-semibold text-[#6D4AFF] hover:underline"
                   >
-                    Sign in for cloud sync →
+                    Sign in to sync →
                   </button>
                 </div>
               )}

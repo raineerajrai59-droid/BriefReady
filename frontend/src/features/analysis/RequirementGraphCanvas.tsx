@@ -499,11 +499,11 @@ export function RequirementGraphCanvas({
                     <div className="flex items-center gap-1">
                       {isInferred && (
                         <span
-                          title="Derived from AI/checklist inference"
+                          title="Suggested based on project type"
                           className="inline-flex items-center gap-0.5 rounded bg-violet-50 px-1.5 py-0.5 text-[9px] font-semibold text-violet-700"
                         >
                           <Cpu className="h-2.5 w-2.5" aria-hidden="true" />
-                          Inferred
+                          Suggested
                         </span>
                       )}
                       <span

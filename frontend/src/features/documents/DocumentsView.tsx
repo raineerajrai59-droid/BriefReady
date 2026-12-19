@@ -241,9 +241,9 @@ export function DocumentsView({
           <div className="flex flex-wrap gap-1.5">
             {(
               [
-                ['brief', 'Project Brief Document'],
-                ['report', '19-Section Report'],
-                ['scope', 'Scope & Technical Blueprint'],
+                ['brief', 'Project Brief'],
+                ['report', 'Full Report'],
+                ['scope', 'Scope & Estimate'],
               ] as const
             ).map(([id, label]) => (
               <button

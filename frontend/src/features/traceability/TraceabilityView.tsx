@@ -43,10 +43,10 @@ export function TraceabilityView({
           <GitFork className="h-6 w-6" aria-hidden="true" />
         </span>
         <h2 className="mt-3 font-display text-base font-bold text-[#181826]">
-          No Active Analysis for Traceability
+          No Active Project
         </h2>
         <p className="mx-auto mt-1 max-w-md text-xs text-[#475569]">
-          Analyse a client request first to inspect character-offset source quotes, AI inference reasoning, and dependency traceability.
+          Analyse a client request first to track where each requirement came from.
         </p>
         <button
           type="button"
@@ -54,7 +54,7 @@ export function TraceabilityView({
           className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#6D4AFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B39E6]"
         >
           <FileSearch className="h-3.5 w-3.5" aria-hidden="true" />
-          Analyse a Client Request
+          Start Analysis
         </button>
       </div>
     );
@@ -69,19 +69,19 @@ export function TraceabilityView({
       <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-card sm:flex-row sm:items-center">
         <div>
           <h2 className="font-display text-base font-bold text-[#181826]">
-            Requirement Traceability Matrix
+            Requirement Tracking
           </h2>
           <p className="mt-0.5 text-xs text-[#475569]">
-            Every extracted or inferred requirement traced back to verified client text offsets, deterministic rule matches, and upstream dependencies.
+            See where each requirement came from and why it was included.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2 text-xs">
           <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-700">
-            {verifiedEvidenceCount} Verified Source Spans
+            {verifiedEvidenceCount} From Client Request
           </span>
           <span className="rounded-lg border border-violet-200 bg-violet-50 px-3 py-1.5 font-semibold text-violet-700">
-            {inferredCount} Checklist / AI Inferences
+            {inferredCount} Suggested
           </span>
         </div>
       </div>
@@ -97,19 +97,19 @@ export function TraceabilityView({
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search ID, title, evidence, or reasoning..."
-            aria-label="Search traceability matrix"
+            placeholder="Search requirements..."
+            aria-label="Search requirement tracking"
             className="w-64 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] py-1.5 pl-8 pr-3 text-xs text-[#181826] focus:border-[#6D4AFF] focus:bg-white focus:outline-none sm:w-80"
           />
         </div>
 
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by source origin">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by source">
           {(
             [
-              ['ALL', 'All Sources'],
-              ['explicit_evidence', 'Verified Evidence'],
-              ['rule_detected', 'Rule Flagged'],
-              ['checklist_inference', 'AI / Checklist Inference'],
+              ['ALL', 'All'],
+              ['explicit_evidence', 'Quoted'],
+              ['rule_detected', 'Detected'],
+              ['checklist_inference', 'Suggested'],
             ] as const
           ).map(([val, label]) => (
             <button
@@ -134,12 +134,12 @@ export function TraceabilityView({
           <table className="min-w-full divide-y divide-[#E5E7EB] text-left text-xs">
             <thead className="bg-[#F8F8FB] text-[11px] font-bold uppercase tracking-wider text-[#475569]">
               <tr>
-                <th className="px-4 py-3">ID &amp; Requirement</th>
-                <th className="px-4 py-3">Status &amp; Priority</th>
-                <th className="px-4 py-3">Source Evidence / AI Inference</th>
-                <th className="px-4 py-3">Dependencies &amp; Related</th>
-                <th className="px-4 py-3">Why Generated</th>
-                <th className="px-4 py-3 text-right">Inspect</th>
+                <th className="px-4 py-3">Requirement</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Source</th>
+                <th className="px-4 py-3">Connected To</th>
+                <th className="px-4 py-3">Reason</th>
+                <th className="px-4 py-3 text-right">View</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F1F5F9]">
@@ -171,15 +171,12 @@ export function TraceabilityView({
 
                   <td className="max-w-[230px] px-4 py-3 align-top">
                     {f.evidence ? (
-                      <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-2 font-mono text-[11px] text-[#181826]">
+                      <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-2 text-[11px] text-[#181826]">
                         &ldquo;{f.source_phrase}&rdquo;
-                        <span className="mt-1 block text-[10px] text-emerald-700">
-                          chars {f.evidence.start_char}–{f.evidence.end_char}
-                        </span>
                       </div>
                     ) : (
                       <span className="inline-block rounded-lg border border-violet-200 bg-violet-50/60 px-2.5 py-1.5 text-[11px] text-violet-800">
-                        Not explicitly stated — inferred checklist gap
+                        Suggested based on project type
                       </span>
                     )}
                   </td>
@@ -215,7 +212,7 @@ export function TraceabilityView({
                         className="inline-flex items-center gap-1 rounded-md border border-[#DDD6FE] bg-[#F3F0FF] px-2.5 py-1 text-[11px] font-semibold text-[#6D4AFF] hover:bg-[#6D4AFF] hover:text-white"
                       >
                         <GitFork className="h-3 w-3" aria-hidden="true" />
-                        Graph Node
+                        Graph
                       </button>
                       {f.evidence && (
                         <button
@@ -224,7 +221,7 @@ export function TraceabilityView({
                           className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#181826] hover:border-[#6D4AFF]"
                         >
                           <Eye className="h-3 w-3" aria-hidden="true" />
-                          Span
+                          Highlight
                         </button>
                       )}
                     </div>

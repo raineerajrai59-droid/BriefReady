@@ -308,20 +308,19 @@ export function ClientQuestionsHubView({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-lg font-semibold text-[#1E2235]">
-              Client Questions &amp; AI Questionnaire Studio
+              Client Questions
             </h1>
             <span className="rounded-full border border-violet-200 bg-[#F4F1FF] px-2.5 py-0.5 text-xs font-medium text-[#5B35F5]">
-              {questions.length} Questions
+              {questions.length}
             </span>
             {respondedQuestions.length > 0 && (
               <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                {respondedQuestions.length} Client Response(s) Pending Review
+                {respondedQuestions.length} New Response(s)
               </span>
             )}
           </div>
           <p className="mt-1 text-sm text-[#4B5563]">
-            Detect hidden gaps &amp; conflicts, curate priority questions, share a zero-signup
-            questionnaire link, and review client answers before updating confirmed scope.
+            Create questions, share a client link, and review answers before updating your brief.
           </p>
         </div>
 
@@ -395,10 +394,10 @@ export function ClientQuestionsHubView({
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E8F0] pb-3">
             <div>
               <h2 className="text-sm font-semibold text-[#1E2235]">
-                Share Client Questionnaire (Zero-Signup Client Link)
+                Share Questionnaire Link
               </h2>
               <p className="text-xs text-[#4B5563]">
-                Clients open the unique URL directly without creating an account and submit answers back to this project.
+                Clients can open this link and answer without creating an account.
               </p>
             </div>
             <button
@@ -543,7 +542,7 @@ export function ClientQuestionsHubView({
                   AI Question &amp; Conflict Suggestions
                 </h2>
                 <span className="rounded-full border border-violet-200 bg-white px-2 py-0.5 text-[11px] font-medium text-[#5B35F5]">
-                  {generatedQuestionsResult.mode === 'llm+rules' ? 'AI + Rule Verified' : 'Deterministic Rule Mode'}
+                  {generatedQuestionsResult.mode === 'llm+rules' ? 'AI Generated' : 'Standard Rules'}
                 </span>
               </div>
               <p className="mt-1 text-xs text-[#4B5563]">{generatedQuestionsResult.notice}</p>

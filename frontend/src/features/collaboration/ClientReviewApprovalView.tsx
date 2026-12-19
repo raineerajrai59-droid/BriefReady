@@ -133,10 +133,9 @@ export function ClientReviewApprovalView({
         <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#F4F1FF] text-[#6D4AFF]">
           <ShieldCheck className="h-6 w-6" />
         </div>
-        <h2 className="text-lg font-semibold text-[#1E2235]">No Project Brief Ready for Review</h2>
+        <h2 className="text-lg font-semibold text-[#1E2235]">No Brief Ready for Review</h2>
         <p className="mx-auto mt-1.5 max-w-md text-sm text-[#4B5563]">
-          Run client request analysis first to generate requirements and share your brief with
-          clients for requirement-level approval.
+          Analyse a client request first to share your brief and collect approvals.
         </p>
         <button
           type="button"
@@ -182,15 +181,14 @@ export function ClientReviewApprovalView({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-lg font-semibold text-[#1E2235]">
-                Client Review &amp; Approval Workspace
+                Client Review &amp; Approval
               </h1>
               <span className="rounded-full border border-violet-200 bg-[#F4F1FF] px-2.5 py-0.5 text-xs font-medium text-[#5B35F5]">
-                Working Revision v{collabState?.current_version ?? 1}
+                v{collabState?.current_version ?? 1}
               </span>
             </div>
             <p className="mt-1 text-sm text-[#4B5563]">
-              Share curated briefs via secure no-login client links, collect requirement-level
-              approvals, and resolve client feedback without overwriting published snapshots.
+              Share your brief link so clients can comment on and approve each requirement.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -216,11 +214,11 @@ export function ClientReviewApprovalView({
         {/* Collaboration Counts (strictly separate from classification) */}
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
-            <p className="text-xs font-medium text-slate-600">Pending Review</p>
+            <p className="text-xs font-medium text-slate-600">Pending</p>
             <p className="mt-0.5 text-xl font-bold text-slate-800">{approvalCounts.pending_review}</p>
           </div>
           <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5">
-            <p className="text-xs font-medium text-emerald-700">Client Approved</p>
+            <p className="text-xs font-medium text-emerald-700">Approved</p>
             <p className="mt-0.5 text-xl font-bold text-emerald-800">{approvalCounts.approved}</p>
           </div>
           <div className="rounded-lg border border-amber-200 bg-amber-50/70 px-3.5 py-2.5">
@@ -228,7 +226,7 @@ export function ClientReviewApprovalView({
             <p className="mt-0.5 text-xl font-bold text-amber-900">{approvalCounts.changes_requested}</p>
           </div>
           <div className="rounded-lg border border-rose-200 bg-rose-50/70 px-3.5 py-2.5">
-            <p className="text-xs font-medium text-rose-700">Rejected by Client</p>
+            <p className="text-xs font-medium text-rose-700">Rejected</p>
             <p className="mt-0.5 text-xl font-bold text-rose-800">{approvalCounts.rejected}</p>
           </div>
         </div>

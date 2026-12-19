@@ -87,10 +87,10 @@ export function SettingsView({
             </span>
             <div>
               <h2 className="font-display text-base font-bold text-[#181826]">
-                Workspace Defaults
+                Workspace Settings
               </h2>
               <p className="text-xs text-[#475569]">
-                Configure default parameters for scope estimates and initial scans.
+                Set your default daily rate and project type preference.
               </p>
             </div>
           </div>
@@ -98,7 +98,7 @@ export function SettingsView({
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="block rounded-xl border border-[#E5E7EB] bg-[#F8F8FB] p-3.5">
               <span className="block text-xs font-semibold text-[#181826]">
-                Indicative Developer Day Rate ($ USD)
+                Daily Rate ($ USD)
               </span>
               <input
                 type="number"
@@ -115,7 +115,7 @@ export function SettingsView({
                 className="mt-2 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-semibold text-[#181826] focus:border-[#6D4AFF] focus:outline-none"
               />
               <span className="mt-1.5 block text-[11px] text-[#475569]">
-                Applied cleanly to indicative scope planning ranges.
+                Used for rough budget estimates.
               </span>
             </label>
 
@@ -146,12 +146,12 @@ export function SettingsView({
             </span>
             <div>
               <h2 className="font-display text-base font-bold text-[#181826]">
-                Account &amp; Authentication
+                Account
               </h2>
               <p className="text-xs text-[#475569]">
                 {isAuthenticated && user
                   ? `Signed in as ${user.full_name} (${user.email})`
-                  : 'Currently operating in Guest mode using local browser storage.'}
+                  : 'Using Guest mode — projects are saved locally in your browser.'}
               </p>
             </div>
           </div>
@@ -262,44 +262,32 @@ export function SettingsView({
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </span>
             <h2 className="font-display text-base font-bold text-[#181826]">
-              Verification Engine Status
+              System Status
             </h2>
           </div>
 
           <dl className="mt-4 space-y-2 text-xs">
             <div className="flex justify-between rounded-lg bg-[#F8F8FB] px-3 py-2.5">
-              <dt className="text-[#475569]">API Status</dt>
+              <dt className="text-[#475569]">Connection</dt>
               <dd className="font-semibold text-emerald-700">
-                {health?.status === 'ok' ? 'Connected (Stateless)' : 'Offline / Checking'}
+                {health?.status === 'ok' ? 'Connected' : 'Offline / Checking'}
               </dd>
             </div>
             <div className="flex justify-between rounded-lg bg-[#F8F8FB] px-3 py-2.5">
-              <dt className="text-[#475569]">AI Extraction Provider</dt>
-              <dd className="font-mono font-semibold text-[#181826]">
-                {health?.ai_configured ? health.ai_provider : 'none (Rule-Only Fallback)'}
+              <dt className="text-[#475569]">Analysis Mode</dt>
+              <dd className="font-semibold text-[#181826]">
+                {health?.ai_configured ? `AI (${health.ai_provider})` : 'Built-in Rules'}
               </dd>
-            </div>
-            <div className="flex justify-between rounded-lg bg-[#F8F8FB] px-3 py-2.5">
-              <dt className="text-[#475569]">Schema Version</dt>
-              <dd className="font-mono font-semibold text-[#6D4AFF]">{health?.schema_version || '1.0'}</dd>
-            </div>
-            <div className="flex justify-between rounded-lg bg-[#F8F8FB] px-3 py-2.5">
-              <dt className="text-[#475569]">Vague Term Dictionary</dt>
-              <dd className="font-mono font-semibold text-[#181826]">{health?.vague_dict_version || '1.0.0'}</dd>
-            </div>
-            <div className="flex justify-between rounded-lg bg-[#F8F8FB] px-3 py-2.5">
-              <dt className="text-[#475569]">Checklist Version</dt>
-              <dd className="font-mono font-semibold text-[#181826]">{health?.checklist_version || '1.0.0'}</dd>
             </div>
           </dl>
         </section>
 
         <section className="rounded-xl border border-[#DDD6FE] bg-[#F3F0FF]/55 p-5">
           <h3 className="font-display text-sm font-bold text-[#6D4AFF]">
-            Deterministic Verification Standard
+            Clear Before You Build
           </h3>
           <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
-            Every confirmed status, character offset, missing decision checklist, and dependency relationship is verified deterministically by backend rules before reaching your project brief.
+            BriefReady separates confirmed facts from assumptions so your client agrees on scope before work begins.
           </p>
         </section>
       </div>

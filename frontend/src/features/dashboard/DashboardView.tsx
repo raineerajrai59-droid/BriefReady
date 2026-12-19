@@ -4,10 +4,8 @@ import {
   CheckCircle2,
   FileCheck2,
   FilePlus2,
-  FileText,
   FolderOpen,
   HelpCircle,
-  Layers,
   UploadCloud,
 } from 'lucide-react';
 import {
@@ -16,12 +14,10 @@ import {
   AppPage,
   DocumentRecord,
   ProjectTypeHint,
-  ReadinessInsights,
   SavedProjectRecord,
 } from '../../types/analysis';
 import { ClarificationStats } from '../../utils/briefSync';
 import { DEMO_EXAMPLES } from '../../utils/examples';
-import { ReadinessInsightsCard } from '../insights/ReadinessInsightsCard';
 
 interface DashboardViewProps {
   workspaceName: string;
@@ -31,7 +27,6 @@ interface DashboardViewProps {
   projectName: string;
   analysis: AnalyzeResponse | null;
   clarificationStats: ClarificationStats | null;
-  readinessInsights: ReadinessInsights;
   dashboardStats: {
     totalProjects: number;
     completedBriefs: number;
@@ -46,7 +41,6 @@ interface DashboardViewProps {
   activityLog: ActivityLogEntry[];
   onCreateNewProject: () => void;
   onNavigate: (page: AppPage) => void;
-  onJumpToQuestions: () => void;
   onLaunchExample: (text: string, hint: ProjectTypeHint) => void;
   onLoadSavedProject: (id: string, targetPage?: AppPage) => void;
 }
@@ -59,7 +53,6 @@ export function DashboardView({
   projectName,
   analysis,
   clarificationStats,
-  readinessInsights,
   dashboardStats,
   selectedFeaturesCount,
   archetypeLabel,
@@ -68,7 +61,6 @@ export function DashboardView({
   activityLog,
   onCreateNewProject,
   onNavigate,
-  onJumpToQuestions,
   onLaunchExample,
   onLoadSavedProject,
 }: DashboardViewProps) {
@@ -99,7 +91,7 @@ export function DashboardView({
               Turn unclear client requests into structured project briefs.
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-[#475569] sm:text-sm">
-              Extract verified requirements with character-offset evidence, map dependencies interactively, clarify open client decisions, and export confirmed briefs.
+              Paste a client message, answer open questions, and build a clear, shareable brief.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2.5">
               <button
@@ -110,29 +102,15 @@ export function DashboardView({
                 <FilePlus2 className="h-4 w-4" aria-hidden="true" />
                 Create New Project
               </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('requirement_analysis')}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-semibold text-[#181826] transition hover:border-[#6D4AFF] hover:text-[#6D4AFF]"
-              >
-                Open Requirement Workspace
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('feature_library')}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3.5 py-2 text-xs font-semibold text-[#475569] transition hover:border-[#6D4AFF] hover:text-[#6D4AFF]"
-              >
-                <Layers className="h-3.5 w-3.5 text-[#6D4AFF]" aria-hidden="true" />
-                Feature Library
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('documents')}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] px-3.5 py-2 text-xs font-semibold text-[#475569] transition hover:border-[#6D4AFF] hover:text-[#6D4AFF]"
-              >
-                <FileText className="h-3.5 w-3.5 text-[#6D4AFF]" aria-hidden="true" />
-                Documents
-              </button>
+              {analysis && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('requirement_analysis')}
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-semibold text-[#181826] transition hover:border-[#6D4AFF] hover:text-[#6D4AFF]"
+                >
+                  Open Requirement Analysis
+                </button>
+              )}
             </div>
           </div>
 
@@ -161,18 +139,18 @@ export function DashboardView({
         </div>
       </section>
 
-      {/* Real Enterprise Metrics Row (Zero Fake Stats) */}
+      {/* Workspace Metrics Row */}
       <section aria-label="Workspace metrics" className="grid grid-cols-2 gap-3.5 lg:grid-cols-5">
         <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
           <div className="flex items-center justify-between text-xs text-[#475569]">
-            <span>Total Projects</span>
+            <span>Projects</span>
             <FolderOpen className="h-4 w-4 text-[#6D4AFF]" aria-hidden="true" />
           </div>
           <p className="mt-2 font-display text-2xl font-bold text-[#181826]">
             {dashboardStats.totalProjects}
           </p>
           <p className="mt-0.5 text-[11px] text-[#475569]">
-            {isAuthenticated ? 'Cloud workspace' : 'Browser session'}
+            {isAuthenticated ? 'Cloud synced' : 'Saved locally'}
           </p>
         </div>
 
@@ -184,94 +162,82 @@ export function DashboardView({
           <p className="mt-2 font-display text-2xl font-bold text-[#181826]">
             {dashboardStats.completedBriefs}
           </p>
-          <p className="mt-0.5 text-[11px] text-[#475569]">Generated &amp; verified</p>
+          <p className="mt-0.5 text-[11px] text-[#475569]">Ready to share</p>
         </div>
 
         <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
           <div className="flex items-center justify-between text-xs text-[#475569]">
-            <span>Pending Requirements</span>
+            <span>Open Items</span>
             <Activity className="h-4 w-4 text-amber-600" aria-hidden="true" />
           </div>
           <p className="mt-2 font-display text-2xl font-bold text-[#181826]">
             {dashboardStats.pendingRequirements}
           </p>
-          <p className="mt-0.5 text-[11px] text-[#475569]">Unclear + missing items</p>
+          <p className="mt-0.5 text-[11px] text-[#475569]">Unclear or missing</p>
         </div>
 
         <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
           <div className="flex items-center justify-between text-xs text-[#475569]">
-            <span>Unresolved Questions</span>
+            <span>Questions</span>
             <HelpCircle className="h-4 w-4 text-rose-600" aria-hidden="true" />
           </div>
           <p className="mt-2 font-display text-2xl font-bold text-[#181826]">
             {dashboardStats.unresolvedQuestions}
           </p>
-          <p className="mt-0.5 text-[11px] text-[#475569]">Awaiting client decision</p>
+          <p className="mt-0.5 text-[11px] text-[#475569]">Need answers</p>
         </div>
 
         <div className="col-span-2 rounded-xl border border-[#DDD6FE] bg-[#F3F0FF]/55 p-4 shadow-card lg:col-span-1">
           <div className="flex items-center justify-between text-xs text-[#6D4AFF]">
-            <span className="font-semibold">Readiness Score</span>
+            <span className="font-semibold">Readiness</span>
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
           </div>
           <p className="mt-2 font-display text-2xl font-bold text-[#181826]">
             {dashboardStats.readinessScore}%
           </p>
-          <p className="mt-0.5 text-[11px] text-[#475569]">Estimated clarity index</p>
+          <p className="mt-0.5 text-[11px] text-[#475569]">Overall score</p>
         </div>
       </section>
 
-      {/* Active Analysis Intelligence OR Quick Sample Requests */}
+      {/* Active Project Strip OR Quick Examples */}
       {analysis ? (
-        <div className="space-y-5">
-          <ReadinessInsightsCard
-            insights={readinessInsights}
-            onJumpToQuestions={onJumpToQuestions}
-            onJumpToFeatures={() => onNavigate('feature_library')}
-          />
-
-          {clarificationStats && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-white px-5 py-3.5 text-xs shadow-card">
-              <span>
-                <strong>
-                  Active Project Clarification: {clarificationStats.completedCount}/
-                  {clarificationStats.completionTotal} Completed
-                </strong>{' '}
-                <span className="text-[#475569]">
-                  ({analysis.counts.confirmed} confirmed · {analysis.counts.unclear} unclear ·{' '}
-                  {analysis.counts.missing} missing)
-                </span>
+        clarificationStats && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-white px-5 py-4 text-xs shadow-card">
+            <span>
+              <strong>
+                Active Project: {projectName || archetypeLabel}
+              </strong>{' '}
+              <span className="text-[#475569]">
+                · {clarificationStats.completedCount}/{clarificationStats.completionTotal} clarified ({analysis.counts.confirmed} confirmed · {analysis.counts.unclear} unclear · {analysis.counts.missing} missing)
               </span>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('traceability')}
-                  className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 font-semibold text-[#181826] hover:border-[#6D4AFF]"
-                >
-                  View Traceability
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('requirement_analysis')}
-                  className="rounded-lg bg-[#6D4AFF] px-3 py-1.5 font-semibold text-white hover:bg-[#5B39E6]"
-                >
-                  Open Graph Workspace →
-                </button>
-              </div>
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => onNavigate('traceability')}
+                className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 font-semibold text-[#181826] hover:border-[#6D4AFF]"
+              >
+                Requirement Tracking
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('requirement_analysis')}
+                className="rounded-lg bg-[#6D4AFF] px-3 py-1.5 font-semibold text-white hover:bg-[#5B39E6]"
+              >
+                View Results →
+              </button>
             </div>
-          )}
-        </div>
+          </div>
+        )
       ) : (
         <section className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-card">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="font-display text-sm font-bold text-[#181826]">
-                Launch a Sample Client Request
-              </h3>
-              <p className="text-xs text-[#475569]">
-                Run any sample prompt through the live verification pipeline to explore the interactive Requirement Graph, Traceability Matrix, and Document Center.
-              </p>
-            </div>
+          <div>
+            <h3 className="font-display text-sm font-bold text-[#181826]">
+              Try an Example
+            </h3>
+            <p className="text-xs text-[#475569]">
+              Pick a sample client request to preview how BriefReady works.
+            </p>
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -317,7 +283,7 @@ export function DashboardView({
 
           {savedProjects.length === 0 && documents.length === 0 ? (
             <p className="py-8 text-center text-xs text-[#475569]">
-              No briefs saved yet. Run an analysis and save your project from Documents or Project History.
+              No saved briefs yet. Create a project to get started.
             </p>
           ) : (
             <ul className="mt-3 space-y-2.5">

@@ -84,10 +84,10 @@ export function WorkspacesView({
               </span>
               <div>
                 <h2 className="font-display text-base font-bold text-[#181826]">
-                  Guest Local Workspace (Active)
+                  Local Workspace
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-[#475569]">
-                  You currently have <strong className="text-[#181826]">{guestProjectsCount}</strong> browser-local project snapshot(s). Guest projects stay strictly inside this browser and can be lost if browser storage is cleared. Sign in optionally for multi-workspace cloud organization and cross-device sync.
+                  You have <strong className="text-[#181826]">{guestProjectsCount}</strong> saved project(s) in this browser. Sign in optionally to sync across devices and folders.
                 </p>
               </div>
             </div>
@@ -120,10 +120,10 @@ export function WorkspacesView({
               </span>
               <div>
                 <h2 className="font-display text-base font-bold text-[#181826]">
-                  Cloud Workspaces
+                  Workspaces
                 </h2>
                 <p className="mt-0.5 text-xs text-[#475569]">
-                  Organize client briefs, version history, and requirement graphs across workspaces.
+                  Organize your client projects into separate workspaces.
                 </p>
               </div>
             </div>

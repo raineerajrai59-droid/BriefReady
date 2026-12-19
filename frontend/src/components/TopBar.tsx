@@ -58,7 +58,7 @@ const PAGE_LABELS: Record<AppPage, string> = {
   version_history: 'Version History',
   scope_comparison: 'Scope Comparison',
   feature_library: 'Feature Library',
-  traceability: 'Traceability',
+  traceability: 'Requirement Tracking',
   documents: 'Documents',
   project_history: 'Project History',
   settings: 'Settings',
@@ -172,7 +172,7 @@ export function TopBar({
               onChange={(e) => setSearchText(e.target.value)}
               onFocus={() => setSearchFocused(true)}
               onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
-              placeholder="Search requirements, projects..."
+              placeholder="Search projects and requirements..."
               aria-label="Global workspace search"
               className="w-40 rounded-lg border border-[#E5E7EB] bg-[#F8F8FB] py-1.5 pl-8 pr-3 text-xs text-[#181826] placeholder:text-[#525C6B] focus:border-[#6D4AFF] focus:bg-white focus:outline-none lg:w-48"
             />
@@ -215,15 +215,11 @@ export function TopBar({
 
           {/* Engine Privacy Badge */}
           <span
-            title={
-              health?.ai_configured
-                ? `Stateless AI via ${health.ai_provider} + deterministic verification`
-                : 'Rule-only deterministic engine running cleanly'
-            }
+            title="Requests are analysed privately without storing server logs"
             className="hidden items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700 2xl:inline-flex"
           >
             <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            {health?.ai_configured ? health.ai_provider : 'Rule Verified'}
+            {health?.ai_configured ? health.ai_provider : 'Private'}
           </span>
 
           {/* Notifications Dropdown */}

@@ -579,9 +579,14 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
   );
 
   const runAnalysis = useCallback(
-    async (overrideText?: string, overrideHint?: ProjectTypeHint) => {
+    async (
+      overrideText?: string,
+      overrideHint?: ProjectTypeHint,
+      overrideName?: string,
+    ) => {
       const textToAnalyse = overrideText ?? requestText;
       const hintToUse = overrideHint ?? projectTypeHint;
+      const chosenName = overrideName !== undefined ? overrideName : projectName;
 
       if (!textToAnalyse.trim()) {
         setError('Please enter or paste a client request before running an analysis.');
@@ -596,18 +601,28 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
       setError(null);
       setBriefGenError(null);
       setFinalBriefGenerated(false);
+      // Detach any prior project's collaboration/version identity so each analysis represents a distinct project
+      setActiveProjectId(null);
+      setCollabProjectId(null);
+      setCollabState(null);
+      setGeneratedQuestionsResult(null);
+      setLatestShareResult(null);
+      setCompareResult(null);
+      setActiveProjectVersions([]);
+
       try {
         const result = await analyzeRequest(textToAnalyse, hintToUse);
-        setAnalysis(result);
-        setCommentsByFinding({});
-        if (!projectDescription.trim()) {
-          setProjectDescription(result.discovery?.client_objective || result.request_text);
-        }
         const effectiveTitle =
-          projectName.trim() ||
+          chosenName.trim() ||
           result.discovery?.archetype_label ||
           result.brief.project_type_label;
-        setDocuments([
+        const effectiveDesc =
+          overrideName !== undefined
+            ? result.discovery?.client_objective || result.request_text
+            : projectDescription.trim() ||
+              result.discovery?.client_objective ||
+              result.request_text;
+        const initialDocs: DocumentRecord[] = [
           {
             id: `doc-init-${Date.now()}`,
             title: `${effectiveTitle} — Initial Brief`,
@@ -617,11 +632,77 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
             brief: result.brief,
             projectName: effectiveTitle,
           },
-        ]);
+        ];
+
+        setProjectName(effectiveTitle);
+        setProjectDescription(effectiveDesc);
+        setAnalysis(result);
+        setCommentsByFinding({});
+        setDocuments(initialDocs);
         setSelectedFindingId(result.findings[0]?.id ?? null);
         setAnalysisSubTab('overview');
         applyDiscoveryFromResult(result);
         setActivePage('requirement_analysis');
+
+        const localId = `guest-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const nowIso = new Date().toISOString();
+        const initialRecord: SavedProjectRecord = {
+          id: localId,
+          workspaceId: activeWorkspaceId ?? undefined,
+          name: effectiveTitle,
+          projectDescription: effectiveDesc,
+          savedAt: nowIso,
+          updatedAt: nowIso,
+          requestText: textToAnalyse,
+          projectTypeHint: hintToUse,
+          archetypeId: result.discovery?.archetype_id || result.project_type,
+          archetypeLabel: result.discovery?.archetype_label || result.brief.project_type_label,
+          selectedFeatureIds: result.discovery?.detected_feature_ids || [],
+          customFeatures: [],
+          dayRateUsd,
+          completenessPercent: result.discovery?.completeness?.overall_percent ?? 0,
+          readinessScore: result.discovery?.completeness?.overall_percent ?? undefined,
+          confirmedCount: result.counts.confirmed,
+          unclearCount: result.counts.unclear,
+          missingCount: result.counts.missing,
+          analysis: result,
+          comments: {},
+          documents: initialDocs,
+          version: 1,
+          sourceMode: isAuthenticated ? 'cloud' : 'guest',
+        };
+
+        if (isAuthenticated && authToken) {
+          try {
+            const saved = await saveCloudProject(authToken, initialRecord, 'Initial analysis');
+            setActiveProjectId(saved.id);
+            setCloudProjects((prev) => [saved, ...prev.filter((p) => p.id !== saved.id)]);
+          } catch {
+            const fallbackRecord: SavedProjectRecord = { ...initialRecord, sourceMode: 'guest' };
+            setActiveProjectId(localId);
+            setGuestProjects((prev) => {
+              const next = [fallbackRecord, ...prev.filter((p) => p.id !== localId).slice(0, 14)];
+              try {
+                window.localStorage.setItem(SAVED_PROJECTS_KEY, JSON.stringify(next));
+              } catch {
+                // Ignore quota issues
+              }
+              return next;
+            });
+          }
+        } else {
+          setActiveProjectId(localId);
+          setGuestProjects((prev) => {
+            const next = [initialRecord, ...prev.filter((p) => p.id !== localId).slice(0, 14)];
+            try {
+              window.localStorage.setItem(SAVED_PROJECTS_KEY, JSON.stringify(next));
+            } catch {
+              // Ignore quota issues
+            }
+            return next;
+          });
+        }
+
         recordActivity(
           'Analysed request',
           `${effectiveTitle}: ${result.counts.confirmed} confirmed, ${result.counts.unclear} unclear, ${result.counts.missing} missing`,
@@ -647,6 +728,10 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
       projectTypeHint,
       projectDescription,
       projectName,
+      activeWorkspaceId,
+      dayRateUsd,
+      isAuthenticated,
+      authToken,
       applyDiscoveryFromResult,
       recordActivity,
       pushToast,
@@ -699,13 +784,17 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
       setRequestText(text);
       setProjectTypeHint(hint);
       setError(null);
-      void runAnalysis(text, hint);
+      void runAnalysis(text, hint, '');
     },
     [runAnalysis],
   );
 
   const navigateTo = useCallback(
     (page: AppPage) => {
+      if (page === 'new_project' && (activeProjectId !== null || analysis !== null)) {
+        startNewProject();
+        return;
+      }
       setActivePage(page);
       if (page === 'feature_library' && !catalog && !catalogLoading) {
         setCatalogLoading(true);
@@ -717,7 +806,7 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
           .finally(() => setCatalogLoading(false));
       }
     },
-    [catalog, catalogLoading],
+    [activeProjectId, analysis, startNewProject, catalog, catalogLoading],
   );
 
   // Finding, Requirement Graph & Clarification Handlers
@@ -1362,6 +1451,66 @@ export function useBriefReadyWorkspace(authOpts?: WorkspaceHookOptions) {
     recordActivity('Saved guest snapshot', label, 'project_history');
     pushToast('Project saved locally', `"${label}" saved in browser storage.`, 'success');
   };
+
+  // Sync edits (clarifications, findings, features, documents, comments) back to the active local snapshot
+  useEffect(() => {
+    if (isAuthenticated || !activeProjectId || !analysis) return;
+    setGuestProjects((prev) => {
+      const idx = prev.findIndex((p) => p.id === activeProjectId);
+      if (idx === -1) return prev;
+      const existing = prev[idx];
+      const nextComp = completeness?.overall_percent ?? existing.completenessPercent;
+      if (
+        existing.analysis === analysis &&
+        existing.selectedFeatureIds === selectedFeatureIds &&
+        existing.customFeatures === customFeatures &&
+        existing.documents === documents &&
+        existing.comments === commentsByFinding &&
+        existing.completenessPercent === nextComp &&
+        existing.readinessScore === readinessInsights.overallScore
+      ) {
+        return prev;
+      }
+      const updated: SavedProjectRecord = {
+        ...existing,
+        name: projectName.trim() || existing.name,
+        updatedAt: new Date().toISOString(),
+        archetypeId,
+        archetypeLabel,
+        selectedFeatureIds,
+        customFeatures,
+        completenessPercent: nextComp,
+        readinessScore: readinessInsights.overallScore,
+        confirmedCount: analysis.counts.confirmed,
+        unclearCount: analysis.counts.unclear,
+        missingCount: analysis.counts.missing,
+        analysis,
+        comments: commentsByFinding,
+        documents,
+      };
+      const next = [...prev];
+      next[idx] = updated;
+      try {
+        window.localStorage.setItem(SAVED_PROJECTS_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore quota errors
+      }
+      return next;
+    });
+  }, [
+    isAuthenticated,
+    activeProjectId,
+    analysis,
+    projectName,
+    archetypeId,
+    archetypeLabel,
+    selectedFeatureIds,
+    customFeatures,
+    completeness?.overall_percent,
+    readinessInsights.overallScore,
+    commentsByFinding,
+    documents,
+  ]);
 
   const handleMigrateGuestProjects = async () => {
     if (!isAuthenticated || !authToken) return;

@@ -87,15 +87,14 @@ export function VersionHistoryView({
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-lg font-semibold text-[#1E2235]">
-                Brief Version History &amp; Revision Audit
+                Version History
               </h1>
               <span className="rounded-full border border-violet-200 bg-[#F4F1FF] px-2.5 py-0.5 text-xs font-medium text-[#5B35F5]">
-                {versions.length} Version(s)
+                {versions.length}
               </span>
             </div>
             <p className="mt-1 text-sm text-[#4B5563]">
-              Every published brief creates an immutable historical snapshot. Restoring an earlier
-              version creates a new working revision so client audit trails are never overwritten.
+              Saved snapshots let you track edits and restore earlier versions anytime.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -106,7 +105,7 @@ export function VersionHistoryView({
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E8F0] bg-white px-3 py-2 text-xs font-medium text-[#1E2235] hover:bg-[#F8F8FB]"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${collabLoading ? 'animate-spin' : ''}`} />
-              {collabState ? 'Refresh History' : 'Initialize Version Tracking'}
+              {collabState ? 'Refresh' : 'Start Version History'}
             </button>
             {versions.length >= 2 && (
               <button

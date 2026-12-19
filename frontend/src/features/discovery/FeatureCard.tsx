@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ChevronDown, ChevronUp, GitBranch, Info, Plus } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Info, Plus } from 'lucide-react';
 import { FeatureCatalogItem } from '../../types/analysis';
 import { CATEGORY_THEMES, categorizeFeatureForSidebar } from './categoryMapping';
 
@@ -26,9 +26,9 @@ const PRIORITY_LABELS: Record<FeatureCatalogItem['priority'], string> = {
 };
 
 const COMPLEXITY_LABELS: Record<FeatureCatalogItem['complexity'], string> = {
-  low: 'Low complexity',
-  medium: 'Medium complexity',
-  high: 'High complexity',
+  low: 'Simple',
+  medium: 'Medium',
+  high: 'Complex',
 };
 
 export function FeatureCard({
@@ -101,15 +101,6 @@ export function FeatureCard({
             <span>{COMPLEXITY_LABELS[feature.complexity]}</span>
             <span>·</span>
             <span className="font-mono font-semibold text-[#20243A]">~{feature.effort_days}d</span>
-            {feature.recommended_next.length > 0 && (
-              <>
-                <span>·</span>
-                <span className={`inline-flex items-center gap-1 font-semibold ${theme.iconText}`}>
-                  <GitBranch className="h-3 w-3" aria-hidden="true" />
-                  {feature.recommended_next.length} next
-                </span>
-              </>
-            )}
           </div>
 
           <button
@@ -119,7 +110,7 @@ export function FeatureCard({
             className={`inline-flex items-center gap-1 text-[11px] font-semibold hover:underline ${theme.iconText}`}
           >
             <Info className="h-3 w-3" aria-hidden="true" />
-            More info
+            Details
             {infoOpen ? (
               <ChevronUp className="h-3 w-3" aria-hidden="true" />
             ) : (

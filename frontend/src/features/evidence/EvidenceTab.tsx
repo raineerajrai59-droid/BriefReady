@@ -107,7 +107,7 @@ export function EvidenceTab({
                 <SearchCheck className="h-4 w-4" aria-hidden="true" />
               </span>
               <h3 className="font-display text-sm font-bold text-[#20243A]">
-                Original Request with Verified Evidence Spans
+                Highlighted Client Request
               </h3>
             </div>
 
@@ -117,7 +117,7 @@ export function EvidenceTab({
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#EAF0FF] px-3 py-1.5 text-xs font-semibold text-[#4F6BED] hover:bg-[#4F6BED] hover:text-white"
             >
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-              {showAllHighlights ? 'Highlighting: All Spans' : 'Highlighting: Selected Only'}
+              {showAllHighlights ? 'Show all' : 'Selected only'}
             </button>
           </div>
 
@@ -150,13 +150,13 @@ export function EvidenceTab({
           <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-[#475569]">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-[#399B70]" />
-              Confirmed Span
+              Confirmed
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-[#E99A42]" />
-              Unclear / Vague Span
+              Unclear
             </span>
-            <span>Click any highlighted phrase or card to inspect.</span>
+            <span>Click any highlight to inspect details.</span>
           </div>
         </div>
 
@@ -171,8 +171,8 @@ export function EvidenceTab({
                 </span>
               </div>
               {selectedFinding.evidence && (
-                <span className="font-mono text-xs text-[#4F6BED]">
-                  Offsets [{selectedFinding.evidence.start_char}:{selectedFinding.evidence.end_char}]
+                <span className="rounded bg-white px-2 py-0.5 text-[11px] font-medium text-[#4F6BED]">
+                  Matched in request
                 </span>
               )}
             </div>
@@ -182,17 +182,17 @@ export function EvidenceTab({
             </h4>
 
             <div className="mt-2 rounded-xl border border-[#EAECF2] bg-white p-3 text-xs">
-              <p className="font-semibold text-[#475569]">Source Phrase:</p>
-              <p className="mt-0.5 font-mono text-sm text-[#20243A]">
+              <p className="font-semibold text-[#475569]">Quoted Text:</p>
+              <p className="mt-0.5 text-sm text-[#20243A]">
                 {selectedFinding.evidence
                   ? `"${selectedFinding.source_phrase}"`
-                  : 'Not specified in the original request.'}
+                  : 'Not mentioned in the request.'}
               </p>
             </div>
 
             <div className="mt-3">
               <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
-                Why It Received This Status
+                Explanation
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#20243A]">
                 {selectedFinding.explanation}
@@ -220,7 +220,7 @@ export function EvidenceTab({
 
       <div className="min-w-0 rounded-2xl border border-[#EAECF2] bg-[#F6F7FB]/80 p-4 lg:col-span-5">
         <h3 className="font-display text-sm font-bold text-[#20243A]">
-          Select a Finding to Inspect ({findings.length})
+          All Items ({findings.length})
         </h3>
         <div className="thin-scroll mt-3 max-h-[540px] space-y-2 overflow-y-auto pr-1">
           {findings.map((f) => {

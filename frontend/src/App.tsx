@@ -5,6 +5,7 @@ import { ToastContainer } from './components/ToastContainer';
 import { AuthScreen } from './features/auth/AuthScreen';
 import { DashboardView } from './features/dashboard/DashboardView';
 import { NewProjectView } from './features/projects/NewProjectView';
+import { RequirementAnalysisView } from './features/analysis/RequirementAnalysisView';
 import { useAuth } from './hooks/useAuth';
 import { MAX_CHARS, useBriefReadyWorkspace } from './hooks/useBriefReadyWorkspace';
 
@@ -14,11 +15,6 @@ const WorkspacesView = lazy(() =>
 const ProjectHistoryView = lazy(() =>
   import('./features/projects/ProjectHistoryView').then((m) => ({
     default: m.ProjectHistoryView,
-  })),
-);
-const RequirementAnalysisView = lazy(() =>
-  import('./features/analysis/RequirementAnalysisView').then((m) => ({
-    default: m.RequirementAnalysisView,
   })),
 );
 const ClientQuestionsHubView = lazy(() =>
@@ -226,7 +222,6 @@ export default function App() {
               projectName={ws.projectName}
               analysis={ws.analysis}
               clarificationStats={ws.clarificationStats}
-              readinessInsights={ws.readinessInsights}
               dashboardStats={ws.dashboardStats}
               selectedFeaturesCount={ws.selectedFeatureIds.length + ws.customFeatures.length}
               archetypeLabel={ws.archetypeLabel}
@@ -235,10 +230,6 @@ export default function App() {
               activityLog={ws.activityLog}
               onCreateNewProject={ws.startNewProject}
               onNavigate={ws.navigateTo}
-              onJumpToQuestions={() => {
-                ws.setAnalysisSubTab('questions');
-                ws.navigateTo('requirement_analysis');
-              }}
               onLaunchExample={ws.launchExample}
               onLoadSavedProject={(id, page) => void ws.handleLoadSavedProject(id, page)}
             />
@@ -282,16 +273,13 @@ export default function App() {
 
           {ws.activePage === 'requirement_analysis' && (
             <RequirementAnalysisView
+              activeProjectId={ws.activeProjectId}
               projectName={ws.projectName}
-              onChangeProjectName={ws.setProjectName}
-              requestText={ws.requestText}
-              onChangeRequestText={ws.setRequestText}
-              projectTypeHint={ws.projectTypeHint}
-              onChangeProjectTypeHint={ws.setProjectTypeHint}
-              maxChars={MAX_CHARS}
+              savedProjects={ws.savedProjects}
+              onSelectSavedProject={(id) => void ws.handleLoadSavedProject(id, 'requirement_analysis')}
+              onCreateNewProject={ws.startNewProject}
               loading={ws.loading}
               error={ws.error}
-              health={ws.health}
               analysis={ws.analysis}
               clarificationStats={ws.clarificationStats}
               readinessInsights={ws.readinessInsights}
@@ -301,7 +289,6 @@ export default function App() {
               onSelectFinding={ws.setSelectedFindingId}
               commentsByFinding={ws.commentsByFinding}
               onAddComment={ws.handleAddFindingComment}
-              onAnalyse={() => void ws.runAnalysis()}
               onUpdateFinding={ws.handleUpdateFinding}
               onAddRequirement={ws.handleAddRequirement}
               onSaveQuestionAnswer={ws.handleSaveQuestionAnswer}
@@ -322,6 +309,8 @@ export default function App() {
               onAddDeliverable={ws.handleAddDeliverable}
               featureNameById={ws.featureNameById}
               suggestedFeatures={ws.suggestedFeatures}
+              recommendations={ws.recommendations}
+              missingDependencies={ws.missingDependencies}
               onGoToFeatureLibrary={() => ws.navigateTo('feature_library')}
               onOpenQuestionsStudio={() => ws.navigateTo('client_questions')}
               onOpenClientReview={() => ws.navigateTo('client_review')}
